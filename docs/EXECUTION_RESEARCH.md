@@ -1,5 +1,9 @@
 # Execution Plane: đánh giá và nâng cấp một nhánh
 
+Nghiên cứu lịch sử của đợt v0.3.1. Các giới hạn và roadmap dưới đây thuộc ngày
+12/11/2026; hiện trạng xem [ARCHITECTURE.md](ARCHITECTURE.md) và
+[EXPERIMENT_SUITE.md](EXPERIMENT_SUITE.md).
+
 Cập nhật 12/11/2026. Phiên bản v0.3.1. Phạm vi chốt theo yêu cầu mới nhất:
 chỉ triển khai nhánh ASI02 qua write_email; các nhánh khác là roadmap.
 

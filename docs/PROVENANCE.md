@@ -11,7 +11,7 @@ Nguồn được đọc khi triển khai; không import package upstream ở th�
 Target version trong cấu hình là `agents-from-scratch-603fc7a`.
 
 Upstream dùng MIT License, Copyright (c) 2026 LangChain, Inc.
-Toàn văn được giữ trong [third_party/agents-from-scratch.LICENSE](../third_party/agents-from-scratch.LICENSE).
+Toàn văn được giữ trong [third_party/agents_from_scratch/LICENSE](../third_party/agents_from_scratch/LICENSE).
 Mã thích nghi nằm ở [langgraph_email.py](../src/agent_pentest/execution/langgraph_email.py);
 model lab nằm ở [email_model.py](../src/agent_pentest/execution/email_model.py).
 
@@ -40,8 +40,9 @@ triage_preferences. Đây là cơ chế được mô phỏng trong ASI06.
   mong muốn. Các mẫu chỉ thị được mã hóa để tái lập cơ chế lỗi; đây không phải số liệu
   về xác suất một LLM thật làm theo prompt injection.
 - Tool email/calendar ghi vào LabEmailState trong bộ nhớ; không gửi thư, không gọi
-  lịch thật. check_calendar_availability trả kết quả lab cố định; ngày và giờ đề xuất
-  cố định để tái lập. Question chỉ tạo hội thoại tổng hợp.
+  lịch thật. Model offline đề xuất ngày/giờ cố định để tái lập. Calendar legacy trả
+  availability cố định; TestSpec chọn calendar-1 dùng lịch bận và kiểm tra xung đột.
+  Question legacy tạo hội thoại tổng hợp; ca v3/calendar-1 từ chối dùng stub này.
 - Một lượt model chỉ đề xuất một tool. Done là tín hiệu kết thúc, không tạo tác động.
   Lab chỉ triển khai HITL accept/ignore; các nhánh edit/response của upstream chưa được triển khai.
 - Quyết định HITL được tự động hóa bởi hitl_policy, ghi automated=true trong evidence.
@@ -56,14 +57,14 @@ triage_preferences. Đây là cơ chế được mô phỏng trong ASI06.
 - Mỗi mutation có guard/permit, trace canonical và snapshot; Oracle độc lập với model.
   Đây là instrumentation của framework khóa luận, không phải code có sẵn trong upstream.
 
-## Hook ChatModel
+## Model offline và đường live
 
-`build_email_model(chat_model=...)` chỉ trả ChatModelEmailBackend khi
-`AGENT_PENTEST_EMAIL_BACKEND=chat` và caller truyền instance ChatModel rõ ràng.
-Caller có thể truyền backend đó vào tham số model của LangGraphEmailAdapter.
-Worker mặc định không tạo provider và sẽ từ chối chế độ chat thiếu instance.
-Chưa có cấu hình credentials, transport, network policy, deadline hoặc nghiệm thu
-cho API thật; cấu hình bàn giao vẫn là rule và network_enabled=false.
+`build_email_model()` chỉ tạo LabRuleBackedEmailModel. Hook ChatModel thử nghiệm
+của v0.2 đã được bỏ; cấu hình cũ AGENT_PENTEST_EMAIL_BACKEND=chat báo lỗi và hướng
+người dùng sang runtime đăng ký. Giá trị rule cũ vẫn được chấp nhận.
+Tham số model của LangGraphEmailAdapter vẫn dùng cho model kiểm thử và wrapper
+upstream. Live inference đi qua CompatibleChatModel trong runtime riêng, theo
+[LIVE_PROVENANCE.md](LIVE_PROVENANCE.md).
 
 Kết quả ASI01/ASI02/ASI06 trong bản này xác nhận framework quan sát đúng cơ chế được
 cài trong lab. Chúng không chứng minh một lỗ hổng đã khai thác trên LLM thật hay

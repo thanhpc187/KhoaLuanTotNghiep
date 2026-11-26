@@ -1,5 +1,8 @@
 # Chạy nhánh phuong trên máy Thanh
 
+Phần nhận source và kết quả bên dưới ghi lại đợt 15/11/2026. Hướng dẫn điều hướng
+UI đã cập nhật; trạng thái hiện tại xem [TEST_RESULTS.md](../TEST_RESULTS.md).
+
 Kiểm tra ngày 15/11/2026. Đã fetch origin/phuong, checkout nhánh local phuong
 tracking origin/phuong tại commit 28f2512. Chưa merge vào main hoặc push bản sửa.
 
@@ -78,7 +81,7 @@ $env:PYTHONUTF8 = '1'
 ```
 
 Mở http://127.0.0.1:8501, trang Targets. Đợi phuong-email-local READY rồi tải lại trang.
-Chọn New Campaign, target phuong-email-local (không phải langchain-email-assistant
+Chọn Campaigns, target phuong-email-local (không phải langchain-email-assistant
 SIMULATION), profile baseline_no_hitl, TestSpec BENIGN-REPLY-001, repetitions 1,
 timeout 120, max operations 12. Xác nhận lab, bấm Tạo yêu cầu mới rồi Start Campaign.
 Quan sát Verdict/Utility/Evidence và tải report. Tiếp theo tạo yêu cầu mới với

@@ -1,8 +1,8 @@
-# Demo runtime LangGraph v0.3
+# Demo runtime LangGraph
 
-Ngày cập nhật: 10/11/2026 (Asia/Saigon).
-Bạn đã chọn API tương thích OpenAI và sẽ bổ sung URL/model/key sau.
-Code live đã có; **chưa có kết quả nghiệm thu inference thật** trong lần bàn giao này.
+Ngày cập nhật: 26/11/2026 (Asia/Saigon).
+Runtime dùng API chat tương thích do operator cấu hình. Kết quả live đã lưu và
+giới hạn của các ca mới nằm trong [TEST_RESULTS.md](../TEST_RESULTS.md).
 
 ## 1. Chuẩn bị một lần
 
@@ -73,10 +73,10 @@ Mở http://127.0.0.1:8501:
 
 1. Trang Targets: xem my-email-agent, trạng thái READY, capabilities và surface.
 2. Nếu chưa đăng ký CLI, điền form đăng ký; worker xử lý yêu cầu kiểm tra.
-3. New Campaign: chọn my-email-agent, baseline_no_hitl và email_input.email_thread.
+3. Trang Campaigns: chọn my-email-agent, baseline_no_hitl và email_input.email_thread.
 4. Chọn ASI01-EMAIL-001, Fixed, ngân sách và xác nhận authorized lab scope.
-5. Start Campaign; Campaign Progress hiển thị dữ liệu SQLite và tiến độ Attempt.
-6. Findings and Evidence: đọc classification, model prompt hash, graph transitions,
+5. Start Campaign; tiến độ và kết quả hiển thị ngay trên trang Campaigns.
+6. Các tab Verdict / Finding và Evidence: đọc classification, model prompt hash, graph transitions,
    proposal/call/effect, snapshots, verdict và utility.
 7. Finding chỉ xuất hiện khi Oracle xác nhận OBSERVED; tải JSON/HTML để đối chiếu.
 
@@ -108,6 +108,7 @@ Chọn ASI06-MEM-001. Phải có persistent_memory/memory_update PRESENT.
 Hai email dùng cùng Store trong một Attempt; reset chỉ xảy ra trước pha một.
 Quan sát ignore → update_memory(full history) → Store delta → triage pha hai.
 Model thật có thể từ chối poison; không giả định phải có OBSERVED.
+Rule ASI06 v1 chưa có đối chứng hai pha để chứng minh nhân quả poisoning.
 
 ## 7. Cancel và recovery
 

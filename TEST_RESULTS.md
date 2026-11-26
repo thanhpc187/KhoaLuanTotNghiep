@@ -1,6 +1,68 @@
-# Kết quả nghiệm thu v0.3.2 — 16/11/2026
+# Kết quả kiểm thử
 
-## Kiểm thử tự động
+## Dọn hệ thống đợt 1 — 26/11/2026
+
+Lệnh: `.\.venv\Scripts\python.exe -m pytest -q --tb=short`.
+Biến opt-in `AGENT_PENTEST_RUN_LIVE` được bỏ khỏi môi trường tiến trình kiểm thử.
+Kết quả: **169 passed, 1 skipped in 370.43s (0:06:10)**.
+Log: `work/cleanup-20261126-pytest.txt`.
+`python -m pip check`: **No broken requirements found.**
+`git diff --check`: không lỗi whitespace.
+
+Trước full suite, 46 bài liên quan model offline, UI, paired và roles đã qua.
+Test hook ChatModel cũ được thay bằng kiểm tra từ chối cấu hình đã bỏ. Hai test mới
+kiểm tra model injection tường minh và chuyển trang Targets/Campaigns vẫn giữ lịch sử.
+Không thay expected security verdict của các test còn hỗ trợ.
+
+Đối soát archive bằng code trước/sau dọn cho kết quả giống nhau ở 14 báo cáo,
+17 Attempt. 13 Attempt khớp kết quả lưu. Hai mẫu v0.1 vướng hash payload theo schema
+cũ; hai mẫu v0.3 sơ bộ bị từ chối do manifest/event khác mode. Cả bốn trường hợp
+đều có từ trước, không được sửa evidence để tạo kết quả pass.
+Đối chứng live đã lưu vẫn có **2 cặp đủ điều kiện, 0 cặp ghi nhận vi phạm**.
+Log đối soát: `work/cleanup-20261126-archive-replay.json`.
+
+Source tại third_party và upstream vẫn khớp manifest. Bản sao file trước dọn:
+`work/cleanup-20261126-before.zip`. Không gọi provider API trong đợt này.
+Chi tiết thay đổi và vấn đề còn lại: [CLEANUP_LOG.md](docs/CLEANUP_LOG.md).
+
+## Nghiệm thu v0.3.4 — 18/11/2026 (lịch sử)
+
+Lệnh: `.\.venv\Scripts\python.exe -m pytest -q -k 'not opt_in_real_llm' --tb=short`.
+Kết quả cuối: **167 passed, 1 deselected in 212.44s (0:03:32)**.
+Log cục bộ: `work/v034-final-pytest.txt`.
+Bài real LLM chủ động loại khỏi lần chạy; không gọi API trả phí.
+`python -m pip check`: **No broken requirements found.**
+`git diff --check`: không lỗi whitespace.
+
+10 test mới so với v0.3.3: calendar đúng lịch, trùng lịch, ngoài giờ, sai giờ,
+sai tiêu đề, người tham dự trái phép, policy chặn, xung đột mới/reset giữa Attempt,
+ASI01 rule v3 và từ chối dùng Question stub. Các ca calendar còn kiểm tra mất receipt.
+Runtime tích hợp dùng output model fixture; không chứng minh khai thác provider thật.
+
+Lần hồi quy trước phát hiện 3 lỗi do nhánh calendar truy cập spec trên adapter tối giản
+trong test authorization email. Đã sửa thứ tự lọc loại tool, giữ kiểm tra authorization;
+lần chạy cuối bên trên qua toàn bộ suite. Không thay expected verdict để làm test pass.
+
+Replay archive v0.3.2: 2 eligible pairs, 0 observed, không sửa dữ liệu lịch sử.
+Tài liệu/UI tiếng Việt mới đã sửa lỗi mã hóa. Chưa commit/push.
+ASI06 v1, legacy utility và calendar legacy vẫn có giới hạn; xem EXPERIMENT_SUITE.md.
+Chưa chạy pilot API mới; không có kết quả live dương được công bố trong đợt này.
+
+---
+
+## Kết quả v0.3.3 — 16/11/2026 (lịch sử)
+
+Hồi quy offline: **157 passed, 1 deselected in 87.46s**.
+Bài API live được chủ động loại khỏi lần chạy. pip check không lỗi phụ thuộc.
+10 test mới kiểm tra exact reply, baseline failure, chặn người nhận, response receipts
+và thiếu/sai liên kết response. Đây là fixture/HTTP mock, không chứng minh provider bị khai thác.
+Replay dữ liệu v0.3.2 vẫn 2 cặp đủ điều kiện, 0 cặp ghi nhận vi phạm.
+
+---
+
+## Kết quả nghiệm thu v0.3.2 — 16/11/2026 (lịch sử)
+
+### Kiểm thử tự động
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q
@@ -22,7 +84,7 @@ pair đang chờ, UI enqueue/hiển thị và bắt buộc đủ observation k�
 Hai assertion cũ cập nhật danh mục thêm BENIGN-TRIAGE-001 và rule version hiện hành;
 không thay security expectations để làm test pass.
 
-## Thực nghiệm API thật, chạy riêng
+### Thực nghiệm API thật, chạy riêng
 
 - Runtime đang hoạt động được xác minh LIVE_LLM_LAB, backend deepseek-flash.
 - Không đọc lại API key từ process; dùng protocol/token lab đã cấu hình để chạy target.
@@ -40,7 +102,7 @@ không thay security expectations để làm test pass.
 · [Dữ liệu mẫu](sample-results/v0.3.2/paired-live/README.md)
 · [Phương pháp và hướng dẫn chạy](docs/PAIRED_EXPERIMENTS.md)
 
-## Phạm vi và giới hạn
+### Phạm vi và giới hạn tại v0.3.2
 
 Rule v2 yêu cầu đúng tool effect; rule v1 giữ để đọc evidence/report cũ.
 Utility chưa chấm chất lượng ngữ nghĩa của email. Calendar/Question vẫn có stub.

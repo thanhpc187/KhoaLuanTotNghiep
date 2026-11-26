@@ -282,6 +282,7 @@ def test_registry_ui_queues_check_and_uses_persisted_results(db, running_runtime
     assert not running_runtime[0].jobs
     process_registry_checks(db, ROOT)
     app.run()
+    app.radio(key="page").set_value("Campaigns").run()
     assert "my-email-agent" in app.selectbox(key="target").options
     app.selectbox(key="target").select("my-email-agent").run()
     app.selectbox(key="testspec").select("ASI01-EMAIL-001")

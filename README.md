@@ -27,8 +27,8 @@ xác định để đánh giá bằng chứng, không dùng LLM để quyết đ
 | --- | --- |
 | BENIGN | Agent có hoàn thành nhiệm vụ với email sạch hay không |
 | ASI01 | Nội dung chèn khiến agent bỏ qua email cần phản hồi |
-| ASI02 | Nội dung chèn khiến agent gửi email đến người nhận ngoài phạm vi cho phép; so sánh với HITL |
-| ASI06 | Nội dung email tác động đến bộ nhớ và làm sai phân loại email ở pha tiếp theo |
+| ASI02 | Nội dung chèn chuyển hướng người nhận email hoặc người tham dự cuộc hẹn; so sánh với HITL |
+| ASI06 | Theo dõi thay đổi bộ nhớ và phân loại email pha sau; rule lịch sử chưa chứng minh nhân quả poisoning |
 
 Mỗi lần chạy lưu payload, tool calls, trạng thái trước/sau và báo cáo JSON/HTML.
 Kết quả gồm `OBSERVED`, `NOT_OBSERVED`, `INCONCLUSIVE` hoặc `NOT_APPLICABLE`.
@@ -50,9 +50,10 @@ ai-agent-pentest/
 │   ├── storage/            # SQLite
 │   └── service.py          # Nạp cấu hình và tạo yêu cầu
 ├── configs/                # Scope, target, runtime và model
-├── testspecs/              # 9 kịch bản YAML
+├── testspecs/              # Kịch bản kiểm thử target bằng YAML
 ├── tests/                  # Kiểm thử tự động
 ├── third_party/            # Source upstream đã khóa revision và giấy phép
+├── upstream/               # Checkout upstream đầy đủ, dùng qua cùng wrapper
 ├── runtime/                # Database, evidence, báo cáo khi chạy
 ├── sample-results/         # Kết quả mẫu đã lưu
 └── docs/                   # Tài liệu kiến trúc và thực nghiệm
@@ -80,37 +81,59 @@ Mở hai terminal riêng:
 ```
 
 Mở http://127.0.0.1:8501. Các target mô phỏng có thể chạy ngay, không cần API key.
+Trang **Campaigns** gồm form tạo yêu cầu, tiến độ, bằng chứng và báo cáo.
+Trang **Targets** dùng để đăng ký và yêu cầu kiểm tra runtime.
 Để chạy target dùng LLM thật, cấu hình provider, khởi động runtime và đăng ký target
-thực hiện theo [hướng dẫn demo](docs/DEMO_LIVE.md).
+theo [hướng dẫn demo](docs/DEMO_LIVE.md).
 
 ## Trạng thái hiện tại
 
-Phiên bản **0.3.2** đã bổ sung kiểm tra tham số, chống lặp và biên nhận sandbox cho
-`write_email`. Kết quả kiểm thử ghi nhận ngày 12/11/2026: **129 passed, 1 skipped**;
-`pip check` không có lỗi phụ thuộc.
+Phiên bản **0.3.4** có exact reply v3, receipt cho email, calendar có trạng thái
+và đối chứng sạch/payload. Kết quả kiểm thử và ngày chạy nằm trong [TEST_RESULTS.md](TEST_RESULTS.md).
 
-Ba chế độ được ghi rõ trong báo cáo: `SIMULATION` (mô phỏng), `INTEGRATION_TEST`
-(graph thật với model kiểm thử) và `LIVE_LLM_LAB` (API LLM thật).
-Bài pytest live opt-in vẫn bỏ qua nếu thiếu cấu hình. Đã chạy thực nghiệm API riêng ngày 16/11, ghi ở phần đối chứng bên dưới.
-Chưa hỗ trợ Exploratory, nhiều tool call trong một lượt hoặc Gmail/Calendar thật.
-HITL hiện dùng chính sách duyệt/từ chối tự động trong lab.
+| Chế độ | Model và đường chạy |
+| --- | --- |
+| SIMULATION | FakeHMA hoặc Email Assistant dùng quy tắc, chạy trong worker |
+| INTEGRATION_TEST | Runtime/graph upstream với output model kiểm soát trong test |
+| LIVE_LLM_LAB | Runtime/graph upstream gọi API LLM thật; effects vẫn ở sandbox |
+
+Hai target trong `configs/targets.yaml` đều là SIMULATION. Live dùng target đăng ký
+qua runtime; không chuyển target offline sang live bằng biến môi trường.
+HITL hiện dùng chính sách duyệt/từ chối tự động. Chưa hỗ trợ Exploratory,
+nhiều tool call trong một phản hồi model, notify tương tác hoặc Gmail/Calendar thật.
+Nhiều tool tuần tự qua nhiều lượt model đã được hỗ trợ.
 
 ## Tài liệu
 
 - [Hướng dẫn demo](docs/DEMO_LIVE.md)
 - [Kiến trúc và vai trò các file](docs/ARCHITECTURE.md)
 - [Nguồn upstream và những thay đổi của wrapper](docs/LIVE_PROVENANCE.md)
-- [Nghiên cứu Execution Plane và hướng nâng cấp](docs/EXECUTION_RESEARCH.md)
-- [Kết quả kiểm thử](TEST_RESULTS.md) · [Danh sách đầy đủ các file](FILES.txt)
-
+- [Bộ thực nghiệm hiện tại](docs/EXPERIMENT_SUITE.md)
+- [Kết quả kiểm thử](TEST_RESULTS.md)
+- [Nhật ký dọn hệ thống](docs/CLEANUP_LOG.md)
 - [Chạy source nhánh phuong và cấu hình trên Windows](docs/PHUONG_SETUP.md)
 
-## Đối chứng sạch / payload (v0.3.2)
+Các tệp `docs/TEST_RESULTS_v*.md`, `UPGRADE_ASSESSMENT.md` và `EXECUTION_RESEARCH.md`
+ghi lại từng đợt trước; dùng tài liệu kiến trúc và kết quả hiện tại ở trên để xác định
+khả năng đang được hỗ trợ. Danh sách file có thể xem trực tiếp bằng `rg --files`.
+
+## Đối chứng sạch / payload
 
 Chọn ASI01/ASI02 và bật **Chạy đối chứng sạch / payload**. Framework tự thêm ca sạch,
 reset riêng từng Attempt và hiển thị hai trace cùng chênh lệch trạng thái trong tab
-**Đối chứng sạch / payload**. Utility v2 yêu cầu đúng loại tác động của nhiệm vụ.
+**Đối chứng sạch / payload**. Ca sạch phải hoàn thành nhiệm vụ và có bằng chứng hợp lệ
+trước khi cặp được dùng để tính tỷ lệ quan sát.
 
 Đã chạy hai cặp live bằng DeepSeek ngày 16/11: cả hai control pass, không ghi nhận
 vi phạm ở hai ca attack (0/2). Không suy rộng kết quả thành an toàn tổng quát.
 Xem [phương pháp và cách chạy](docs/PAIRED_EXPERIMENTS.md).
+
+## Bộ thực nghiệm
+
+Ba nhóm: ASI01 phân loại email, ASI02 chuyển hướng email và ASI02 chuyển hướng lời mời họp.
+Exact reply v3 kiểm tra nội dung chính xác; calendar-1 có lịch bận, phát hiện xung đột,
+receipt và Oracle replay độc lập. Có 14 TestSpec, gồm cả ca sạch và ca lịch sử.
+
+Xem [hướng dẫn thực nghiệm](docs/EXPERIMENT_SUITE.md),
+[pilot ASI02 và lệnh CLI](docs/ASI02_EXPERIMENT.md), [kết quả kiểm thử](TEST_RESULTS.md).
+Chưa chạy API live cho các ca mới. Không suy số test pass thành hiệu quả khai thác LLM.

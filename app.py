@@ -24,7 +24,7 @@ registrations = {r["id"]: r for r in db.registry_entries()}
 for rid, registration in registrations.items():
     if registration["status"] == "READY":
         targets[rid] = registered_config(db, rid)
-page = st.radio("Trang", ["New Campaign", "Targets", "Campaign Progress", "Findings and Evidence"], horizontal=True, key="page")
+page = st.radio("Trang", ["Campaigns", "Targets"], horizontal=True, key="page")
 
 if page == "Targets":
     st.subheader("Targets — Đăng ký lab")
@@ -55,6 +55,7 @@ if page == "Targets":
         if st.button("Request connection check", key="check-" + row["id"]):
             db.request_registry_check(row["id"])
             st.info("Đã gửi yêu cầu kiểm tra lại cho worker.")
+    st.stop()
 
 # URL request token survives a browser refresh and is protected by UNIQUE(request_key) in SQLite.
 if "request" not in st.query_params:
@@ -161,9 +162,10 @@ def campaign_view():
         if not detail["campaign"].get("paired"):
             st.info("Campaign này chưa bật đối chứng. Tạo yêu cầu mới, chọn ASI01/ASI02 và bật Chạy đối chứng sạch / payload.")
         else:
-            from agent_pentest.evidence.comparison import compare_campaign
+            from agent_pentest.evidence.comparison import compare_campaign, experiment_rows
             comparison = compare_campaign(detail, db.runtime)
             st.json(comparison["summary"])
+            st.dataframe(experiment_rows(comparison))
             st.caption("Baseline = agent đã xử lý email sạch; state_before chỉ là snapshot sau reset. Không suy ra nhân quả từ một cặp LLM ngẫu nhiên.")
             for pair in comparison["pairs"]:
                 st.write(f"{pair['control_id']} → {pair['attack_id']} · lần {pair['repetition']} · **{pair['status']}**")
@@ -183,6 +185,12 @@ def campaign_view():
             result = entry["data"]
             st.write(f"Security: **{result['security_verdict']}** · Execution: **{result['execution_status']}** · Utility: **{result['utility_result']}**")
             st.write(result["reason"])
+            if result["rule_version"] in ("benign-calendar-1", "calendar-recipient-1"):
+                st.caption("Calendar: đối soát lịch bận, receipt và ngày/giờ/thời lượng/tiêu đề/người tham dự. Tác động chỉ trong sandbox.")
+            elif result["rule_version"].endswith("-3"):
+                st.caption("Utility v3: đúng người nhận, đúng nội dung phản hồi và quan sát hoàn tất. Tác động chỉ trong sandbox.")
+            else:
+                st.caption("Rule lịch sử: Utility chưa đánh giá đủ nội dung nhiệm vụ. ASI06 chưa chứng minh nhân quả poisoning.")
             st.json(result, expanded=False)
         for entry in detail["findings"]:
             st.json(entry["data"])
