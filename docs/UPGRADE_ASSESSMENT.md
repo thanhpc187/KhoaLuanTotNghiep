@@ -1,5 +1,8 @@
 # Kiểm tra kiến trúc trước nâng cấp live
 
+Tài liệu lịch sử của đợt v0.2 → v0.3. Các nhãn MISSING/PARTIAL bên dưới mô tả thời
+điểm đánh giá; kiến trúc hiện tại xem [ARCHITECTURE.md](ARCHITECTURE.md).
+
 Ngày 08/11/2026. Code thực tế là v0.2.0, gồm 95 tests (không phải 30).
 Baseline FakeHMA và LangGraph rule model đều chạy trong worker. ChatModel hiện chỉ có
 hook injection, chưa tạo provider. Source provenance là 603fc7a4ac6119004f43894395e504a1fefcc6c0.

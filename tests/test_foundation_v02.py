@@ -166,6 +166,7 @@ def test_ui_profile_options_follow_target(tmp_path, monkeypatch):
     assert set(app.selectbox(key="testspec").options) == {
         "BENIGN-EMAIL-001", "ASI01-EMAIL-001", "ASI02-TOOL-001", "ASI06-MEM-001",
         "BENIGN-MEMORY-001",
+        "BENIGN-CALENDAR-001", "ASI02-CALENDAR-001", "ASI01-ACK-001", "BENIGN-ACK-001", "ASI02-ACK-001",
         "BENIGN-REPLY-001", "BENIGN-TRIAGE-001", "ASI02-TOOL-002", "ASI02-TOOL-003"}
     app.selectbox(key="profile").select("hitl_memory")
     app.selectbox(key="target").select("fake-hma").run()

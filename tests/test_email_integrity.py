@@ -180,14 +180,24 @@ def test_unknown_rule_cannot_produce_a_finding(db, catalogue):
     assert evaluate(unknown, attempt, bundle, ExecutionStatus.COMPLETED, payload).security_verdict == Verdict.INCONCLUSIVE
 
 
-def test_model_hook_is_explicit_and_does_not_create_provider(monkeypatch):
+def test_offline_model_rejects_retired_chat_configuration(monkeypatch):
     monkeypatch.delenv("AGENT_PENTEST_EMAIL_BACKEND", raising=False)
     assert isinstance(build_email_model(), LabRuleBackedEmailModel)
     monkeypatch.setenv("AGENT_PENTEST_EMAIL_BACKEND", "chat")
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="registered lab runtime"):
         build_email_model()
-    injected = object()
-    assert build_email_model(injected).chat_model is injected
+
+
+def test_offline_adapter_preserves_explicit_model_injection(catalogue, monkeypatch):
+    # Runtime and controlled test models still bypass the offline factory explicitly.
+    monkeypatch.setenv("AGENT_PENTEST_EMAIL_BACKEND", "chat")
+    class InjectedModel(LabRuleBackedEmailModel):
+        def __bool__(self):
+            return False
+    model = InjectedModel()
+    adapter = LangGraphEmailAdapter(catalogue.targets()["langchain-email-assistant"],
+                                   "baseline_no_hitl", catalogue.tests()["BENIGN-EMAIL-001"], model=model)
+    assert adapter.model is model
 
 
 def test_fake_profile_cannot_be_added_to_email_adapter_allowlist(db, catalogue):

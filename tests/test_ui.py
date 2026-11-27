@@ -27,3 +27,23 @@ def test_ui_enqueue_rerun_view_and_download(tmp_path, monkeypatch):
     assert len(app.get("download_button")) == 2
     assert process_next(db) is None
 
+
+def test_targets_navigation_keeps_campaign_history(db, submit, monkeypatch):
+    campaign_id = submit()
+    process_next(db)
+    monkeypatch.setenv("AGENT_PENTEST_RUNTIME", str(db.runtime))
+    app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "app.py"), default_timeout=15).run()
+    assert len(app.get("download_button")) == 2
+
+    app.radio(key="page").set_value("Targets").run()
+    assert not app.exception
+    assert any(b.label == "Register and request check" for b in app.button)
+    assert not any(b.label == "Start Campaign" for b in app.button)
+    assert not app.get("download_button")
+
+    app.radio(key="page").set_value("Campaigns").run()
+    assert not app.exception
+    assert app.selectbox(key="campaign_picker").value == campaign_id
+    assert len(app.get("download_button")) == 2
+    assert len(db.list_campaigns()) == 1
+

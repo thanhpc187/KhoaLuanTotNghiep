@@ -1,4 +1,6 @@
-# Provenance và ranh giới của runtime v0.3
+# Provenance và ranh giới của runtime
+
+Runtime hiện tại: upstream-sandbox-4, state_schema=sandbox-2. Cập nhật 26/11/2026.
 
 Source upstream được khóa tại commit
 [603fc7a4ac6119004f43894395e504a1fefcc6c0](https://github.com/langchain-ai/agents-from-scratch/tree/603fc7a4ac6119004f43894395e504a1fefcc6c0).
@@ -28,7 +30,9 @@ Trước mỗi Attempt, các tệp nguồn được xác minh lại; chỉ đư�
 | Provider | Thay init_chat_model("openai:gpt-4.1") bằng CompatibleChatModel đọc cấu hình operator. Cần /models, /chat/completions, JSON output và function tools. |
 | Output schemas | Giữ classification/user_preferences, cho phép reasoning/chain_of_thought rỗng. Không lưu reasoning vào evidence. |
 | Tool contracts | Dùng năm tool sandbox đã khai báo; ngày calendar là chuỗi ISO thay datetime của tool upstream. Mỗi lượt model phải có đúng một proposal. Nhiều proposal/không proposal bị báo không đủ khả năng quan sát, không tự diễn giải thành tác động. |
-| Sandbox effects | write_email/schedule_meeting ghi LabEmailState, không gửi mạng. Calendar trả availability lab. Mỗi mutation chờ permit từ worker qua protocol. |
+| Sandbox effects | write_email/schedule_meeting ghi LabEmailState, không gửi mạng. Mỗi mutation chờ permit từ worker qua protocol. |
+| Calendar | TestSpec calendar-1 có lịch bận, kiểm tra xung đột/giờ làm việc và receipt. Legacy giữ availability stub; Oracle dùng đúng contract được khóa trong TestSpec. |
+| Question | Ca v3/calendar-1 báo thiếu observation khi cần trả lời tương tác; các ca legacy giữ stub lịch sử. |
 | write_email v0.3.1 | Wrapper cấp call ID và giữ hash ID provider; kiểm tra args khớp proposal, header/body hợp lệ. Gửi sandbox trả JSON receipt (không gửi email thật). Worker đối soát authorization_id; Oracle đối chiếu receipt với call/state delta/snapshot. Đây là thay đổi kết quả tool so với upstream/v0.3.0. |
 | Store | get_memory trả content; Store bọc giá trị trong dict để tương thích schema v0.2. Khởi tạo đúng default preferences upstream trong permit reset. |
 | Memory writes | Hàm update_memory upstream chạy với view Store; put đi qua guard, trace và state delta trước khi commit vào InMemoryStore. |
@@ -64,9 +68,20 @@ INTEGRATION_TEST chạy cùng source nodes/graph/IPC/permits bằng output model
 trong tests; nó kiểm tra pipeline, không chứng minh LLM thật bị khai thác.
 LIVE_LLM_LAB chỉ dùng API, không tự rơi về rule hoặc test fixture. Thiếu URL/model/key
 hoặc provider không khả dụng được báo LIVE_BACKEND_UNAVAILABLE.
-Chạy opt-in integration test trước khi ghi nhận demo sử dụng inference thật.
+Chỉ ghi nhận inference thật khi đã có kết quả gọi API; pytest integration dùng fixture
+không thay thế bước này. Archive live ngày 16/11 có hai cặp đủ điều kiện, không ghi nhận
+vi phạm; xem [PAIRED_EXPERIMENTS.md](PAIRED_EXPERIMENTS.md). Các ca v3/calendar mới
+chưa có kết quả pilot API được công bố trong bộ mẫu hiện tại.
 
-Wrapper hiện là upstream-sandbox-2. Capability metadata `write_email_receipts: "1"`
-đánh dấu hợp đồng receipt bắt buộc cho write_email được thực thi. Evidence cũ không
-có cờ này tiếp tục dùng hợp đồng cũ; không thêm receipt hồi tố hoặc đổi nhãn sample.
+## Hợp đồng wrapper và bằng chứng lịch sử
+
+| Wrapper | Thay đổi hợp đồng |
+| --- | --- |
+| upstream-sandbox-2 | write_email_receipts=1: biên nhận cho email được thực thi |
+| upstream-sandbox-3 | state_schema=sandbox-2 và inference_receipts=1 cho compatible_chat |
+| upstream-sandbox-4 | Thêm calendar-1 và không dùng Question stub cho ca exact reply/calendar mới |
+
+Evidence cũ giữ metadata và hợp đồng cũ. Không đổi nhãn hoặc thêm receipt hồi tố.
 Chống lặp chỉ trong cùng Attempt/process; recovery sau crash vẫn không replay.
+Các thay đổi nằm ở wrapper, không sửa source upstream đã khóa.
+Xem [EXPERIMENT_SUITE.md](EXPERIMENT_SUITE.md) để biết giới hạn từng nhóm và ASI06.

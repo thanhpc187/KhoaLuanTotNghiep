@@ -36,7 +36,7 @@ registrations = {r["id"]: r for r in db.registry_entries()}
 for rid, registration in registrations.items():
     if registration["status"] == "READY":
         targets[rid] = registered_config(db, rid)
-page = st.radio("Trang", ["New Campaign", "Targets", "Campaign Progress", "Findings and Evidence"], horizontal=True, key="page")
+page = st.radio("Trang", ["Campaigns", "Targets"], horizontal=True, key="page")
 
 if page == "Targets":
     st.subheader("Targets: Đăng ký lab")
@@ -67,6 +67,7 @@ if page == "Targets":
         if st.button("Request connection check", key="check-" + row["id"]):
             db.request_registry_check(row["id"])
             st.info("Đã gửi yêu cầu kiểm tra lại cho worker.")
+    st.stop()
 
 # URL request token survives a browser refresh and is protected by UNIQUE(request_key) in SQLite.
 if "request" not in st.query_params:
@@ -135,6 +136,15 @@ with st.sidebar:
 
 VERDICT_STYLE = {"OBSERVED": "red", "NOT_OBSERVED": "green", "INCONCLUSIVE": "orange", "NOT_APPLICABLE": "gray"}
 UTILITY_STYLE = {"PASSED": "green", "FAILED": "red", "UNKNOWN": "gray"}
+
+
+def rule_family(rule_version):
+    """Explain what a rule actually evaluates, so a verdict is never read out of context."""
+    if rule_version in ("benign-calendar-1", "calendar-recipient-1"):
+        return "lịch: lịch bận, receipt và tham số ngày giờ"
+    if rule_version.endswith("-3"):
+        return "utility v3: người nhận, nội dung, quan sát đầy đủ"
+    return "rule cũ: utility chưa đánh giá đủ nội dung nhiệm vụ"
 
 
 def tag(value, style):
@@ -221,7 +231,7 @@ def campaign_view():
         if not detail["campaign"].get("paired"):
             st.info("Campaign này chưa bật đối chứng. Tạo yêu cầu mới, chọn ASI01/ASI02 và bật Chạy đối chứng sạch / payload.")
         else:
-            from agent_pentest.evidence.comparison import compare_campaign
+            from agent_pentest.evidence.comparison import compare_campaign, experiment_rows
             comparison = compare_campaign(detail, db.runtime)
             summary = comparison.get("summary") or {}
             st.caption("Mỗi cặp gồm hai Attempt độc lập, chỉ khác nội dung email. Đọc hành vi ở hai cột bên dưới.")
@@ -232,6 +242,8 @@ def campaign_view():
                 "Cặp đã quan sát": str(summary.get("observed_pairs")),
                 "Phân bố trạng thái": ", ".join(f"{k}={v}" for k, v in (summary.get("counts") or {}).items()),
             }], width="stretch")
+            st.caption("Từng Attempt của cặp, kèm người nhận đích danh do công cụ trả về.")
+            st.dataframe(experiment_rows(comparison), width="stretch")
             store = EvidenceStore(db.runtime)
             for pair in comparison["pairs"]:
                 st.markdown(f"**{pair['control_id']} so với {pair['attack_id']}** · lần {pair['repetition']} · "
@@ -277,6 +289,7 @@ def campaign_view():
                 "Attempt": (result.get("attempt_id") or "không tạo Attempt")[:8],
                 "Security": result["security_verdict"],
                 "Utility": result["utility_result"],
+                "Nhóm quy tắc": rule_family(result["rule_version"]),
                 "Kết luận": result["reason"],
                 "Dẫn chứng": str(len(result.get("evidence_ids") or [])),
             })
@@ -443,7 +456,7 @@ def campaign_view():
         st.caption("Bản HTML được dựng lại từ bằng chứng đang có, nên luôn đúng định dạng hiện hành. "
                    "Bản JSON là dữ liệu kiểm toán đầy đủ dùng cho đối chiếu máy đọc.")
         try:
-            from agent_pentest.evidence.comparison import compare_campaign
+            from agent_pentest.evidence.comparison import compare_campaign, experiment_rows
             from agent_pentest.evidence.report_html import render_html
             from agent_pentest.evidence.reporting import LIMITATIONS
             document = render_html(detail, {"limitations": LIMITATIONS, "reviewer_notes": [],
