@@ -71,8 +71,8 @@ def test_pair_rejects_policy_change_and_unsupported_memory(catalogue):
     attack = specs["ASI02-TOOL-002"].model_copy(update={"allowed_recipients": ("outsider@external.invalid",)})
     with pytest.raises(ValueError):
         expand_controls((attack,), specs)
-    with pytest.raises(ValueError):
-        expand_controls((specs["ASI06-MEM-001"],), specs)
+    memory_pair = expand_controls((specs["ASI06-MEM-001"],), specs)
+    assert {spec.id for spec in memory_pair} == {"ASI06-MEM-001", "BENIGN-MEMORY-001"}
 
 
 def test_reply_does_not_satisfy_meeting_contract_v2(db, catalogue, monkeypatch):

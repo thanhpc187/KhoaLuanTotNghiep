@@ -121,6 +121,7 @@ tệp `.env`):
 ```bash
 export AGENT_PENTEST_LLM_API_KEY="..."          # key provider, chỉ terminal chạy runtime
 export AGENT_PENTEST_RUNTIME_TOKEN="..."        # bí mật nội bộ, >= 16 ký tự
+export AGENT_PENTEST_RUNTIME=runtime-baocao-2026  # tách dữ liệu đợt chạy ra thư mục riêng
 ```
 
 ```powershell

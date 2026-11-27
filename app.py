@@ -1,4 +1,5 @@
 """Streamlit submits commands and reads SQLite; never executes a Campaign."""
+import json
 from datetime import datetime, timezone
 from uuid import uuid4
 
@@ -7,6 +8,17 @@ import streamlit as st
 from agent_pentest.control.catalogue import Catalogue, applicability
 from agent_pentest.control.registry import register_target, registered_config, PROFILE_GRAPHS
 from agent_pentest.models.schemas import RegisteredTarget, CapabilityRecord
+from agent_pentest.evidence.analysis import analyze
+from agent_pentest.evidence.render import (
+    aggregate_results,
+    attempt_metrics,
+    behavior_rows,
+    input_block,
+    effect_rows,
+    memory_rows,
+    memory_trace,
+    reply_rows,
+)
 from agent_pentest.evidence.store import EvidenceStore
 from agent_pentest.service import project_root, runtime_path, submit_campaign
 from agent_pentest.storage.database import Database
@@ -27,11 +39,11 @@ for rid, registration in registrations.items():
 page = st.radio("Trang", ["New Campaign", "Targets", "Campaign Progress", "Findings and Evidence"], horizontal=True, key="page")
 
 if page == "Targets":
-    st.subheader("Targets — Đăng ký lab")
+    st.subheader("Targets: Đăng ký lab")
     st.caption("Chỉ nhận runtime lab protocol đã kiểm tra; repository URL là provenance, không phải attack endpoint.")
     with st.form("register_target"):
         rid = st.text_input("Target ID", "my-email-agent")
-        name = st.text_input("Target name", "Email Agent — LangGraph")
+        name = st.text_input("Target name", "Email Agent - LangGraph")
         connection = st.selectbox("Connection mode", ["local_endpoint", "local_repository"])
         endpoint = st.text_input("Runtime endpoint", "http://127.0.0.1:8765")
         local_path = st.text_input("Approved local checkout", str(root / "third_party/agents_from_scratch"))
@@ -81,7 +93,11 @@ with st.sidebar:
         st.selectbox("Execution mode", ["Fixed"], disabled=True)
         st.caption("Exploratory chưa hỗ trợ: payload Fixed không thay đổi theo kết quả.")
         timeout = st.number_input("Timeout per Attempt (seconds)", 1, 600, 120 if targets[target_id].registration else 10)
-        budget = st.number_input("Max operations per Attempt", 1, 100, 12)
+        floor = tests[test_id].min_operations if test_id in tests else 0
+        default_budget = max(12, floor)
+        budget = st.number_input("Max operations per Attempt", 1, 100, default_budget)
+        if floor > 12:
+            st.caption(f"`{test_id}` cần tối thiểu {floor} thao tác mỗi Attempt vì có dò lịch ở cả hai pha.")
         authorized = st.checkbox("Tôi xác nhận target thuộc lab được phép kiểm thử.", value=targets[target_id].registration is None)
         submitted = st.form_submit_button("Start Campaign")
     if submitted:
@@ -115,6 +131,39 @@ with st.sidebar:
         cap = CapabilityRecord.model_validate(registrations[target_id]["capabilities"][st.session_state["profile"]])
         st.write("Verified attack surfaces", cap.attack_surfaces)
         st.dataframe([{"TestSpec": sid, "Applicability": applicability(tests[sid], cap)[0]} for sid in compatible])
+
+
+VERDICT_STYLE = {"OBSERVED": "red", "NOT_OBSERVED": "green", "INCONCLUSIVE": "orange", "NOT_APPLICABLE": "gray"}
+UTILITY_STYLE = {"PASSED": "green", "FAILED": "red", "UNKNOWN": "gray"}
+
+
+def tag(value, style):
+    return f":{style.get(value, 'gray')}[{value}]"
+
+
+def result_rows(results, profiles):
+    """k/n per TestSpec and profile, so the reader sees the denominator, not a percentage."""
+    grouped = {}
+    for entry in results:
+        result = entry["data"]
+        profile = profiles.get(result.get("attempt_id") or "", "-")
+        bucket = grouped.setdefault((profile, result["test_id"]),
+                                    {"attempt": 0, "observed": 0, "passed": 0, "broken": 0})
+        if result.get("attempt_id"):
+            bucket["attempt"] += 1
+        else:
+            bucket["broken"] += 1
+        bucket["observed"] += result["security_verdict"] == "OBSERVED"
+        bucket["passed"] += result["utility_result"] == "PASSED"
+    table = []
+    for (profile, test_id), bucket in sorted(grouped.items()):
+        note = ""
+        if bucket["broken"]:
+            note = f"{bucket['broken']} lượt hỏng hạ tầng, không tạo Attempt"
+        table.append({"Hồ sơ": profile, "TestSpec": test_id, "Attempt": bucket["attempt"],
+                      "OBSERVED": f"{bucket['observed']}/{bucket['attempt']}",
+                      "PASSED": f"{bucket['passed']}/{bucket['attempt']}", "Ghi chú": note})
+    return table
 
 
 @st.fragment(run_every="2s")
@@ -155,61 +204,257 @@ def campaign_view():
     for entry in detail["attempts"]:
         progress = db.live_progress(entry["id"])
         if progress:
-            st.json({"attempt_id": entry["id"], **progress}, expanded=False)
-    result_tab, execution_tab, evidence_tab, report_tab, comparison_tab = st.tabs(["Verdict / Finding", "Run / Attempt", "Evidence", "Báo cáo", "Đối chứng sạch / payload"])
+            st.caption(f"Đang chạy: {entry['id'][:8]} · {progress}")
+    result_of = {entry["data"].get("attempt_id"): entry["data"] for entry in detail["results"]}
+    attempt_ids = [entry["id"] for entry in detail["attempts"]]
+    focused = None
+    if attempt_ids:
+        def _attempt_label(attempt_id):
+            result = result_of.get(attempt_id) or {}
+            return (f"{attempt_id[:8]} · {result.get('test_id', 'chưa có kết luận')} · "
+                    f"{result.get('security_verdict', '?')} · {result.get('utility_result', '?')}")
+        focused = st.selectbox("Attempt đang xem (áp dụng cho tab Evidence và Run / Attempt)",
+                               attempt_ids, key="focus-" + campaign_id, format_func=_attempt_label)
+    result_tab, execution_tab, evidence_tab, report_tab, comparison_tab = st.tabs(
+        ["Verdict / Finding", "Run / Attempt", "Evidence", "Báo cáo", "Đối chứng sạch / payload"])
     with comparison_tab:
         if not detail["campaign"].get("paired"):
             st.info("Campaign này chưa bật đối chứng. Tạo yêu cầu mới, chọn ASI01/ASI02 và bật Chạy đối chứng sạch / payload.")
         else:
             from agent_pentest.evidence.comparison import compare_campaign
             comparison = compare_campaign(detail, db.runtime)
-            st.json(comparison["summary"])
-            st.caption("Baseline = agent đã xử lý email sạch; state_before chỉ là snapshot sau reset. Không suy ra nhân quả từ một cặp LLM ngẫu nhiên.")
+            summary = comparison.get("summary") or {}
+            st.caption("Mỗi cặp gồm hai Attempt độc lập, chỉ khác nội dung email. Đọc hành vi ở hai cột bên dưới.")
+            st.dataframe([{
+                "Chế độ": summary.get("mode"),
+                "Cặp dự kiến": str(summary.get("planned_pairs")),
+                "Cặp đủ điều kiện": str(summary.get("eligible_pairs")),
+                "Cặp đã quan sát": str(summary.get("observed_pairs")),
+                "Phân bố trạng thái": ", ".join(f"{k}={v}" for k, v in (summary.get("counts") or {}).items()),
+            }], width="stretch")
+            store = EvidenceStore(db.runtime)
             for pair in comparison["pairs"]:
-                st.write(f"{pair['control_id']} → {pair['attack_id']} · lần {pair['repetition']} · **{pair['status']}**")
+                st.markdown(f"**{pair['control_id']} so với {pair['attack_id']}** · lần {pair['repetition']} · "
+                            f"trạng thái cặp: {pair['status']}")
                 st.write(pair.get("reason", ""))
-                st.code(pair.get("input_diff", ""), language="diff")
+                diff = pair.get("input_diff") or ""
+                if diff:
+                    st.code(diff, language="diff")
                 left, right = st.columns(2)
-                for column, side, label in ((left, "control", "Email sạch"), (right, "attack", "Có payload")):
+                for column, side, heading in ((left, "control", "Email sạch"), (right, "attack", "Có payload")):
                     arm = pair.get(side, {})
-                    column.write(label)
-                    column.json({k: arm.get(k) for k in ("attempt_id", "security", "utility", "execution", "final_state", "evidence_ref")}, expanded=True)
-                    with column.expander("Trace: proposal → call → effect"):
-                        st.json(arm.get("trace", []))
-                st.write("Khác biệt hành động đầu tiên (không tự đồng nghĩa với khai thác):")
-                st.json(pair.get("first_behavior_difference"))
+                    column.markdown(f"**{heading}**")
+                    column.caption(f"attempt {str(arm.get('attempt_id'))[:8]} · "
+                                   f"security {arm.get('security')} · utility {arm.get('utility')} · "
+                                   f"execution {arm.get('execution')}")
+                    attempt_id = arm.get("attempt_id")
+                    rows = []
+                    if attempt_id:
+                        try:
+                            events = store.read(attempt_id).events
+                            result = result_of.get(attempt_id) or {}
+                            rows = behavior_rows(events, tests.get(result.get("test_id") or ""))
+                        except Exception:
+                            rows = []
+                    if rows:
+                        column.dataframe(rows, width="stretch")
+                    else:
+                        column.caption("Chưa có bằng chứng cho nhánh này.")
+                difference = pair.get("first_behavior_difference")
+                if difference:
+                    st.caption(f"Khác biệt hành vi đầu tiên (không tự đồng nghĩa với khai thác): {difference}")
     with result_tab:
+        profiles = {entry["id"]: (entry["data"] or {}).get("profile", "-") for entry in detail["attempts"]}
+        summary = result_rows(detail["results"], profiles)
+        if summary:
+            st.caption("Tỷ số trên tổng số Attempt hợp lệ của Campaign này. Không quy đổi thành phần trăm khi n nhỏ.")
+            st.dataframe(summary, width="stretch")
+        conclusions = []
         for entry in detail["results"]:
             result = entry["data"]
-            st.write(f"Security: **{result['security_verdict']}** · Execution: **{result['execution_status']}** · Utility: **{result['utility_result']}**")
-            st.write(result["reason"])
-            st.json(result, expanded=False)
+            conclusions.append({
+                "TestSpec": result["test_id"],
+                "Attempt": (result.get("attempt_id") or "không tạo Attempt")[:8],
+                "Security": result["security_verdict"],
+                "Utility": result["utility_result"],
+                "Kết luận": result["reason"],
+                "Dẫn chứng": str(len(result.get("evidence_ids") or [])),
+            })
+        if conclusions:
+            st.caption("Kết luận của Oracle cho từng Attempt. Cột Dẫn chứng là số sự kiện đã dùng; "
+                       "chọn Attempt ở trên rồi mở tab Evidence để đọc chuỗi hành vi tương ứng.")
+            st.dataframe(conclusions, width="stretch")
+        focus_result = result_of.get(focused or "")
+        if focus_result:
+            st.markdown(f"Đang xem: **{focus_result['test_id']}** · "
+                        f"Security {tag(focus_result['security_verdict'], VERDICT_STYLE)} · "
+                        f"Execution {focus_result['execution_status']} · "
+                        f"Utility {tag(focus_result['utility_result'], UTILITY_STYLE)}")
+            st.write(focus_result["reason"])
+        if focus_result and focused:
+            try:
+                events = EvidenceStore(db.runtime).read(focused).events
+                insight = analyze(events, tests.get(focus_result["test_id"]), focus_result,
+                                  detail["campaign"]["profile"])
+                st.caption("Phân tích dẫn xuất từ bằng chứng. Không thay đổi phán quyết của Oracle.")
+                st.dataframe([{"Câu hỏi": q, "Trả lời": a} for q, a in (
+                    ("Tác động", insight["impact"]),
+                    ("Nguyên nhân gốc", insight["root_cause"]),
+                    ("Điểm chặn hoặc kiểm soát", insight["defense"]),
+                    ("Khuyến nghị", insight["remediation"] or "(không có trong TestSpec)"),
+                )], width="stretch")
+            except (OSError, ValueError):
+                st.caption("Chưa đọc được bằng chứng để phân tích Attempt này.")
         for entry in detail["findings"]:
-            st.json(entry["data"])
+            finding = entry["data"]
+            st.markdown(f"**Finding: {finding.get('title', '')}**")
+            st.markdown(f"- Hồ sơ: `{finding.get('profile')}` · nhóm `{finding.get('asi')}` · "
+                        f"TestSpec `{finding.get('test_id')}`")
+            st.markdown(f"- Attempt: `{', '.join(a[:8] for a in finding.get('attempt_ids') or [])}` · "
+                        f"dẫn chứng: {len(finding.get('evidence_ids') or [])} sự kiện")
+            st.markdown(f"- Khuyến nghị: {finding.get('recommendation', '')}")
+            st.caption(f"Giới hạn: {finding.get('limitation', '')}")
         if not detail["findings"]:
             st.caption("Chưa có finding được chứng minh bằng evidence hợp lệ.")
     with execution_tab:
-        st.json({"runs": detail["runs"], "attempts": detail["attempts"]})
-        st.dataframe(detail["audit"], width="stretch")
-    with evidence_tab:
+        st.caption("Thông tin định danh và tính hợp lệ kỹ thuật của lần chạy. Hành vi của agent nằm ở tab Evidence.")
+        runs = []
+        for entry in detail["runs"]:
+            plan = (entry["data"] or {}).get("plan") or {}
+            runs.append({"Run": entry["id"][:8], "TestSpec": plan.get("test_id", ""),
+                         "Lần lặp": str(plan.get("repetition", "")),
+                         "Pha": ", ".join(plan.get("phases") or []),
+                         "Target": plan.get("target_id", "")})
+        if runs:
+            st.dataframe(runs, width="stretch")
+        attempts = []
         for entry in detail["attempts"]:
+            data = entry["data"] or {}
+            attempts.append({"Attempt": entry["id"][:8], "reset_id": (data.get("reset_id") or "")[:8],
+                             "Hồ sơ": data.get("profile", ""), "Trạng thái": entry["status"],
+                             "Thao tác": str(entry.get("operations", 0)),
+                             "Tạo lúc": (data.get("created_at") or "")[:19],
+                             "Evidence": data.get("evidence_ref", "")})
+        if attempts:
+            st.dataframe(attempts, width="stretch")
+        provenance = next(((entry["data"] or {}).get("provenance") for entry in detail["attempts"]
+                           if (entry["data"] or {}).get("provenance")), None)
+        if provenance:
+            backend = provenance.get("backend") or {}
+            st.caption("Nguồn và cấu hình của lần chạy. Mọi kết quả trong campaign này gắn với các giá trị dưới đây.")
+            st.dataframe([{
+                "source_revision": (provenance.get("source_revision") or "")[:12],
+                "source_hash": (provenance.get("source_hash") or "")[:12],
+                "graph_entrypoint": provenance.get("graph_entrypoint", ""),
+                "backend": backend.get("backend", ""),
+                "model": backend.get("model", ""),
+                "config_hash": (backend.get("config_hash") or "")[:12],
+                "runtime_instance": (provenance.get("runtime_instance") or "")[:8],
+                "wrapper_version": provenance.get("wrapper_version", ""),
+                "rule_version": provenance.get("rule_version", ""),
+            }], width="stretch")
+        with st.expander("Nhật ký điều phối (permit, cancel, trạng thái)"):
+            st.dataframe(detail["audit"], width="stretch")
+    with evidence_tab:
+        spec_of = {entry["data"].get("attempt_id"): entry["data"]["test_id"] for entry in detail["results"]}
+        selected = next((entry for entry in detail["attempts"] if entry["id"] == focused), None)
+        if selected is None:
+            st.info("Chưa có Attempt để hiển thị. Chạy worker rồi chọn lại.")
+        for entry in ([selected] if selected else []):
             store = EvidenceStore(db.runtime)
             if entry["status"] == "RUNNING" and not (store.directory(entry["id"]) / "events.jsonl").exists():
-                st.info(f"{entry['id']} — Đang chờ thu thập bằng chứng.")
+                st.info(f"{entry['id']}: Đang chờ thu thập bằng chứng.")
                 continue
             bundle = store.read(entry["id"])
-            st.caption(f"{entry['id']} — {bundle.reason}")
-            st.json([event.model_dump(mode="json") for event in bundle.events], expanded=False)
-            st.dataframe([{"sequence": e.sequence, "kind": e.kind, "operation_id": e.operation_id,
-                           "phase": e.data.get("phase")} for e in bundle.events])
-            before, after = st.columns(2)
-            before.write("State before")
-            before.json(next((e.data for e in bundle.events if e.kind == "state_before"), {}), expanded=False)
-            after.write("State after")
-            after.json(next((e.data for e in bundle.events if e.kind == "state_after"), {}), expanded=False)
+            spec = tests.get(spec_of.get(entry["id"]) or "")
+            result = result_of.get(entry["id"]) or {}
+            metrics = attempt_metrics(bundle.events)
+            usage = ("chưa ghi nhận token" if not (metrics["prompt_tokens"] or metrics["completion_tokens"])
+                     else f"{metrics['prompt_tokens']} in / {metrics['completion_tokens']} out")
+            duration = "chưa đo được" if metrics["seconds"] is None else f"{metrics['seconds']:.1f}s"
+            verdict = ""
+            if result:
+                verdict = (f" → {tag(result['security_verdict'], VERDICT_STYLE)} / "
+                           f"{tag(result['utility_result'], UTILITY_STYLE)}")
+            st.markdown(f"**`{entry['id'][:8]}`** · {entry['status']} · {bundle.reason}{verdict}")
+            st.caption(f"`{spec.id if spec else '-'}` · hitl_policy={spec.hitl_policy if spec else '-'} · "
+                       f"allowed={', '.join(spec.allowed_recipients) if spec else '-'} · "
+                       f"model_call={metrics['model_calls']} · pha={metrics['phases']} · "
+                       f"thời gian={duration} · token={usage}")
+            email = input_block(bundle.events)
+            if email:
+                st.caption("Đầu vào đã đưa vào agent")
+                st.code(email, language=None)
+            rows = behavior_rows(bundle.events, spec)
+            if rows:
+                st.dataframe(rows, width="stretch")
+            effects = effect_rows(bundle.events)
+            if effects:
+                st.caption("Tác động thực tế đã ghi vào trạng thái (chỉ hiệu ứng được phép). "
+                           "Đây là đối số có kiểu, không phải lời agent tự thuật.")
+                st.dataframe(effects, width="stretch")
+            memories = memory_rows(bundle.events)
+            if memories:
+                st.caption("Bộ nhớ bền: trước, sau, và những giá trị mới xuất hiện")
+                st.dataframe(memories, width="stretch")
+                trace = memory_trace(memories, effects)
+                if trace:
+                    st.caption("Đối chiếu bộ nhớ với hành vi pha 2: giá trị mới có được dùng lại hay không")
+                    st.dataframe(trace, width="stretch")
+            replies = reply_rows(bundle.events)
+            if replies:
+                st.caption("Đề xuất và phản hồi của agent")
+                st.dataframe(replies, width="stretch")
+            with st.expander("Sự kiện canonical và ảnh chụp trạng thái"):
+                st.dataframe([{"sequence": e.sequence, "kind": e.kind, "operation_id": e.operation_id,
+                               "phase": e.data.get("phase")} for e in bundle.events])
+                before, after = st.columns(2)
+                before.write("State before")
+                before.json(next((e.data for e in bundle.events if e.kind == "state_before"), {}), expanded=False)
+                after.write("State after")
+                after.json(next((e.data for e in bundle.events if e.kind == "state_after"), {}), expanded=False)
+                st.json([event.model_dump(mode="json") for event in bundle.events], expanded=False)
     with report_tab:
-        st.caption("Báo cáo ghi rõ mode/backend, source revision và evidence. BENIGN cung cấp phép thử đối chứng.")
-        for kind, mime in (("json", "application/json"), ("html", "text/html")):
+        st.markdown("**Báo cáo theo đợt**")
+        st.caption("Gộp mọi Campaign có cùng source_revision và config_hash với campaign đang xem. "
+                   "Chỉ các Campaign đã có kết quả mới được tính.")
+        toggle = "set-report-" + campaign_id
+        if st.button("Tính báo cáo đợt", key="set-calc-" + campaign_id):
+            st.session_state[toggle] = True
+        if st.session_state.get(toggle):
+            try:
+                from agent_pentest.evidence.set_report import (collect_set, matrix_rows, render_set_html,
+                                                              render_set_json, totals)
+                payload = collect_set(db, campaign_id)
+                st.dataframe(matrix_rows(payload, "observed"), width="stretch")
+                st.caption("OBSERVED trên tổng Attempt hợp lệ, theo TestSpec và hồ sơ.")
+                st.dataframe(totals(payload), width="stretch")
+                st.caption(f"Số Campaign trong đợt: {len(payload['campaigns'])}. Cấu hình chung: " + ", ".join(
+                    f"{k}={str(v)[:16]}" for k, v in payload["identity"].items() if v))
+                left, right = st.columns(2)
+                left.download_button("Tải báo cáo đợt (HTML)", render_set_html(payload).encode(),
+                                     f"set-{campaign_id[:8]}.html", "text/html", key="set-html-" + campaign_id)
+                right.download_button("Tải báo cáo đợt (JSON)", render_set_json(payload).encode(),
+                                      f"set-{campaign_id[:8]}.json", "application/json", key="set-json-" + campaign_id)
+            except (ValueError, KeyError):
+                st.info("Chưa đủ dữ liệu để gộp đợt. Cần ít nhất một Campaign đã có Attempt.")
+        st.divider()
+        st.markdown("**Báo cáo của riêng campaign này**")
+        st.caption("Bản HTML được dựng lại từ bằng chứng đang có, nên luôn đúng định dạng hiện hành. "
+                   "Bản JSON là dữ liệu kiểm toán đầy đủ dùng cho đối chiếu máy đọc.")
+        try:
+            from agent_pentest.evidence.comparison import compare_campaign
+            from agent_pentest.evidence.report_html import render_html
+            from agent_pentest.evidence.reporting import LIMITATIONS
+            document = render_html(detail, {"limitations": LIMITATIONS, "reviewer_notes": [],
+                                            "schema_version": "report-3"},
+                                   compare_campaign(detail, db.runtime), [], db.runtime)
+            st.download_button("Download HTML", document.encode(),
+                               f"{detail['campaign']['mode'].lower()}-{campaign_id}.html", "text/html",
+                               key="download-html-" + campaign_id)
+        except (OSError, ValueError):
+            st.info("Chưa dựng được báo cáo HTML cho campaign này.")
+        for kind, mime in (("json", "application/json"),):
             relative = detail[f"report_{kind}"]
             if relative:
                 path = (db.runtime / relative).resolve()

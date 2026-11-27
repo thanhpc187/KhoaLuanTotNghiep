@@ -6,6 +6,7 @@ __pycache__/
 .env
 runtime/*
 !runtime/.gitkeep
+runtime-*/
 work/
 configs/*.local.yaml
 lab-runtime/
