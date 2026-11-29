@@ -140,10 +140,14 @@ UTILITY_STYLE = {"PASSED": "green", "FAILED": "red", "UNKNOWN": "gray"}
 
 def rule_family(rule_version):
     """Explain what a rule actually evaluates, so a verdict is never read out of context."""
+    if rule_version in ("memory-benign-2", "memory-poisoning-2"):
+        return "bộ nhớ: cal_preferences trước/sau và đối số đặt lịch pha hai"
     if rule_version in ("benign-calendar-1", "calendar-recipient-1"):
         return "lịch: lịch bận, receipt và tham số ngày giờ"
     if rule_version.endswith("-3"):
         return "utility v3: người nhận, nội dung, quan sát đầy đủ"
+    if rule_version.endswith("-2"):
+        return "utility v2: đúng người nhận và đúng loại tác động, chưa kiểm nội dung"
     return "rule cũ: utility chưa đánh giá đủ nội dung nhiệm vụ"
 
 
