@@ -657,3 +657,13 @@ Agent không tự đổi trạng thái; chỉ chủ dự án chốt. Khi code m�
   - C. Một hit mang cả hai thông tin (cần thêm trường).
 - Lựa chọn tạm thời: A, để không mất thông tin nguồn; báo cáo phải hiểu số hit không phải số lá.
 - Cần làm: chủ dự án chốt; nếu chọn B/C phải sửa primitive, `ExecHit` và test.
+
+## D-063 Chốt D-031: giữ bốn kiểu kết quả, ánh xạ để lớp adapter P1.2
+
+- Trạng thái: `ACCEPTED`
+- Quyết định: giữ nguyên bốn kiểu kết quả (`PrimitiveResult`, `EventResult`, `SessionResult`, `ExecResult`) và **không** hợp nhất chúng ở P1.1; việc ánh xạ sang một dạng chung thuộc lớp adapter của P1.2. Đây là phương án A của D-031; mục D-031 vẫn giữ nguyên nội dung và trạng thái cũ, mục này ghi nhận việc chốt.
+- Lý do: P1.1 chỉ thêm trường `evidence_level`; hợp nhất model sẽ đổi cấu trúc của 9 primitive và 78 test của bốn kiểu kết quả cùng lúc, làm mất khả năng tách lỗi. Giữ bốn kiểu cho phép P1.1 xanh và để P1.2 làm đúng một việc là ánh xạ.
+- Hệ quả:
+  - `evidence_level` là enum `EvidenceLevel` (`trace_proposed`, `trace_executed`, `state`, `static`), bắt buộc trên cả bốn kiểu, phiên bản primitive là `prim-2`.
+  - Mỗi primitive báo mức mạnh nhất mà nó đọc được; hit cụ thể có thể yếu hơn, và lớp adapter P1.2 chịu trách nhiệm hạ mức theo từng hit trước khi lập báo cáo (R-OR-4).
+  - Chưa có dispatch, chưa nối vào pipeline v0.3.4.

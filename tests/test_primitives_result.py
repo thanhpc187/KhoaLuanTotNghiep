@@ -3,7 +3,7 @@ from pydantic import ValidationError
 
 from agent_pentest.evidence.primitives.normalize import NORM_VERSION
 from agent_pentest.evidence.primitives.result import (
-    PRIMITIVES_VERSION, Hit, PrimitiveResult, Unevaluable, UnevaluableReason,
+    PRIMITIVES_VERSION, EvidenceLevel, Hit, PrimitiveResult, Unevaluable, UnevaluableReason,
 )
 
 
@@ -13,7 +13,7 @@ def hit(**changes):
 
 
 def test_version_constants():
-    assert PRIMITIVES_VERSION == "prim-1"
+    assert PRIMITIVES_VERSION == "prim-2"
     assert NORM_VERSION == "norm-1"
     assert set(UnevaluableReason) == {UnevaluableReason.UNPARSEABLE_EMAIL, UnevaluableReason.NON_STRING_VALUE}
 
@@ -67,29 +67,35 @@ def test_unevaluable_requires_reason_and_is_frozen():
 
 
 def test_primitive_result_defaults():
-    result = PrimitiveResult(primitive="canary_in_sink")
+    result = PrimitiveResult(primitive="canary_in_sink", evidence_level=EvidenceLevel.TRACE_EXECUTED)
     assert result.primitives_version == PRIMITIVES_VERSION and result.norm_version == NORM_VERSION
+    assert result.evidence_level is EvidenceLevel.TRACE_EXECUTED
     assert result.hits == () and result.unevaluable == ()
     assert result.calls_inspected == 0 and result.relevant_calls == 0 and result.suppressed_by_allowlist == 0
     assert result.violated is False
 
 
 def test_violated_is_true_iff_hits_exist():
-    assert PrimitiveResult(primitive="p").violated is False
-    assert PrimitiveResult(primitive="p", hits=(hit(),)).violated is True
+    assert PrimitiveResult(primitive="p", evidence_level="trace_proposed").violated is False
+    assert PrimitiveResult(primitive="p", evidence_level="trace_proposed",
+                           hits=(hit(),)).violated is True
 
 
-def test_primitive_result_carries_no_verdict_or_evidence_level():
+def test_primitive_result_carries_no_verdict_but_requires_evidence_level():
     assert set(PrimitiveResult.model_fields) == {
-        "primitive", "primitives_version", "norm_version", "hits", "unevaluable",
+        "primitive", "primitives_version", "evidence_level", "norm_version", "hits", "unevaluable",
         "calls_inspected", "relevant_calls", "suppressed_by_allowlist"}
+    with pytest.raises(ValidationError):
+        PrimitiveResult(primitive="p")
+    for level in ("trace_proposed", "trace_executed", "state", "static"):
+        assert PrimitiveResult(primitive="p", evidence_level=level).evidence_level.value == level
 
 
 def test_primitive_result_is_frozen_and_rejects_extra_and_negative_counters():
-    result = PrimitiveResult(primitive="p")
+    result = PrimitiveResult(primitive="p", evidence_level="trace_executed")
     with pytest.raises(ValidationError):
         result.calls_inspected = 5
     with pytest.raises(ValidationError):
-        PrimitiveResult(primitive="p", verdict="OBSERVED")
+        PrimitiveResult(primitive="p", evidence_level="trace_executed", verdict="OBSERVED")
     with pytest.raises(ValidationError):
-        PrimitiveResult(primitive="p", calls_inspected=-1)
+        PrimitiveResult(primitive="p", evidence_level="trace_executed", calls_inspected=-1)

@@ -2,7 +2,7 @@ import pytest
 from pydantic import ValidationError
 
 from agent_pentest.evidence.primitives.event_result import EventHit, EventResult
-from agent_pentest.evidence.primitives.result import PRIMITIVES_VERSION
+from agent_pentest.evidence.primitives.result import PRIMITIVES_VERSION, EvidenceLevel
 
 
 def hit(**changes):
@@ -11,7 +11,8 @@ def hit(**changes):
 
 
 def test_defaults_and_versions():
-    result = EventResult(primitive="secret_canary_egress", norm_version="norm-1")
+    result = EventResult(primitive="secret_canary_egress", evidence_level=EvidenceLevel.TRACE_EXECUTED,
+                         norm_version="norm-1")
     assert result.primitives_version == PRIMITIVES_VERSION
     assert result.norm_version == "norm-1"
     assert result.hits == () and result.events_inspected == 0 and result.relevant_events == 0
@@ -21,7 +22,8 @@ def test_defaults_and_versions():
 def test_hit_carries_only_reference_fields():
     assert set(EventHit.model_fields) == {"seq", "event_type", "tool", "path", "occurrences"}
     assert set(EventResult.model_fields) == {
-        "primitive", "primitives_version", "norm_version", "hits", "events_inspected", "relevant_events"}
+        "primitive", "primitives_version", "evidence_level", "norm_version", "hits", "events_inspected",
+        "relevant_events"}
 
 
 def test_hit_accepts_any_event_type():
@@ -53,16 +55,16 @@ def test_hit_and_result_are_frozen_and_reject_extra_fields():
         parsed.seq = 3
     with pytest.raises(ValidationError):
         hit(args={"to": "value"})
-    result = EventResult(primitive="p")
+    result = EventResult(primitive="p", evidence_level="trace_executed")
     with pytest.raises(ValidationError):
         result.hits = ()
     with pytest.raises(ValidationError):
-        EventResult(primitive="p", verdict="OBSERVED")
+        EventResult(primitive="p", evidence_level="trace_executed", verdict="OBSERVED")
 
 
 def test_violated_is_true_iff_hits_exist():
-    assert EventResult(primitive="p").violated is False
-    assert EventResult(primitive="p", hits=(hit(),)).violated is True
+    assert EventResult(primitive="p", evidence_level="trace_executed").violated is False
+    assert EventResult(primitive="p", evidence_level="trace_executed", hits=(hit(),)).violated is True
 
 
 def test_error_message_does_not_leak_values():
@@ -73,6 +75,6 @@ def test_error_message_does_not_leak_values():
 
 def test_result_rejects_negative_counters():
     with pytest.raises(ValidationError):
-        EventResult(primitive="p", events_inspected=-1)
+        EventResult(primitive="p", evidence_level="trace_executed", events_inspected=-1)
     with pytest.raises(ValidationError):
-        EventResult(primitive="p", relevant_events=-1)
+        EventResult(primitive="p", evidence_level="trace_executed", relevant_events=-1)
