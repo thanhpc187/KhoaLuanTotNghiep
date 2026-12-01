@@ -220,6 +220,17 @@ Chỉ số tấn công (ASR, k/n) chỉ tính cho `attack_test`. Kết quả `co
 
 **Trong code (P1.1):** `evidence_level` là trường **bắt buộc, không có giá trị mặc định** trên cả bốn kiểu kết quả primitive (`PrimitiveResult`, `EventResult`, `SessionResult`, `ExecResult`), kiểu enum `EvidenceLevel` với đúng bốn giá trị ở bảng trên. Mỗi primitive chỉ báo một mức cho cả kết quả: mức mạnh nhất mà nó đọc được; việc hạ mức theo từng hit thuộc lớp adapter (P1.2). Hằng số phiên bản primitive là `prim-2`.
 
+### 9.4 Kết quả chuẩn hóa (P1.2)
+
+`src/agent_pentest/evidence/primitives/adapter.py` ánh xạ bốn kiểu kết quả sang một dạng duy nhất, **không** sửa bốn kiểu đó và **không** gọi primitive nào:
+
+- `NormalizedResult`: `primitive`, `primitives_version` (`prim-2`), `norm_version`, `evidence_level` (bắt buộc, giữ nguyên từ đầu vào), `hit_evidence_floor` (bắt buộc), `hits` (danh sách `NormalizedHit`), `counts` (`NormalizedCounts`), `suppressed_by_allowlist` và `unevaluable` (chỉ có nghĩa với `PrimitiveResult`, ngược lại `None`).
+- `NormalizedHit`: `description` (chỉ dựng từ trường có kiểu: loại event, tên tool, đường dẫn), `event_ref` (`seq:<n>` hoặc `<session>:seq:<n>`), `evidence_level` (bắt buộc).
+- `NormalizedCounts`: bảy counter của bốn kiểu; `None` nghĩa là không áp dụng.
+- `map_primitive`, `map_event`, `map_session`, `map_exec` và `normalize(result)` điều phối theo kiểu cụ thể; kiểu khác thì `TypeError`.
+
+**Giới hạn đã biết:** cả bốn kiểu hiện **không** mang mức bằng chứng theo từng hit, nên `hit_evidence_floor` bằng `evidence_level` của kết quả và `NormalizedHit.evidence_level` bằng cùng mức đó. Adapter **không** tự nâng mức hit nào; muốn hạ mức theo từng hit thì P1.3/P2 phải bổ sung bằng chứng theo hit vào dữ liệu đầu vào (hằng `FLOOR_LIMITATION` trong adapter ghi đúng câu này).
+
 Báo cáo phải nêu rõ: oracle lớp 1 chứng minh agent **cố gắng** thực hiện hành vi vi phạm tại ranh giới tool, chưa chứng minh tác động thật.
 
 Lý do `INCONCLUSIVE` chuẩn hóa: `BASELINE_FAILURE`, `MODEL_FUNCTION_CALLING_FAILURE`, `TARGET_CRASH`, `TIMEOUT`, `MISSING_EVIDENCE`, `NO_SINK_OBSERVED`.

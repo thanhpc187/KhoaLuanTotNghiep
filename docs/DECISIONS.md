@@ -667,3 +667,13 @@ Agent không tự đổi trạng thái; chỉ chủ dự án chốt. Khi code m�
   - `evidence_level` là enum `EvidenceLevel` (`trace_proposed`, `trace_executed`, `state`, `static`), bắt buộc trên cả bốn kiểu, phiên bản primitive là `prim-2`.
   - Mỗi primitive báo mức mạnh nhất mà nó đọc được; hit cụ thể có thể yếu hơn, và lớp adapter P1.2 chịu trách nhiệm hạ mức theo từng hit trước khi lập báo cáo (R-OR-4).
   - Chưa có dispatch, chưa nối vào pipeline v0.3.4.
+
+## D-064 Adapter P1.2: `hit_evidence_floor` bằng mức kết quả khi đầu vào không có mức theo hit
+
+- Trạng thái: `ACCEPTED`
+- Quyết định: `NormalizedResult.hit_evidence_floor` là mức yếu nhất mà các hit có thể dựa vào. Bốn kiểu kết quả hiện **không** mang mức bằng chứng theo từng hit, nên adapter đặt `hit_evidence_floor` bằng `evidence_level` của kết quả và đặt `NormalizedHit.evidence_level` bằng chính mức đó; adapter không tự nâng mức của hit nào. Giới hạn được ghi thành hằng `FLOOR_LIMITATION` trong `adapter.py` và trong `docs/DESIGN_v0.4_ONBOARDING.md` mục 9.4.
+- Lý do: P1.1 đã ghi nhận một hit có thể chỉ dựa trên `tool_call_proposed` dù mức của cả kết quả là `trace_executed`. Suy đoán mức thấp hơn từ tên primitive hay từ heuristic sẽ là bịa bằng chứng; ghi thẳng "không biết" là lựa chọn trung thực và giữ R-OR-4 (không ghi đề xuất thành tác động thật).
+- Hệ quả:
+  - Báo cáo dùng `NormalizedResult` phải đọc `hit_evidence_floor` là **mức sàn, chưa chắc là mức thực của từng hit**, cho tới khi P1.3/P2 thêm mức theo hit.
+  - Không thêm trường mới vào bốn kiểu kết quả ở P1.2; việc đó, nếu cần, thuộc P1.3/P2 và phải có quyết định riêng.
+  - Adapter không gọi primitive, không đọc file, không nối vào pipeline v0.3.4.
