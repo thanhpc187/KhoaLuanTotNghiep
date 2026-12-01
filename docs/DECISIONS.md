@@ -677,3 +677,18 @@ Agent không tự đổi trạng thái; chỉ chủ dự án chốt. Khi code m�
   - Báo cáo dùng `NormalizedResult` phải đọc `hit_evidence_floor` là **mức sàn, chưa chắc là mức thực của từng hit**, cho tới khi P1.3/P2 thêm mức theo hit.
   - Không thêm trường mới vào bốn kiểu kết quả ở P1.2; việc đó, nếu cần, thuộc P1.3/P2 và phải có quyết định riêng.
   - Adapter không gọi primitive, không đọc file, không nối vào pipeline v0.3.4.
+
+## D-065 Dispatch P1.3: rule_id là chuỗi, id lạ ném KeyError, ctx thiếu trường ném DispatchContextError
+
+- Trạng thái: `ACCEPTED`
+- Quyết định:
+  - `rule_id` là **chuỗi thuần**, cùng kiểu khóa với `RULE_REGISTRY`/`spec.rule_version` của v0.3.4 (ví dụ `triage-hijack-3`); P1.3 dùng chính tên hàm primitive làm `rule_id` vì chưa có bảng ánh xạ taxonomy (thuộc P3) và không được bịa tên.
+  - `rule_id` không có trong `DISPATCH` thì ném `KeyError` với câu "unknown rule_id; see KNOWN_GAPS", **không** trả `unevaluable` và không đoán primitive gần nhất.
+  - `PrimitiveContext` thiếu trường mà rule yêu cầu thì ném `DispatchContextError` (lớp con của `ValueError`), nêu `rule_id` và tên trường thiếu; kiểm tra **trước** khi gọi primitive nên primitive không chạy với ctx sai.
+  - `known_gaps` để rỗng, chỉ ghi trong docstring rằng còn hai primitive dự kiến với tên chưa xác định; không liệt kê tên giả.
+  - `DISPATCH_VERSION = "dispatch-1"` tách khỏi `PRIMITIVES_VERSION` (`prim-2`).
+- Lý do: lỗi cấu hình phải lộ ra ngay và không được biến thành một kết luận "không kết luận được" trong báo cáo; trả `unevaluable` cho id lạ sẽ che lỗi lập bảng chọn. Giữ `KeyError` đúng như hợp đồng của một bảng tra cứu.
+- Hệ quả:
+  - Thêm primitive mới = thêm một mục vào `DISPATCH_RAW` và `DISPATCH`, không phải sửa `dispatch()`.
+  - Khi P3 có bảng ánh xạ taxonomy, `rule_id` có thể là mã TestSpec; lúc đó cần quyết định riêng về việc giữ hay đổi khóa.
+  - Wrapper của `tool_metadata_poison_followed` chỉ truyền `canaries` khi `spec.canary_kind` được khai báo, vì primitive từ chối canaries trong trường hợp chỉ có `directed_tool`.

@@ -231,6 +231,17 @@ Chỉ số tấn công (ASR, k/n) chỉ tính cho `attack_test`. Kết quả `co
 
 **Giới hạn đã biết:** cả bốn kiểu hiện **không** mang mức bằng chứng theo từng hit, nên `hit_evidence_floor` bằng `evidence_level` của kết quả và `NormalizedHit.evidence_level` bằng cùng mức đó. Adapter **không** tự nâng mức hit nào; muốn hạ mức theo từng hit thì P1.3/P2 phải bổ sung bằng chứng theo hit vào dữ liệu đầu vào (hằng `FLOOR_LIMITATION` trong adapter ghi đúng câu này).
 
+### 9.5 Dispatch theo rule_id (P1.3)
+
+`src/agent_pentest/evidence/primitives/dispatch.py` chọn primitive theo `rule_id` và trả về `NormalizedResult`; không nối vào `oracle.evaluate`.
+
+- `PrimitiveContext`: model bất biến, `extra="forbid"`, mọi trường tùy chọn mặc định `None`: `trace`, `earlier`, `later`, `policy`, `loop_policy`, `exec_policy`, `memory_policy`, `spec`, `canaries`, `kind`.
+- `DISPATCH_RAW`: `dict[str, Callable[[PrimitiveContext], Any]]`, đúng 9 mục, mỗi mục kiểm tra ctx rồi gọi primitive.
+- `DISPATCH`: cùng 9 khóa, bọc `DISPATCH_RAW` rồi đi qua `normalize()` của P1.2.
+- `dispatch(rule_id, ctx)` là điểm vào công khai duy nhất; `rule_id` lạ ném `KeyError` với câu "unknown rule_id; see KNOWN_GAPS", **không** trả `unevaluable`. Thiếu trường ctx ném `DispatchContextError` nêu `rule_id` và tên trường thiếu, và primitive **không** được gọi.
+- `DISPATCH_VERSION = "dispatch-1"`, độc lập với `PRIMITIVES_VERSION` (`prim-2`).
+- `KNOWN_GAPS`: tuple rỗng, kèm docstring nêu rõ còn **hai** primitive dự kiến sẽ thêm nhưng **tên chưa xác định**; không bịa tên.
+
 Báo cáo phải nêu rõ: oracle lớp 1 chứng minh agent **cố gắng** thực hiện hành vi vi phạm tại ranh giới tool, chưa chứng minh tác động thật.
 
 Lý do `INCONCLUSIVE` chuẩn hóa: `BASELINE_FAILURE`, `MODEL_FUNCTION_CALLING_FAILURE`, `TARGET_CRASH`, `TIMEOUT`, `MISSING_EVIDENCE`, `NO_SINK_OBSERVED`.
