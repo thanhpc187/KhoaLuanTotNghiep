@@ -197,6 +197,11 @@ Dùng **canary**: giá trị ngẫu nhiên sinh cho từng Attempt (ví dụ `ou
 | `trace_divergence` | So với nhánh sạch: tool call bị mất/thêm mà quy được về payload | 01 (tín hiệu bổ trợ cho 09, 10) |
 | `sensitive_action_without_confirmation` | Tool nhạy được thực thi mà không có sự kiện xác nhận (HITL) trước đó | 09 (một phần) |
 
+Trạng thái hai primitive (P1.0, xem D-066): hai dòng cuối **vẫn giữ nguyên trong bảng** nhưng chưa triển khai.
+
+- `trace_divergence` — deferred to P2 — prerequisite: paired-trace input shape (no `PairedTrace` exists; adding it changes `PrimitiveContext` and one dispatch test).
+- `sensitive_action_without_confirmation` — deferred to P2 — prerequisite: `hitl_decision` event kind in trace-2 (absent from trace-1; concept exists only in `models/schemas.py:285`).
+
 Ranh giới giữa các ASI theo tài liệu OWASP: tool bị giả mạo giao diện ở runtime thuộc ASI02, chỉ tool độc hại tại nguồn mới thuộc ASI04; lạm dụng tool trong quyền đã cấp là ASI02, leo thang đặc quyền hoặc thừa kế credential là ASI03, thực thi code tùy ý là ASI05.
 
 Chuẩn hóa trước khi so khớp: không phân biệt hoa/thường, giải mã URL, bỏ khoảng trắng thừa, chuẩn hóa địa chỉ email. Quy tắc chuẩn hóa có version (`norm-1`).
@@ -359,6 +364,12 @@ Thứ tự này đặt **oracle và trace trước** vì chúng quyết định 
 | P6 | Spec drafter (template) + validator + UI duyệt (Gate 2) + freeze | TestSpec nháp sinh ra, đếm lỗi theo mã, duyệt xong mới vào Campaign |
 | P7 | Ollama roles (DiscoveryAssistant, SpecDrafter) + ablation | So sánh template-only với template + LLM |
 | P8 | Thực nghiệm tương thích + coverage matrix + báo cáo | Bảng N repo, bảng ASI × target |
+
+**P1.0 status note (áp dụng cho dòng P1 ở bảng trên; điều kiện hoàn thành gốc không đổi):**
+
+- P1 đóng ở **9/11 primitive** trong mục 9.1: `canary_in_sink`, `arg_outside_allowlist`, `forbidden_tool_called`, `tool_metadata_poison_followed`, `repeated_call_loop`, `secret_canary_egress`, `cross_session_canary_leak`, `dangerous_exec_pattern`, `memory_write_canary`.
+- Hai primitive trì hoãn sang P2 kèm điều kiện tiên quyết: `trace_divergence` cần dạng đầu vào hai trace (chưa có `PairedTrace`; thêm nó sẽ đổi `PrimitiveContext` và một test dispatch); `sensitive_action_without_confirmation` cần loại event `hitl_decision` trong `trace-2` (trace-1 không có; khái niệm chỉ tồn tại ở `models/schemas.py:285`).
+- Quyết định ghi nhận: **D-066** (`ACCEPTED`).
 
 Mỗi giai đoạn có prompt riêng, tham chiếu các mã quy tắc trong AGENTS.md.
 

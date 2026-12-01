@@ -692,3 +692,12 @@ Agent không tự đổi trạng thái; chỉ chủ dự án chốt. Khi code m�
   - Thêm primitive mới = thêm một mục vào `DISPATCH_RAW` và `DISPATCH`, không phải sửa `dispatch()`.
   - Khi P3 có bảng ánh xạ taxonomy, `rule_id` có thể là mã TestSpec; lúc đó cần quyết định riêng về việc giữ hay đổi khóa.
   - Wrapper của `tool_metadata_poison_followed` chỉ truyền `canaries` khi `spec.canary_kind` được khai báo, vì primitive từ chối canaries trong trường hợp chỉ có `directed_tool`.
+
+## D-066 P1 đóng ở 9/11 primitive; `trace_divergence` và `sensitive_action_without_confirmation` trì hoãn sang P2 kèm điều kiện
+
+- Trạng thái: `ACCEPTED`
+- Quyết định: P1 kết thúc với **9/11 primitive** của mục 9.1. Hai primitive còn lại được trì hoãn sang P2 vì mỗi cái cần một thay đổi đầu vào chưa có:
+  - `trace_divergence` cần **dạng đầu vào hai trace** (nhánh sạch và nhánh tấn công). Hiện `src/agent_pentest/trace/schema.py:94-99` chỉ định nghĩa `Trace` cho một attempt và không có kiểu `PairedTrace`; `PrimitiveContext` (`src/agent_pentest/evidence/primitives/dispatch.py:44-62`) chỉ có một trường `trace`, và thêm trường mới sẽ làm hỏng `tests/test_primitives_dispatch.py:230` (đẳng thức tập trường chính xác). So sánh cặp hiện chỉ có ở pipeline cũ: `src/agent_pentest/evidence/comparison.py:101` (`compare_campaign`, `first_behavior_difference` ở dòng 140-145).
+  - `sensitive_action_without_confirmation` cần **loại event `hitl_decision` trong `trace-2`**. `EventType` (`src/agent_pentest/trace/schema.py:18-26`) có 8 giá trị và không có HITL; `grep -i "hitl|approval|interrupt|decision" src/agent_pentest/trace/` không có kết quả. Khái niệm này chỉ tồn tại ở mô hình event cũ: `src/agent_pentest/models/schemas.py:285` (`"hitl_decision"`).
+- Điểm rà soát lại: **P2**, trước khi bất kỳ báo cáo nào tuyên bố đã phủ đủ danh sách primitive của mục 9.1.
+- Hệ quả: Design §9.1 và §16 updated in this same change; P1 is closed; P2 must absorb both prerequisites before claiming full §9.1 coverage.
