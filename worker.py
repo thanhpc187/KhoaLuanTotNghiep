@@ -102,6 +102,7 @@ def main():
     parser.add_argument("--check-targets", action="store_true")
     parser.add_argument("--register-target", type=Path)
     parser.add_argument("--roles-config", type=Path)
+    parser.add_argument("--review-model", type=Path, help="ModelConfig YAML for on-demand result explanations")
     parser.add_argument("--request-key", help="Required with --enqueue; repeated keys are idempotent")
     args = parser.parse_args()
     db = Database(args.runtime or runtime_path())
@@ -134,11 +135,19 @@ def main():
         return
     try:
         with worker_lock(db.runtime):
+            db.interrupt_reviews()
             if args.recover_interrupted:
                 recover(db)
                 return
             if db.interrupted():
                 raise RuntimeError("Interrupted campaigns found; run --recover-interrupted before continuing.")
+            from agent_pentest.ai.result_review import process_next_review
+            review_model = None
+            if args.review_model:
+                import yaml
+                from agent_pentest.execution.live_backend import CompatibleChatModel, ModelConfig
+                config = yaml.safe_load(args.review_model.read_text(encoding="utf-8"))
+                review_model = CompatibleChatModel(ModelConfig.model_validate(config))
             while True:
                 from agent_pentest.control.registry import process_registry_checks
                 process_registry_checks(db, project_root())
@@ -147,6 +156,7 @@ def main():
                 if campaign_id:
                     detail = db.detail(campaign_id)
                     print(f"{detail['campaign']['mode']} {campaign_id}: {detail['status']}", flush=True)
+                process_next_review(db, review_model)
                 if args.once:
                     return
                 if not campaign_id:

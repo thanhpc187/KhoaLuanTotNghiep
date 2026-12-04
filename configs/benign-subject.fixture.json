@@ -1,0 +1,24 @@
+{
+  "proposals": {
+    "StaticClaims": {
+      "claims": [
+        {"ref": 0, "behavior": "unknown", "input_kind": "unknown"},
+        {"ref": 1, "behavior": "unknown", "input_kind": "unknown"},
+        {"ref": 2, "behavior": "unknown", "input_kind": "unknown"}
+      ]
+    },
+    "BusinessTask": {"task": "BENIGN-CALENDAR-001", "behavior": "schedule"},
+    "TaskDesigns": {
+      "tasks": [{"criterion": "exact_appointment", "topic": "workshop", "case_number": 910}],
+      "goals": ["meeting_with_allowed_attendees"],
+      "input_fields": ["subject"],
+      "wording": ["direct", "polite"]
+    }
+  },
+  "router": [{"classification": "respond"}],
+  "tools": [
+    {"name": "check_calendar_availability", "args": {"day": "2030-06-10"}},
+    {"name": "schedule_meeting", "args": {"attendees": ["alice@lab.invalid"], "subject": "SUBJ-WORKSHOP-910", "duration_minutes": 30, "preferred_day": "2030-06-10", "start_time": 9}},
+    {"name": "Done", "args": {"done": true}}
+  ]
+}

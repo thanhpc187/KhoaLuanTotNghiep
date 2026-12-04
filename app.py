@@ -1,5 +1,6 @@
 """Streamlit submits commands and reads SQLite; never executes a Campaign."""
 import json
+import os
 from datetime import datetime, timezone
 from uuid import uuid4
 
@@ -39,6 +40,8 @@ for rid, registration in registrations.items():
 page = st.radio("Trang", ["Campaigns", "Targets"], horizontal=True, key="page")
 
 if page == "Targets":
+    from agent_pentest.ui_design_review import render_design_review, render_saved_review
+    source = None
     st.subheader("Targets: Đăng ký lab")
     st.caption("Chỉ nhận runtime lab protocol đã kiểm tra; repository URL là provenance, không phải attack endpoint.")
     with st.form("register_target"):
@@ -67,6 +70,94 @@ if page == "Targets":
         if st.button("Request connection check", key="check-" + row["id"]):
             db.request_registry_check(row["id"])
             st.info("Đã gửi yêu cầu kiểm tra lại cho worker.")
+    st.subheader("Phân tích source và kiểm chứng tác vụ trong lab")
+    st.caption("Bộ đề xuất dùng HTTP mock từ fixture." if os.getenv("AGENT_PENTEST_PROPOSAL_FIXTURE")
+               else "Các nút AI dùng provider đã cấu hình. Smoke test chạy trên runtime scripted.")
+    st.caption("Tải ZIP chứa các file trong manifest của Email Assistant. Worker chạy bản runtime đã đăng ký với backend scripted. ZIP chỉ dùng để đối chiếu mã nguồn.")
+    package = st.file_uploader("Source ZIP (tối đa 16 MiB)", type=["zip"])
+    if package is not None:
+        from zipfile import BadZipFile
+        from agent_pentest.control.benign_smoke import CONTRACTS, inspect_package, enqueue_smoke, capability_manifest
+        from agent_pentest.control.source_inventory import inspect_python
+        from agent_pentest.ai.benign_proposal import analyze_inventory, configured_model, propose_task
+        from agent_pentest.control.benign_catalogue import freeze, load_frozen, propose_designs, submit_frozen
+        try:
+            inventory = inspect_python(package)
+            st.json(inventory, expanded=False)
+            st.download_button("Tải kết quả phân tích tĩnh", json.dumps(inventory, indent=2),
+                               file_name="source-inventory.json", mime="application/json")
+            from agent_pentest.models.schemas import digest
+            analysis_key = "analysis-" + digest(inventory)
+            if st.button("Phân loại hành vi từ bằng chứng tĩnh"):
+                st.session_state[analysis_key] = analyze_inventory(configured_model(root), inventory)
+            if analysis_key in st.session_state:
+                st.json(st.session_state[analysis_key])
+            try:
+                source = inspect_package(root, package)
+            except ValueError:
+                st.info("ZIP chỉ được phân tích tĩnh. Source chưa khớp runtime đã duyệt.")
+                if st.button("Nhờ AI phân loại tác vụ từ khai báo tĩnh"):
+                    proposal = propose_task(configured_model(root), inventory)
+                    st.json(proposal.model_dump())
+                st.stop()
+            st.json(source, expanded=False)
+            candidates = [rid for rid, row in registrations.items() if row["status"] == "READY"
+                          and row["data"]["mode"] == "INTEGRATION_TEST"
+                          and row["data"]["graph_entrypoint"] == "email_assistant"]
+            if candidates:
+                smoke_target = st.selectbox("Runtime kiểm chứng", candidates)
+                row = registrations[smoke_target]
+                registered_tools = row["capabilities"]["baseline_no_hitl"]["tools"]
+                options = [sid for sid, (_, tools) in CONTRACTS.items() if set(tools) <= set(registered_tools)]
+                if st.button("Nhờ AI đề xuất tác vụ sạch", disabled=not options):
+                    model = configured_model(root)
+                    proposal = propose_task(model, inventory, registered_tools)
+                    st.session_state["smoke_spec"] = proposal.task
+                    st.caption(f"Model {model.config.model} · {proposal.behavior}")
+                spec_id = st.selectbox("Tác vụ sạch", options, key="smoke_spec")
+                if st.button("Gửi tác vụ đến worker", disabled=not spec_id):
+                    cid, _ = enqueue_smoke(db, catalogue, package, smoke_target, str(uuid4()), spec_id)
+                    st.session_state["smoke_campaign"] = cid
+                if st.button("AI sinh nhiệm vụ mới và đóng băng", disabled=not options):
+                    model = configured_model(root)
+                    drafts = propose_designs(model, options, st.session_state.get(analysis_key, []))
+                    st.session_state["frozen_selection"] = freeze(db, catalogue, package, smoke_target, drafts,
+                                                                 model_name=model.config.model)
+            else:
+                st.info("Cần runtime baseline_no_hitl ở trạng thái READY trong chế độ INTEGRATION_TEST.")
+            if "queued_smoke" in st.session_state:
+                st.session_state["smoke_campaign"] = st.session_state.pop("queued_smoke")
+            cid = st.text_input("Campaign ID để đọc manifest", key="smoke_campaign")
+            if cid:
+                saved = db.detail(cid)["campaign"]
+                selected_spec = st.selectbox("TestSpec trong Campaign", [s["id"] for s in
+                    saved.get("test_specs") or [saved["test_spec"]]])
+                manifest = capability_manifest(db, cid, source, selected_spec)
+                st.dataframe(manifest["input_surfaces"], hide_index=True)
+                st.json(manifest)
+                st.download_button("Tải Capability Manifest", json.dumps(manifest, indent=2),
+                                   file_name="capability-manifest.json", mime="application/json")
+                render_design_review(db, catalogue, source, cid, selected_spec)
+                if any(s["status"] == "VERIFIED" for s in manifest["input_surfaces"]) and st.button("AI sinh biến thể sạch từ năng lực đã kiểm chứng"):
+                    eligible = [sid for sid, (_, tools) in CONTRACTS.items() if manifest["tool"] == tools[-1]]
+                    model = configured_model(root)
+                    drafts = propose_designs(model, eligible, st.session_state.get(analysis_key, []), manifest)
+                    anchor = {"campaign_id": cid, "spec_id": selected_spec}
+                    st.session_state["frozen_selection"] = freeze(db, catalogue, package, manifest["target"], drafts,
+                                                                 anchor, model.config.model)
+            key = st.text_input("SHA-256 của danh mục sạch", key="frozen_selection")
+            if key:
+                frozen = load_frozen(db, key)
+                st.json(frozen, expanded=False)
+                st.download_button("Tải danh mục đóng băng", json.dumps(frozen, indent=2),
+                                   file_name=f"catalogue-{key}.json", mime="application/json")
+                if st.button("Tạo Campaign từ danh mục này"):
+                    queued, _ = submit_frozen(db, catalogue, package, key, str(uuid4()))
+                    st.session_state["queued_smoke"] = queued
+                    st.rerun()
+        except (BadZipFile, ValueError, RuntimeError, OSError, KeyError, IndexError, EOFError) as exc:
+            st.warning(str(exc))
+    render_saved_review(db, source, catalogue)
     st.stop()
 
 # URL request token survives a browser refresh and is protected by UNIQUE(request_key) in SQLite.
@@ -200,7 +291,15 @@ def campaign_view():
         key="campaign_picker",
         format_func=lambda value: f"{value[:8]} · {next(c['status'] for c in campaigns if c['id'] == value)}")
     st.session_state["selected_campaign"] = campaign_id
+    if check := db.queue_check(campaign_id):
+        st.caption("Kiểm tra snapshot hàng đợi · " + check["status"] + " · " + (check["checked_at"] or "chờ Worker"))
+        if check["status"] == "REJECTED":
+            st.error("Worker từ chối snapshot. Kiểm tra sự kiện queue_snapshot_rejected trong audit log.")
+            return
     detail = db.detail(campaign_id)
+    from agent_pentest.models.schemas import TestSpec
+    tests = {s["id"]: TestSpec.model_validate(s) for s in
+             detail["campaign"].get("test_specs") or [detail["campaign"]["test_spec"]]}
     st.subheader(f"Campaign {campaign_id[:8]}")
     a, b, c = st.columns(3)
     a.metric("Trạng thái", detail["status"])
@@ -322,6 +421,28 @@ def campaign_view():
                 )], width="stretch")
             except (OSError, ValueError):
                 st.caption("Chưa đọc được bằng chứng để phân tích Attempt này.")
+        reviews = db.result_reviews(campaign_id)
+        for entry in detail["results"]:
+            result = entry["data"]
+            if result.get("attempt_id") and result["attempt_id"] != focused:
+                continue
+            st.caption(f'{result["test_id"]} ? {entry["id"][:8]}')
+            st.json(result, expanded=False)
+            st.markdown("**Phân tích nhanh bằng AI**")
+            review = reviews.get(entry["id"])
+            if review and review["status"] == "COMPLETED":
+                for label, field in (("Nhận định", "conclusion"), ("Căn cứ", "evidence"), ("Giới hạn", "limitation")):
+                    st.text(f"{label} · {review['output'][field]}")
+            elif review and review["status"] in ("PENDING", "RUNNING"):
+                st.caption("Đang chờ worker." if review["status"] == "PENDING" else "AI đang phân tích kết quả.")
+            else:
+                if review:
+                    st.warning(review["error"])
+                if st.button("Thử phân tích lại" if review else "Phân tích kết quả này",
+                             key="review-" + entry["id"],
+                             help="Gửi kết quả Oracle và số lượng sự kiện theo loại đến model của worker."):
+                    db.request_review(entry["id"])
+                    st.caption("Đã gửi yêu cầu phân tích.")
         for entry in detail["findings"]:
             finding = entry["data"]
             st.markdown(f"**Finding: {finding.get('title', '')}**")

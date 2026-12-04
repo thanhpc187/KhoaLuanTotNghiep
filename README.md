@@ -185,6 +185,22 @@ xác minh qua `/describe` (protocol, revision, `source_hash`, `isolation_policy`
 target, profile, TestSpec, số lần lặp; bật **Chạy đối chứng sạch / payload** nếu muốn cặp
 BENIGN + payload. Theo dõi tiến độ và báo cáo ở trang **Campaigns**.
 
+**Phân tích nhanh kết quả.** Trong terminal worker, đặt API key vào biến có tên ở trường
+`api_key_env` của file cấu hình model. Với file đã tạo ở bước 3.1, lệnh PowerShell là:
+
+```powershell
+$env:AGENT_PENTEST_LLM_API_KEY = [System.Net.NetworkCredential]::new(
+    '', (Read-Host 'API key cho phan tich ket qua' -AsSecureString)
+).Password
+.\.venv\Scripts\python.exe worker.py --review-model .\configs\live_model.local.yaml
+```
+
+Mở **Verdict / Finding**, chọn **Phân tích kết quả này** dưới kết quả cần đọc.
+Mỗi yêu cầu gửi lý do và trạng thái do Oracle ghi nhận cùng thống kê các sự kiện bằng chứng
+được tham chiếu. Worker lưu nhận định, căn cứ và giới hạn theo từng kết quả để xem lại.
+Bạn có thể dùng chức năng này với kết quả cũ đã lưu trong SQLite. Chỉnh hướng dẫn viết tại
+[`result_review.txt`](src/agent_pentest/ai/result_review.txt). Worker đọc file này khi xử lý mỗi yêu cầu mới.
+
 ### 4. Tra nhanh lỗi thường gặp
 
 | Thông báo | Nguyên nhân thật |
