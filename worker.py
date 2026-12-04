@@ -53,6 +53,12 @@ def process_next(db: Database, adapter_factory=None) -> str | None:
     campaign = db.claim()
     if campaign is None:
         return None
+    from agent_pentest.control.launch_gate import LaunchDenied, admit_claimed
+    try:
+        admit_claimed(db, campaign)
+    except LaunchDenied as exc:
+        db.finish(campaign.id, "REJECTED", f"LAUNCH_DENIED: {exc}", release=True)
+        return campaign.id
     kwargs = {"adapter_factory": adapter_factory} if adapter_factory else {}
     try:
         run_campaign(db, campaign, **kwargs)
