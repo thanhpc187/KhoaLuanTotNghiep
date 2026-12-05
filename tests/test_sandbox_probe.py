@@ -467,3 +467,27 @@ def test_sandbox_targets_and_choices_ignore_failed_records(tmp_path, monkeypatch
     choices = actions_run.target_choices(db, {}, ws)
     assert {"id": "t-a", "mode": "SANDBOX", "graph": "a", "match": True} in choices["a"]
     assert choices["b"] == []
+
+
+def test_prepare_passes_extra_requirements_and_stores_them(world):
+    (world.ws.root / "extra-requirements.json").write_text(json.dumps(["pillow>=10"]))
+    seen = {}
+
+    def onboard_with_extra(runtime, snapshot_root, c, *, target_id, source_commit, extra_requirements=()):
+        seen["extra"] = list(extra_requirements)
+        world.registry.items[target_id] = NS(image="img:1", entrypoint="app/x.py:crew", input_channels=("inputs.topic",), tools=("search",))
+        return {"target_id": target_id, "image": "img:1", "entrypoint": "app/x.py:crew", "channels": ("inputs.topic",),
+                "tools": ("search",), "rejected": [], "extra_requirements": list(extra_requirements)}
+
+    record = prep.prepare_variant(world.ws, world.runtime, prep_card(), onboard_fn=onboard_with_extra, registry=world.registry, now="T")
+    assert seen["extra"] == ["pillow>=10"] and record["extra_requirements"] == ["pillow>=10"]
+    assert prep.load_prepared(world.ws)[0]["extra_requirements"] == ["pillow>=10"]
+
+
+def test_prepared_rows_suggests_package_for_missing_module():
+    failed = {"target_id": "t-1", "variant": "crew.crew", "commit": COMMIT, "status": "FAILED",
+              "failure": {"code": "DEP_MISSING", "stage": "load", "exception": "ModuleNotFoundError", "missing_module": "PIL"}}
+    row = prep.prepared_rows({"cards": [prep_card()]}, [failed], COMMIT)[0]
+    assert row["status"] == "FAILED" and "pillow" in row["detail"] and "chưa xác minh" in row["detail"]
+    other = {**failed, "failure": {"code": "TIMEOUT", "stage": None, "exception": None, "missing_module": None}}
+    assert "Gợi ý" not in prep.prepared_rows({"cards": [prep_card()]}, [other], COMMIT)[0]["detail"]

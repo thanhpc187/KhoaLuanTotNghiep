@@ -44,3 +44,40 @@ def test_build_installs_only_imported(tmp_path):
     out = ib.build_target_image(root, "t:1", "base:1", entry="src/pkg/main.py:app", run=fake)
     assert "pyppeteer" not in seen["req"] and "langchain" in seen["req"] and "python-dotenv" in seen["req"]
     assert any(line == "pyppeteer" for line, _ in out["rejected"])
+
+
+def test_validate_extra_requirements_rules_and_dedup():
+    extra = ["pillow", "pillow>=10", "httpx[http2]==0.27", "pillow", "", "# comment"]
+    accepted, rejected = ib.validate_extra_requirements(extra)
+    assert accepted == ["pillow", "pillow>=10", "httpx[http2]==0.27"]
+    assert rejected == []
+    bad = ["git+https://x/y.git", "-e .", "pkg @ https://x", "./local", "bad req!"]
+    accepted, rejected = ib.validate_extra_requirements(bad)
+    assert accepted == [] and [line for line, _ in rejected] == bad
+    accepted, rejected = ib.validate_extra_requirements(["a" * 121])
+    assert accepted == [] and len(rejected) == 1
+    many = [f"pkg{i}" for i in range(25)]
+    accepted, rejected = ib.validate_extra_requirements(many)
+    assert len(accepted) <= 20 and rejected
+
+
+def test_build_appends_extra_requirements_after_selection(tmp_path):
+    root = _tree(tmp_path)
+    (root / "requirements.txt").write_text("pyppeteer\nlangchain>=1.0.0\n")
+    seen = {}
+
+    def fake(cmd, **kw):
+        seen["req"] = (Path(cmd[-1]) / "requirements.txt").read_text()
+        return subprocess.CompletedProcess(cmd, 0, "", "")
+
+    out = ib.build_target_image(root, "t:1", "base:1", entry="src/pkg/main.py:app", run=fake, extra_requirements=["pillow>=10", "bad req!"])
+    assert "pyppeteer" not in seen["req"] and "langchain>=1.0.0" in seen["req"] and "pillow>=10" in seen["req"]
+    assert out["extra_requirements"] == ["pillow>=10"]
+    assert any(line == "bad req!" for line, _ in out["rejected"])
+
+
+def test_suggest_requirement_is_only_a_suggestion():
+    assert ib.suggest_requirement("PIL") == "pillow"
+    assert ib.suggest_requirement("yaml.v2") == "pyyaml"
+    assert ib.suggest_requirement("numpy") == "numpy"
+    assert ib.suggest_requirement("<script>") is None
