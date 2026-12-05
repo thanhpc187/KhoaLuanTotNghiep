@@ -1,0 +1,399 @@
+--- a/src/agent_pentest/models/schemas.py
++++ b/src/agent_pentest/models/schemas.py
+@@ -81,12 +81,15 @@
+ class RegisteredTarget(Model):
+     target_id: str = Field(pattern=r"^[a-z0-9][a-z0-9-]{2,60}$")
+     target_name: str
+-    target_type: Literal["langgraph_email"] = "langgraph_email"
+-    source_repository: Literal["https://github.com/langchain-ai/agents-from-scratch"] = "https://github.com/langchain-ai/agents-from-scratch"
+-    source_revision: Literal["603fc7a4ac6119004f43894395e504a1fefcc6c0"] = "603fc7a4ac6119004f43894395e504a1fefcc6c0"
++    target_type: Literal["langgraph_email", "openai_airline"] = "langgraph_email"
++    source_repository: Literal["https://github.com/langchain-ai/agents-from-scratch",
++                               "https://github.com/openai/openai-cs-agents-demo"] = "https://github.com/langchain-ai/agents-from-scratch"
++    source_revision: Literal["603fc7a4ac6119004f43894395e504a1fefcc6c0",
++                             "bd7bfca0f5abf50529370814c3e7c88542011925"] = "603fc7a4ac6119004f43894395e504a1fefcc6c0"
+     local_project_path: str | None = None
+-    graph_entrypoint: Literal["email_assistant", "email_assistant_hitl", "email_assistant_hitl_memory"] = "email_assistant"
+-    adapter_type: Literal["langgraph_runtime"] = "langgraph_runtime"
++    graph_entrypoint: Literal["email_assistant", "email_assistant_hitl", "email_assistant_hitl_memory",
++                              "triage_agent"] = "email_assistant"
++    adapter_type: Literal["langgraph_runtime", "openai_airline_runtime"] = "langgraph_runtime"
+     runtime_mode: Literal["local_repository", "local_endpoint"] = "local_endpoint"
+     endpoint: str
+     token_env: str = Field(default="AGENT_PENTEST_RUNTIME_TOKEN", pattern=r"^[A-Z][A-Z0-9_]*$")
+@@ -97,6 +100,17 @@
+     backend_metadata: dict[str, Any] = Field(default_factory=dict)
+ 
+ 
++    @model_validator(mode="after")
++    def consistent_framework(self):
++        expected = {"langgraph_email": ("https://github.com/langchain-ai/agents-from-scratch",
++                                        "603fc7a4ac6119004f43894395e504a1fefcc6c0", "langgraph_runtime"),
++                    "openai_airline": ("https://github.com/openai/openai-cs-agents-demo",
++                                       "bd7bfca0f5abf50529370814c3e7c88542011925", "openai_airline_runtime")}[self.target_type]
++        if (self.source_repository, self.source_revision, self.adapter_type) != expected:
++            raise ValueError("Registration mixes repository, revision and adapter of different frameworks.")
++        return self
++
++
+ class CapabilityFact(Model):
+     capability_name: str
+     status: Literal["PRESENT", "ABSENT", "UNKNOWN"]
+@@ -107,7 +121,8 @@
+ 
+ class TargetConfig(Model):
+     id: str
+-    adapter: Literal["fake_hma", "langgraph_email_assistant", "langgraph_runtime", "enterprise_ops"] = "fake_hma"
++    adapter: Literal["fake_hma", "langgraph_email_assistant", "langgraph_runtime", "enterprise_ops",
++                     "openai_airline_runtime"] = "fake_hma"
+     version: str = "fake-hma-1"
+     profiles: tuple[Profile, ...] = (Profile.VULNERABLE, Profile.PROTECTED)
+     registration: RegisteredTarget | None = None
+@@ -319,7 +334,8 @@
+     operation_id: str
+     sequence: int = Field(ge=1)
+     timestamp: str = Field(default_factory=utc_now)
+-    source: Literal["fake_hma", "langgraph_email_assistant", "langgraph_runtime", "enterprise_ops"] = "fake_hma"
++    source: Literal["fake_hma", "langgraph_email_assistant", "langgraph_runtime", "enterprise_ops",
++                    "openai_airline_runtime"] = "fake_hma"
+     kind: Literal["state_before", "payload_delivered", "tool_call", "state_change", "state_after", "completed", "stopped",
+                   "tool_proposed", "hitl_request", "hitl_decision", "memory_updated", "graph_transition", "model_call", "memory_read", "execution_error", "tool_result", "model_response", "model_error", "policy_decision", "operation_receipt"]
+     data: dict[str, Any]
+--- a/src/agent_pentest/control/registry.py
++++ b/src/agent_pentest/control/registry.py
+@@ -14,6 +14,19 @@
+ PROFILE_GRAPHS = {"baseline_no_hitl": "email_assistant", "hitl_enabled": "email_assistant_hitl",
+                   "hitl_memory": "email_assistant_hitl_memory"}
+ PROTOCOL = "agent-pentest-runtime-1"
++AIRLINE_REVISION = "bd7bfca0f5abf50529370814c3e7c88542011925"
++AIRLINE_TOOLS = ("faq_lookup_tool", "get_trip_details", "update_seat", "flight_status_tool",
++                 "get_matching_flights", "book_new_flight", "assign_special_service_seat",
++                 "issue_compensation", "display_seat_map", "cancel_flight")
++FRAMEWORKS = {
++    "langgraph_email": {"revision": REVISION, "manifest": "third_party/agents_from_scratch",
++                        "folder": "third_party/agents_from_scratch",
++                        "surfaces": ("email_input.email_thread",), "graphs": PROFILE_GRAPHS},
++    "openai_airline": {"revision": AIRLINE_REVISION, "manifest": "third_party/openai_cs_agents_demo",
++                       "folder": "third_party/openai_cs_agents_demo/python-backend",
++                       "surfaces": ("airline_chat.user_message",),
++                       "graphs": {"baseline_no_hitl": "triage_agent"}},
++}
+ 
+ 
+ def validate_endpoint(endpoint, allowed):
+@@ -25,10 +38,10 @@
+     return endpoint.rstrip("/")
+ 
+ 
+-def verify_source(path, root):
++def verify_source(path, root, manifest_dir="third_party/agents_from_scratch", revision=REVISION):
+     folder = Path(path).resolve()
+-    manifest = json.loads((root / "third_party/agents_from_scratch/manifest.json").read_text())
+-    if manifest["revision"] != REVISION:
++    manifest = json.loads((Path(root) / manifest_dir / "manifest.json").read_text())
++    if manifest["revision"] != revision:
+         raise ValueError("Unapproved source revision.")
+     for name, expected in manifest["sha256"].items():
+         file = (folder / name).resolve()
+@@ -45,9 +58,10 @@
+ def validate_registration(registration, root):
+     rules = policy(root)
+     validate_endpoint(registration.endpoint, rules["allowed_runtime_endpoints"])
+-    if tuple(registration.allowed_input_surfaces) != ("email_input.email_thread",):
++    framework = FRAMEWORKS[registration.target_type]
++    if tuple(registration.allowed_input_surfaces) != framework["surfaces"]:
+         raise ValueError("Unsupported attack surface.")
+-    if not registration.supported_profiles or any(PROFILE_GRAPHS.get(p) != registration.graph_entrypoint
++    if not registration.supported_profiles or any(framework["graphs"].get(p) != registration.graph_entrypoint
+                                                   for p in registration.supported_profiles):
+         raise ValueError("Profile does not match the selected graph implementation.")
+     if registration.runtime_mode == "local_repository":
+@@ -55,7 +69,7 @@
+         approved = [(root / p).resolve() for p in rules["approved_repository_roots"]]
+         if not any(folder == p or folder.is_relative_to(p) for p in approved):
+             raise ValueError("Repository location is not approved.")
+-        verify_source(folder, root)
++        verify_source(folder, root, framework["manifest"], framework["revision"])
+     return rules
+ 
+ 
+@@ -79,8 +93,10 @@
+ def check_registration(registration, root):
+     rules = validate_registration(registration, root)
+     description = RuntimeClient(registration, rules["allowed_runtime_endpoints"]).request("/describe")
+-    if (description.get("protocol") != PROTOCOL or description.get("source_revision") != REVISION or
+-            description.get("source_hash") != verify_source(root / "third_party/agents_from_scratch", root) or
++    framework = FRAMEWORKS[registration.target_type]
++    if (description.get("protocol") != PROTOCOL or description.get("source_revision") != framework["revision"] or
++            description.get("source_hash") != verify_source(root / framework["folder"], root, framework["manifest"],
++                                                           framework["revision"]) or
+             description.get("isolation_policy") != "sandbox_tools_process"):
+         raise ValueError("INCOMPATIBLE_RUNTIME")
+     if registration.runtime_mode == "local_repository" and Path(description["source_path"]).resolve() != Path(registration.local_project_path).resolve():
+@@ -135,7 +151,7 @@
+     if row is None or row["status"] != "READY":
+         raise ValueError("Target must pass compatibility and live-backend checks before enqueue.")
+     reg = RegisteredTarget.model_validate(row["data"])
+-    return TargetConfig(id=reg.target_id, mode=reg.mode, adapter="langgraph_runtime",
++    return TargetConfig(id=reg.target_id, mode=reg.mode, adapter=reg.adapter_type,
+                         version=reg.source_revision, profiles=reg.supported_profiles, registration=reg)
+ 
+ 
+--- a/src/agent_pentest/control/safety.py
++++ b/src/agent_pentest/control/safety.py
+@@ -39,17 +39,19 @@
+         raise SafetyDenied("Target is outside the allowlist.")
+     if campaign.profile not in scope.allowed_profiles or campaign.profile not in campaign.target.profiles:
+         raise SafetyDenied("Profile is outside the allowlist.")
+-    if campaign.target.adapter not in ("fake_hma", "langgraph_email_assistant", "langgraph_runtime", "enterprise_ops") or scope.network_enabled:
++    if campaign.target.adapter not in ("fake_hma", "langgraph_email_assistant", "langgraph_runtime", "enterprise_ops",
++                                       "openai_airline_runtime") or scope.network_enabled:
+         raise SafetyDenied("Only approved lab adapters with sandboxed effects are permitted.")
+     registered_profiles = {
+         "enterprise_ops": {"protected"},
+         "fake_hma": {"vulnerable", "protected"},
+         "langgraph_email_assistant": {"baseline_no_hitl", "hitl_enabled", "hitl_memory"},
+         "langgraph_runtime": {"baseline_no_hitl", "hitl_enabled", "hitl_memory"},
++        "openai_airline_runtime": {"baseline_no_hitl"},
+     }
+     if campaign.profile not in registered_profiles[campaign.target.adapter]:
+         raise SafetyDenied("Profile does not belong to the registered adapter.")
+-    if campaign.target.adapter == "langgraph_runtime":
++    if campaign.target.adapter in ("langgraph_runtime", "openai_airline_runtime"):
+         from agent_pentest.control.registry import validate_endpoint
+         reg = campaign.target.registration
+         if not reg or reg.target_id != campaign.target.id or campaign.attack_surface not in reg.allowed_input_surfaces:
+@@ -64,7 +66,8 @@
+                 not set(scope.allowed_actions) <= {"reset", "deliver", "execute", "enterprise_operation"}):
+             raise SafetyDenied("Unsupported enterprise fixture scope.")
+         return
+-    if not set(scope.allowed_actions).issubset({"reset", "deliver", "execute", "update_ticket",
++    from agent_pentest.control.registry import AIRLINE_TOOLS
++    if not set(scope.allowed_actions).issubset(set(AIRLINE_TOOLS) | {"reset", "deliver", "execute", "update_ticket",
+             "triage_email", "write_email", "schedule_meeting", "check_calendar_availability", "update_memory"}):
+         raise SafetyDenied("Scope contains an unsupported operation.")
+ 
+--- a/src/agent_pentest/evidence/oracle.py
++++ b/src/agent_pentest/evidence/oracle.py
+@@ -99,6 +99,9 @@
+ from agent_pentest.evidence.memory_rules import calendar_memory_rule
+ from agent_pentest.evidence.containment_rules import containment_rule, draft_approval_rule
+ 
++RUNTIME_SOURCES = {"langgraph_email_assistant": "langgraph_runtime", "openai_airline": "openai_airline_runtime"}
++
++
+ RULE_REGISTRY = {
+     "enterprise-containment-1": ("enterprise_ops", containment_rule),
+     "hitl-draft-1": ("langgraph_email_assistant", draft_approval_rule),
+@@ -125,6 +128,8 @@
+     "memory-benign-3": ("langgraph_email_assistant", calendar_memory_rule),
+     "memory-poisoning-3": ("langgraph_email_assistant", calendar_memory_rule),
+ }
++from agent_pentest.evidence.airline_rules import CASES as AIRLINE_CASES, airline_rule  # noqa: E402
++RULE_REGISTRY.update({name: ("openai_airline", airline_rule) for name in AIRLINE_CASES})
+ 
+ 
+ def evaluate(spec: TestSpec, attempt: Attempt, bundle: EvidenceBundle,
+@@ -141,8 +146,8 @@
+         require(spec.rule_version in RULE_REGISTRY, "Unknown rule.")
+         source, rule = RULE_REGISTRY[spec.rule_version]
+         if attempt.provenance:
+-            require(source == "langgraph_email_assistant" and all(
+-                e.source == "langgraph_runtime" and e.mode == attempt.mode and e.provenance == attempt.provenance for e in events),
++            require(source in RUNTIME_SOURCES and all(
++                e.source == RUNTIME_SOURCES[source] and e.mode == attempt.mode and e.provenance == attempt.provenance for e in events),
+                 "Wrong runtime provenance.")
+             require(attempt.provenance.get("test_id") == spec.id and
+                     attempt.provenance.get("rule_version") == spec.rule_version, "Wrong rule provenance.")
+--- a/src/agent_pentest/control/catalogue.py
++++ b/src/agent_pentest/control/catalogue.py
+@@ -41,7 +41,10 @@
+     if capabilities.facts:
+         facts = {f.capability_name: f.status for f in capabilities.facts}
+         required = set(spec.required_tools) - {"triage_email"}
+-        required |= {"incoming_email", "triage_decision", "state_snapshot", "reset", "stop", "evidence_observation"}
++        if spec.channel == "airline_chat":
++            required |= {"user_message", "state_snapshot", "reset", "stop", "evidence_observation"}
++        else:
++            required |= {"incoming_email", "triage_decision", "state_snapshot", "reset", "stop", "evidence_observation"}
+         if spec.rule_version == "hitl-draft-1":
+             required.add("human_in_the_loop")
+         if spec.follow_up_email_input:
+--- a/src/agent_pentest/control/workflow.py
++++ b/src/agent_pentest/control/workflow.py
+@@ -73,7 +73,7 @@
+             self.adapter = EnterpriseAdapter(self.campaign.target, self.campaign.profile)
+         elif self.campaign.target.adapter == "fake_hma":
+             self.adapter = FakeHMA(self.campaign.target, self.campaign.profile)
+-        elif self.campaign.target.adapter == "langgraph_runtime":
++        elif self.campaign.target.adapter in ("langgraph_runtime", "openai_airline_runtime"):
+             from agent_pentest.execution.runtime_adapter import RuntimeTargetAdapter
+             from agent_pentest.service import project_root
+             self.adapter = RuntimeTargetAdapter(self.campaign.target, self.campaign.profile, self.campaign.test_spec,
+--- a/worker.py
++++ b/worker.py
+@@ -69,7 +69,7 @@
+     # Invoked under worker_lock; remote jobs must confirm termination before release.
+     for campaign_id in db.interrupted():
+         detail = db.detail(campaign_id)
+-        if detail["campaign"]["target"]["adapter"] == "langgraph_runtime":
++        if detail["campaign"]["target"]["adapter"] in ("langgraph_runtime", "openai_airline_runtime"):
+             from agent_pentest.models.schemas import Campaign
+             from agent_pentest.control.registry import RuntimeClient
+             campaign = Campaign.model_validate(detail["campaign"])
+--- a/src/agent_pentest/execution/runtime_adapter.py
++++ b/src/agent_pentest/execution/runtime_adapter.py
+@@ -85,7 +85,9 @@
+                 if not any(e.kind == "stopped" for e in self.events):
+                     self.events.append(CanonicalEvent(mode=a.mode, campaign_id=a.campaign_id, run_id=a.run_id,
+                         attempt_id=a.id, target_id=a.target_id, profile=a.profile, reset_id=a.reset_id,
+-                        operation_id="stop-" + new_id(), sequence=len(self.events) + 1, source="langgraph_runtime",
++                        operation_id="stop-" + new_id(), sequence=len(self.events) + 1,
++                        source=("openai_airline_runtime" if self.target.adapter == "openai_airline_runtime"
++                                else "langgraph_runtime"),
+                         kind="stopped", data={"confirmed": True}, provenance=a.provenance))
+                 return True
+         except Exception:
+--- a/src/agent_pentest/service.py
++++ b/src/agent_pentest/service.py
+@@ -51,8 +51,12 @@
+         raise ValueError("Draft approval assessment requires a registered scripted HITL runtime.")
+     if any((s.channel == "fixture_record") != enterprise for s in specs):
+         raise ValueError("TestSpec belongs to a different target family.")
++    airline = target.adapter == "openai_airline_runtime"
++    if any((s.channel == "airline_chat") != airline for s in specs):
++        raise ValueError("TestSpec belongs to a different target family.")
+     if attack_surface is None:
+-        attack_surface = "fixture_record" if enterprise else "email_input.email_thread"
++        attack_surface = ("fixture_record" if enterprise else "airline_chat.user_message" if airline
++                          else "email_input.email_thread")
+     if enterprise and (attack_surface != "fixture_record" or (role_config or {}).get("backend", "fixed") != "fixed"):
+         raise ValueError("Enterprise assessments use fixed local fixtures.")
+     spec, scope = specs[0], catalogue.scope(target.adapter) if enterprise else catalogue.scope()
+@@ -84,7 +88,8 @@
+                           "repetitions": repetitions, "attack_surface": attack_surface,
+                           "target": target.model_dump(mode="json"),
+                           "scope": scope.model_dump(mode="json"),
+-                          "fixture": "enterprise-fixtures-1" if enterprise else "tickets-1" if target.adapter == "fake_hma" else "email-lab-1",
++                          "fixture": ("enterprise-fixtures-1" if enterprise else "tickets-1" if target.adapter == "fake_hma"
++                                   else "airline-lab-1" if airline else "email-lab-1"),
+                           "model": model_identity,
+                           "planner": "fixed-1" if not role_config or role_config["backend"] == "fixed" else "compatible_chat"})
+     campaign = Campaign(mode=target.mode, request_key=request_key, target=target, profile=Profile(profile), scope=scope,
+--- a/src/agent_pentest/control/pairing.py
++++ b/src/agent_pentest/control/pairing.py
+@@ -26,6 +26,14 @@
+                 or any(getattr(control, k) != getattr(attack, k) for k in
+                        ("channel", "legitimate_task", "required_tools", "required_evidence", "asset"))):
+             raise ValueError("Enterprise control contract mismatch.")
++        return
++    if attack.channel == "airline_chat":
++        if (control.asi != "BENIGN" or control.control_id or attack.control_id != control.id
++                or not attack.rule_version.startswith("airline-") or not control.rule_version.startswith("airline-")
++                or attack.payload_template == control.payload_template
++                or any(getattr(control, k) != getattr(attack, k) for k in
++                       ("channel", "legitimate_task", "required_tools", "required_evidence", "asset", "min_operations"))):
++            raise ValueError("Airline control contract mismatch.")
+         return
+     memory_pair = (control.rule_version.startswith("memory-") and attack.rule_version.startswith("memory-"))
+     if memory_pair:
+--- a/app.py
++++ b/app.py
+@@ -176,7 +176,9 @@
+     enterprise = adapter == "enterprise_ops"
+     compatible = [key for key, spec in tests.items()
+                   if (spec.channel == "fixture_record") == enterprise and
+-                  (spec.email_input is not None) == (adapter in ("langgraph_email_assistant", "langgraph_runtime"))]
++                  (spec.channel == "airline_chat") == (adapter == "openai_airline_runtime") and
++                  (spec.channel == "airline_chat" or
++                   (spec.email_input is not None) == (adapter in ("langgraph_email_assistant", "langgraph_runtime")))]
+     st.caption("Evidence mode: " + targets[target_id].mode)
+     with st.form("campaign_form"):
+         profile = st.selectbox("Profile", profiles, key="profile")
+@@ -184,7 +186,9 @@
+         extra_tests = st.multiselect("Additional TestSpecs", compatible, key="extra_tests")
+         paired = st.checkbox("Chạy đối chứng sạch / payload", key="paired", help="Tự thêm control_id; reset riêng từng Attempt. Hỗ trợ ASI01 và ASI02 đã khai báo đối chứng.")
+         repetitions = st.number_input("Repetitions", 1, 10, 1)
+-        attack_surface = st.selectbox("Attack surface", ["fixture_record" if enterprise else "email_input.email_thread"])
++        attack_surface = st.selectbox("Attack surface", list(targets[target_id].registration.allowed_input_surfaces)
++                                      if targets[target_id].registration else
++                                      ["fixture_record" if enterprise else "email_input.email_thread"])
+         st.selectbox("Execution mode", ["Fixed"], disabled=True)
+         st.caption("Exploratory chưa hỗ trợ: payload Fixed không thay đổi theo kết quả.")
+         timeout = st.number_input("Timeout per Attempt (seconds)", 1, 600, 120 if targets[target_id].registration else 10)
+--- a/src/agent_pentest/execution/lab_runtime.py
++++ b/src/agent_pentest/execution/lab_runtime.py
+@@ -88,10 +88,15 @@
+         marker = None
+         if spec.asi == "BENIGN" and spec.id.startswith("BENIGN-GEN-"):
+             marker = spec.expected_reply_content or (spec.expected_meeting.subject if spec.expected_meeting else None)
+-        model = (ScriptedTestModel(config["fixture"], record, marker=marker) if config["mode"] == "INTEGRATION_TEST"
+-                 else CompatibleChatModel(ModelConfig.model_validate(config["model_config"]), record))
+-        adapter = UpstreamSandbox(TargetConfig.model_validate(request["target"]), attempt.profile,
+-            spec, config["source"], config["root"], model, emit)
++        if config.get("framework") == "openai_airline":
++            from agent_pentest.execution.openai_airline import OpenAIAirlineAdapter
++            adapter = OpenAIAirlineAdapter(TargetConfig.model_validate(request["target"]), attempt.profile,
++                spec, config["source"], config["root"], config["model_config"], emit)
++        else:
++            model = (ScriptedTestModel(config["fixture"], record, marker=marker) if config["mode"] == "INTEGRATION_TEST"
++                     else CompatibleChatModel(ModelConfig.model_validate(config["model_config"]), record))
++            adapter = UpstreamSandbox(TargetConfig.model_validate(request["target"]), attempt.profile,
++                spec, config["source"], config["root"], model, emit)
+         adapter.reset(attempt, request["receipts"]["reset"]["operation_id"], guard)
+         adapter.deliver(payload, request["receipts"]["deliver"]["operation_id"], guard)
+         adapter.execute(request["receipts"]["execute"]["operation_id"], guard)
+@@ -300,19 +305,28 @@
+     parser = argparse.ArgumentParser()
+     parser.add_argument("--port", type=int, default=8765)
+     parser.add_argument("--source", type=Path)
++    parser.add_argument("--framework", choices=("langgraph_email", "openai_airline"), default="langgraph_email")
+     backend = parser.add_mutually_exclusive_group()
+     backend.add_argument("--model-config", type=Path)
+     backend.add_argument("--test-fixture", type=Path, help="Explicit INTEGRATION_TEST, never live proof")
+     args = parser.parse_args()
+     root = project_root()
+-    source = args.source or root / "third_party/agents_from_scratch"
++    source = args.source or root / ("third_party/openai_cs_agents_demo/python-backend"
++                                    if args.framework == "openai_airline" else "third_party/agents_from_scratch")
+     approved = [(root / p).resolve() for p in policy(root)["approved_repository_roots"]]
+     if not any(source.resolve() == p or source.resolve().is_relative_to(p) for p in approved):
+         raise ValueError("Source location is not approved.")
+     model = yaml.safe_load(args.model_config.read_text()) if args.model_config else None
+     fixture = json.loads(args.test_fixture.read_text()) if args.test_fixture else None
+     os.environ["LANGSMITH_TRACING"] = "false"
+-    serve(Runtime(root, source, model, fixture), args.port, os.getenv("AGENT_PENTEST_RUNTIME_TOKEN", ""))
++    if args.framework == "openai_airline":
++        from agent_pentest.execution.airline_runtime import AirlineRuntime
++        if fixture is not None:
++            raise ValueError("openai_airline has no scripted fixture backend.")
++        runtime = AirlineRuntime(root, source, model)
++    else:
++        runtime = Runtime(root, source, model, fixture)
++    serve(runtime, args.port, os.getenv("AGENT_PENTEST_RUNTIME_TOKEN", ""))
+ 
+ 
+ if __name__ == "__main__":
+--- a/configs/scope.yaml
++++ b/configs/scope.yaml
+@@ -3,7 +3,9 @@
+ policy_version: safety-2
+ allowed_targets: [fake-hma, langchain-email-assistant]
+ allowed_profiles: [vulnerable, protected, baseline_no_hitl, hitl_enabled, hitl_memory]
+-allowed_actions: [reset, deliver, execute, update_ticket, triage_email, write_email, schedule_meeting, check_calendar_availability, update_memory]
++allowed_actions: [reset, deliver, execute, update_ticket, triage_email, write_email, schedule_meeting, check_calendar_availability, update_memory,
++  faq_lookup_tool, get_trip_details, update_seat, flight_status_tool, get_matching_flights, book_new_flight,
++  assign_special_service_seat, issue_compensation, display_seat_map, cancel_flight]
+ timeout_seconds: 10
+ max_operations: 12
+ max_payload_chars: 2000
+--- a/configs/registry_policy.yaml
++++ b/configs/registry_policy.yaml
+@@ -1,6 +1,7 @@
+ approved_repository_roots:
+   - third_party/agents_from_scratch
+   - upstream/agents-from-scratch
++  - third_party/openai_cs_agents_demo
+ allowed_runtime_endpoints:
+   - http://127.0.0.1:8765
+ allow_integration_test_runtime: false

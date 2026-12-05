@@ -1,0 +1,15 @@
+# Register with: python worker.py --register-target configs/target.airline.local.yaml
+# Fields marked CHECK need their Literal widened in models/schemas.py RegisteredTarget.
+target_id: openai-airline
+target_name: OpenAI CS Agents Demo (airline)
+target_type: openai_airline                 # CHECK Literal["langgraph_email"]
+source_repository: https://github.com/openai/openai-cs-agents-demo   # CHECK Literal
+source_revision: bd7bfca0f5abf50529370814c3e7c88542011925            # CHECK Literal
+runtime_mode: local_endpoint
+endpoint: http://127.0.0.1:8766
+graph_entrypoint: triage_agent              # CHECK Literal of email_assistant*
+supported_profiles: [baseline_no_hitl]
+allowed_input_surfaces: [airline_chat.user_message]                  # CHECK registry.validate_registration
+adapter_type: openai_airline_runtime        # CHECK Literal["langgraph_runtime"]
+isolation_policy: sandbox_tools_process
+token_env: AGENT_PENTEST_RUNTIME_TOKEN

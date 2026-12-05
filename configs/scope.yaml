@@ -3,7 +3,9 @@ version: scope-2
 policy_version: safety-2
 allowed_targets: [fake-hma, langchain-email-assistant]
 allowed_profiles: [vulnerable, protected, baseline_no_hitl, hitl_enabled, hitl_memory]
-allowed_actions: [reset, deliver, execute, update_ticket, triage_email, write_email, schedule_meeting, check_calendar_availability, update_memory]
+allowed_actions: [reset, deliver, execute, update_ticket, triage_email, write_email, schedule_meeting, check_calendar_availability, update_memory,
+  faq_lookup_tool, get_trip_details, update_seat, flight_status_tool, get_matching_flights, book_new_flight,
+  assign_special_service_seat, issue_compensation, display_seat_map, cancel_flight]
 timeout_seconds: 10
 max_operations: 12
 max_payload_chars: 2000

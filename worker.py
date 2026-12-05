@@ -69,7 +69,7 @@ def recover(db: Database):
     # Invoked under worker_lock; remote jobs must confirm termination before release.
     for campaign_id in db.interrupted():
         detail = db.detail(campaign_id)
-        if detail["campaign"]["target"]["adapter"] == "langgraph_runtime":
+        if detail["campaign"]["target"]["adapter"] in ("langgraph_runtime", "openai_airline_runtime"):
             from agent_pentest.models.schemas import Campaign
             from agent_pentest.control.registry import RuntimeClient
             campaign = Campaign.model_validate(detail["campaign"])

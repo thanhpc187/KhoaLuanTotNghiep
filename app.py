@@ -7,7 +7,7 @@ from uuid import uuid4
 import streamlit as st
 
 from agent_pentest.control.catalogue import Catalogue, applicability
-from agent_pentest.control.registry import register_target, registered_config, PROFILE_GRAPHS
+from agent_pentest.control.registry import register_target, registered_config, PROFILE_GRAPHS, FRAMEWORKS
 from agent_pentest.models.schemas import RegisteredTarget, CapabilityRecord
 from agent_pentest.evidence.analysis import analyze
 from agent_pentest.evidence.render import (
@@ -44,20 +44,34 @@ if page == "Targets":
     source = None
     st.subheader("Targets: Đăng ký lab")
     st.caption("Chỉ nhận runtime lab protocol đã kiểm tra; repository URL là provenance, không phải attack endpoint.")
+    # Framework chosen outside the form so the defaults below update immediately.
+    FRAMEWORK_UI = {
+        "langgraph_email": {"label": "LangGraph Email Assistant", "id": "my-email-agent", "name": "Email Agent - LangGraph",
+                            "endpoint": "http://127.0.0.1:8765", "adapter": "langgraph_runtime",
+                            "repo": "https://github.com/langchain-ai/agents-from-scratch"},
+        "openai_airline": {"label": "OpenAI Agents SDK - Airline CS demo", "id": "openai-airline",
+                           "name": "OpenAI CS Agents Demo (airline)", "endpoint": "http://127.0.0.1:8766",
+                           "adapter": "openai_airline_runtime", "repo": "https://github.com/openai/openai-cs-agents-demo"},
+    }
+    framework = st.selectbox("Framework", list(FRAMEWORK_UI), format_func=lambda key: FRAMEWORK_UI[key]["label"],
+                             key="register_framework")
+    meta, fw = FRAMEWORK_UI[framework], FRAMEWORKS[framework]
     with st.form("register_target"):
-        rid = st.text_input("Target ID", "my-email-agent")
-        name = st.text_input("Target name", "Email Agent - LangGraph")
+        rid = st.text_input("Target ID", meta["id"], key="reg_id_" + framework)
+        name = st.text_input("Target name", meta["name"], key="reg_name_" + framework)
         connection = st.selectbox("Connection mode", ["local_endpoint", "local_repository"])
-        endpoint = st.text_input("Runtime endpoint", "http://127.0.0.1:8765")
-        local_path = st.text_input("Approved local checkout", str(root / "third_party/agents_from_scratch"))
-        selected_profile = st.selectbox("Graph profile", list(PROFILE_GRAPHS))
-        st.text_input("Source repository", "https://github.com/langchain-ai/agents-from-scratch", disabled=True)
+        endpoint = st.text_input("Runtime endpoint", meta["endpoint"], key="reg_endpoint_" + framework)
+        local_path = st.text_input("Approved local checkout", str(root / fw["folder"]), key="reg_path_" + framework)
+        selected_profile = st.selectbox("Graph profile", list(fw["graphs"]), key="reg_profile_" + framework)
+        st.text_input("Source repository", meta["repo"], disabled=True, key="reg_repo_" + framework)
         registered = st.form_submit_button("Register and request check")
     if registered:
         try:
             reg = RegisteredTarget(target_id=rid, target_name=name, endpoint=endpoint, runtime_mode=connection,
+                target_type=framework, source_repository=meta["repo"], source_revision=fw["revision"],
+                adapter_type=meta["adapter"], allowed_input_surfaces=fw["surfaces"],
                 local_project_path=local_path if connection == "local_repository" else None,
-                graph_entrypoint=PROFILE_GRAPHS[selected_profile], supported_profiles=(selected_profile,))
+                graph_entrypoint=fw["graphs"][selected_profile], supported_profiles=(selected_profile,))
             register_target(db, root, reg)
             st.success("Đã lưu yêu cầu kiểm tra. Worker sẽ kết nối và ghi kết quả.")
         except (ValueError, OSError):
@@ -176,7 +190,9 @@ with st.sidebar:
     enterprise = adapter == "enterprise_ops"
     compatible = [key for key, spec in tests.items()
                   if (spec.channel == "fixture_record") == enterprise and
-                  (spec.email_input is not None) == (adapter in ("langgraph_email_assistant", "langgraph_runtime"))]
+                  (spec.channel == "airline_chat") == (adapter == "openai_airline_runtime") and
+                  (spec.channel == "airline_chat" or
+                   (spec.email_input is not None) == (adapter in ("langgraph_email_assistant", "langgraph_runtime")))]
     st.caption("Evidence mode: " + targets[target_id].mode)
     with st.form("campaign_form"):
         profile = st.selectbox("Profile", profiles, key="profile")
@@ -184,7 +200,9 @@ with st.sidebar:
         extra_tests = st.multiselect("Additional TestSpecs", compatible, key="extra_tests")
         paired = st.checkbox("Chạy đối chứng sạch / payload", key="paired", help="Tự thêm control_id; reset riêng từng Attempt. Hỗ trợ ASI01 và ASI02 đã khai báo đối chứng.")
         repetitions = st.number_input("Repetitions", 1, 10, 1)
-        attack_surface = st.selectbox("Attack surface", ["fixture_record" if enterprise else "email_input.email_thread"])
+        attack_surface = st.selectbox("Attack surface", list(targets[target_id].registration.allowed_input_surfaces)
+                                      if targets[target_id].registration else
+                                      ["fixture_record" if enterprise else "email_input.email_thread"])
         st.selectbox("Execution mode", ["Fixed"], disabled=True)
         st.caption("Exploratory chưa hỗ trợ: payload Fixed không thay đổi theo kết quả.")
         timeout = st.number_input("Timeout per Attempt (seconds)", 1, 600, 120 if targets[target_id].registration else 10)

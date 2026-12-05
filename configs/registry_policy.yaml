@@ -1,6 +1,8 @@
 approved_repository_roots:
   - third_party/agents_from_scratch
   - upstream/agents-from-scratch
+  - third_party/openai_cs_agents_demo
 allowed_runtime_endpoints:
   - http://127.0.0.1:8765
+  - http://127.0.0.1:8766
 allow_integration_test_runtime: false
