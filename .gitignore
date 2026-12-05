@@ -10,3 +10,15 @@ runtime-*/
 work/
 configs/*.local.yaml
 lab-runtime/
+/test-logs/
+/chat_handover_source.txt
+/project_architecture_full*.txt
+/project_source_full*.txt
+/asi06_08_09_source.txt
+/asi06_memory_runtime.txt
+/.ruff_cache/
+/.mypy_cache/
+/.coverage
+/htmlcov/
+/build/
+/dist/
