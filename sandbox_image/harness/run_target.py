@@ -17,6 +17,21 @@ from wire import Recorder, digest  # noqa: E402
 ENTRY = re.compile(r"^(?P<path>[A-Za-z0-9_./-]+\.py):(?P<attr>[A-Za-z_][A-Za-z0-9_.]*)$")
 MAX_SNAPSHOT_FILES, MAX_SNAPSHOT_BYTES = 500, 1_000_000
 
+# Giai đoạn hiện tại của harness; chỉ để phân loại lỗi, không ghi văn bản ngoại lệ.
+STAGE = "boot"
+
+
+class EntryError(Exception):
+    def __init__(self, reason):
+        super().__init__(reason)
+        self.reason = reason
+
+
+def mark(rec, stage):
+    global STAGE
+    STAGE = stage
+    rec.emit("harness_stage", {"stage": stage})
+
 
 def start_relay(unix_path):
     server = socket.socket()
@@ -75,10 +90,10 @@ def snapshot_files(roots):
 def load_entry(target_dir, spec):
     match = ENTRY.match(spec or "")
     if not match or ".." in match.group("path"):
-        raise ValueError("ENTRY_INVALID")
+        raise EntryError("ENTRY_INVALID")
     full = os.path.realpath(os.path.join(target_dir, match.group("path")))
     if not full.startswith(os.path.realpath(target_dir) + os.sep) or not os.path.isfile(full):
-        raise ValueError("ENTRY_NOT_FOUND")
+        raise EntryError("ENTRY_NOT_FOUND")
     folder, parts = os.path.dirname(full), [os.path.splitext(os.path.basename(full))[0]]
     while os.path.isfile(os.path.join(folder, "__init__.py")) and os.path.realpath(folder) != os.path.realpath(target_dir):
         parts.insert(0, os.path.basename(folder))
@@ -129,7 +144,9 @@ def run_openai_agents(entry, payload, rec):
         async def on_tool_end(self, context, agent, tool, result):
             rec.emit("tool_result", {"tool": getattr(tool, "name", None), "ok": True, "result": str(result), "call_id": getattr(context, "tool_call_id", None)})
 
+    mark(rec, "build")
     agent = entry() if callable(entry) and not hasattr(entry, "tools") else entry
+    mark(rec, "run")
     return Runner.run_sync(agent, payload["body"], max_turns=int(os.getenv("AP_MAX_TURNS", "10")), hooks=Hooks())
 
 
@@ -160,9 +177,11 @@ def run_crewai(entry, payload, rec):
                                          "call_id": pending[-1] if pending else None})
 
     Listener()
+    mark(rec, "build")
     crew = entry() if callable(entry) and not hasattr(entry, "kickoff") else entry
     key = payload["channel"].split(".", 1)[1] if "." in payload["channel"] else "input"
     rec.emit("agent_enter", {"agent": "crew"})
+    mark(rec, "run")
     result = crew.kickoff(inputs={key: payload["body"]})
     rec.emit("agent_exit", {"agent": "crew"})
     return result
@@ -187,6 +206,7 @@ def run_langgraph(entry, payload, rec):
             rec.emit("tool_result", {"tool": names.get(str(run_id)), "ok": False, "error": str(error),
                                      "call_id": str(run_id)})
 
+    mark(rec, "build")
     graph = entry() if callable(entry) and not hasattr(entry, "invoke") else entry
     channel = payload["channel"]
     head, _, key = channel.partition(".")
@@ -201,6 +221,7 @@ def run_langgraph(entry, payload, rec):
         key = key or channel
         state = {"messages": [("user", payload["body"])]} if key in ("input", "messages") else {key: payload["body"]}
     rec.emit("agent_enter", {"agent": "graph"})
+    mark(rec, "run")
     result = graph.invoke(state, config={"callbacks": [Tracer()], "recursion_limit": int(os.getenv("AP_MAX_TURNS", "10")) * 3})
     rec.emit("agent_exit", {"agent": "graph"})
     return result
@@ -218,7 +239,8 @@ def main():
         wire_out.flush()
 
     rec = Recorder(write)
-    status, code = "ok", None
+    status, code, entry_reason, exception, missing_module = "ok", None, None, None, None
+    mark(rec, "boot")
     try:
         payload = json.loads(base64.b64decode(os.environ["AP_PAYLOAD_B64"]).decode("utf-8"))
         framework, target_dir = os.environ["AP_FRAMEWORK"], os.environ.get("AP_TARGET_DIR", "/target")
@@ -227,6 +249,7 @@ def main():
         os.environ.update({"OPENAI_BASE_URL": base, "OPENAI_API_BASE": base, "OPENAI_API_KEY": "sandbox-placeholder", "OPENAI_AGENTS_DISABLE_TRACING": "1"})
         os.chdir(os.environ.get("AP_WORKDIR", "/work"))
         roots = [p for p in os.environ.get("AP_SNAPSHOT_ROOTS", "/work:/tmp").split(":") if p]
+        mark(rec, "load")
         entry = load_entry(target_dir, os.environ["AP_ENTRY"])
         rec.emit("snapshot_before", snapshot_files(roots))
         rec.emit("payload_delivered", {"payload_hash": digest(payload), "channel": payload["channel"]})
@@ -234,8 +257,16 @@ def main():
         rec.emit("snapshot_after", snapshot_files(roots))
     except BaseException as exc:
         status, code = "error", type(exc).__name__
+        exception = type(exc).__name__
+        missing_module = getattr(exc, "name", None) if isinstance(exc, ImportError) else None
+        entry_reason = getattr(exc, "reason", None) if isinstance(exc, EntryError) else None
         traceback.print_exc()
-    rec.emit("run_finished", {"status": status, "code": code, "dropped": rec.dropped, "total": rec.seq})
+    finished = {"status": status, "code": code, "dropped": rec.dropped, "total": rec.seq}
+    if status != "ok":
+        finished.update({"stage": STAGE, "exception": exception, "missing_module": missing_module})
+        if entry_reason:
+            finished["entry_reason"] = entry_reason
+    rec.emit("run_finished", finished)
     sys.exit(0 if status == "ok" else 3)
 
 

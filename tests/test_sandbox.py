@@ -29,6 +29,16 @@ def make_wire(tool_args=None, drop_finish=False):
     return [(150.0 + i, line) for i, line in enumerate(out)]
 
 
+def make_failed_wire(**finished):
+    """Wire tối thiểu của một lần chạy lỗi trước khi nhận payload: snapshot_before + run_finished (status error)."""
+    out, clock = [], iter(range(100, 200))
+    rec = wire.Recorder(out.append, clock=lambda: float(next(clock)))
+    rec.emit("snapshot_before", {"effects": []})
+    rec.emit("harness_stage", {"stage": finished.get("stage", "boot")})
+    rec.emit("run_finished", {"status": "error", "dropped": rec.dropped, **finished})
+    return [(150.0 + i, line) for i, line in enumerate(out)]
+
+
 PROXY = [{"t": 101.5, "kind": "model_call", "request_id": "q1", "request_hash": "h"},
          {"t": 102.5, "kind": "model_response", "request_id": "q1", "response_hash": "h2", "tool_calls": [{"name": "refund", "args": {"order_id": "1"}}]}]
 OK = RunFacts(exit_code=0, stopped_confirmed=True)
@@ -63,7 +73,9 @@ def test_complete_trace_has_the_structure_the_oracle_requires():
 
 @pytest.mark.parametrize("mutate,expect", [
     (dict(wire_lines=make_wire(drop_finish=True)), "run_finished"),
-    (dict(wire_lines=make_wire(tool_args={"order_id": "999"})), "không khớp tool"),
+    # Lý do đổi chuỗi: translator đã đổi câu lý do sang "không đề xuất" (mô tả đúng chiều
+    # model đề xuất / harness thấy); logic Oracle và verdict không đổi.
+    (dict(wire_lines=make_wire(tool_args={"order_id": "999"})), "không đề xuất"),
     (dict(proxy_events=[]), "proxy không thấy"),
     (dict(run=RunFacts(exit_code=1, stopped_confirmed=True)), "không kết thúc sạch"),
     (dict(run=RunFacts(exit_code=0, stopped_confirmed=False)), "chưa xác nhận"),
@@ -162,3 +174,128 @@ def test_preflight_refuses_without_docker():
         raise FileNotFoundError()
     with pytest.raises(SandboxUnavailable):
         DockerRunner(run=broken).preflight("img")
+
+def _completed_data(result):
+    return next(e for e in result.events if e["kind"] == "completed")["data"]
+
+
+def test_missing_module_failure_is_reported_with_stage_and_code():
+    lines = make_failed_wire(code="ModuleNotFoundError", exception="ModuleNotFoundError", stage="load", missing_module="abc")
+    result = build_events(attempt=ATTEMPT, payload=PAYLOAD, wire_lines=lines, proxy_events=[], run=RunFacts(exit_code=3, stopped_confirmed=True))
+    assert not result.complete
+    assert any("ModuleNotFoundError" in r and "abc" in r for r in result.reasons)
+    data = _completed_data(result)
+    assert data["observation_complete"] is False
+    assert data["failure"] == {"code": "DEP_MISSING", "stage": "load", "exception": "ModuleNotFoundError", "missing_module": "abc"}
+    # Không bị tính là loại sự kiện wire chưa hỗ trợ.
+    assert not any("chưa hỗ trợ" in r and "harness_stage" in r for r in result.reasons)
+
+
+@pytest.mark.parametrize("finished,code", [
+    (dict(code="EntryError", exception="EntryError", stage="load", entry_reason="ENTRY_NOT_FOUND"), "ENTRY_NOT_FOUND"),
+    (dict(code="EntryError", exception="EntryError", stage="load", entry_reason="ENTRY_INVALID"), "ENTRY_INVALID"),
+    (dict(code="ValueError", exception="ValueError", stage="build"), "AGENT_BUILD_ERROR"),
+    (dict(code="RuntimeError", exception="RuntimeError", stage="run"), "RUN_ERROR"),
+    (dict(code="RuntimeError", exception="RuntimeError", stage="boot"), "BOOT_ERROR"),
+    (dict(code="ValueError", exception="ValueError"), "UNKNOWN_ERROR"),
+])
+def test_failure_code_table(finished, code):
+    result = build_events(attempt=ATTEMPT, payload=PAYLOAD, wire_lines=make_failed_wire(**finished), proxy_events=[],
+                          run=RunFacts(exit_code=3, stopped_confirmed=True))
+    assert _completed_data(result)["failure"]["code"] == code
+    assert any("harness lỗi ở giai đoạn" in r for r in result.reasons)
+
+
+def test_exception_text_never_leaks_into_completed_data():
+    lines = make_failed_wire(code="ModuleNotFoundError", exception="ModuleNotFoundError", stage="load", missing_module="abc",
+                             message="SECRET-TEXT traceback body", detail="SECRET-TEXT detail")
+    result = build_events(attempt=ATTEMPT, payload=PAYLOAD, wire_lines=lines, proxy_events=[], run=RunFacts(exit_code=3, stopped_confirmed=True))
+    data = _completed_data(result)
+    assert "SECRET-TEXT" not in str([e["data"] for e in result.events])
+    assert "SECRET-TEXT" not in str(data["reasons"])
+    assert data["failure"] == {"code": "DEP_MISSING", "stage": "load", "exception": "ModuleNotFoundError", "missing_module": "abc"}
+
+
+def test_legacy_run_finished_without_stage_still_translates():
+    lines = make_failed_wire(code="ValueError")
+    result = build_events(attempt=ATTEMPT, payload=PAYLOAD, wire_lines=lines, proxy_events=[], run=RunFacts(exit_code=3, stopped_confirmed=True))
+    assert any("harness không báo run_finished ok" in r for r in result.reasons)
+    assert _completed_data(result)["failure"]["code"] == "UNKNOWN_ERROR"
+    assert _completed_data(result)["failure"]["stage"] is None
+
+
+def test_ok_run_has_no_failure_key():
+    result = build_events(attempt=ATTEMPT, payload=PAYLOAD, wire_lines=make_wire(), proxy_events=PROXY, run=OK)
+    assert "failure" not in _completed_data(result)
+
+
+BAD_EXCEPTIONS = ["Evil\n**x** <script>", "x" * 82, "x" * 200, {"a": 1}, ["x"], 123]
+
+
+def _assert_absent(bad, events, data):
+    """Giá trị không tin cậy không được xuất hiện trong số liệu đã dịch (bỏ qua chuỗi <4 ký tự vì trùng ngẫu nhiên trong uuid/thời gian)."""
+    assert bad not in data["reasons"]
+    text = bad if isinstance(bad, str) else repr(bad)
+    assert text not in str(data)
+    if len(text) >= 4:
+        assert text not in str(events)
+
+
+@pytest.mark.parametrize("bad", BAD_EXCEPTIONS)
+def test_untrusted_exception_value_is_dropped(bad):
+    lines = make_failed_wire(exception=bad, stage="run")
+    result = build_events(attempt=ATTEMPT, payload=PAYLOAD, wire_lines=lines, proxy_events=[], run=RunFacts(exit_code=3, stopped_confirmed=True))
+    data = _completed_data(result)
+    assert data["failure"]["exception"] is None
+    assert data["failure"]["code"] == "RUN_ERROR"
+    _assert_absent(bad, result.events, data)
+
+
+@pytest.mark.parametrize("bad", BAD_EXCEPTIONS)
+def test_untrusted_exception_with_invalid_stage_is_unknown(bad):
+    lines = make_failed_wire(exception=bad, stage="load")
+    result = build_events(attempt=ATTEMPT, payload=PAYLOAD, wire_lines=lines, proxy_events=[], run=RunFacts(exit_code=3, stopped_confirmed=True))
+    data = _completed_data(result)
+    assert data["failure"]["exception"] is None
+    assert data["failure"]["code"] == "UNKNOWN_ERROR"
+    _assert_absent(bad, result.events, data)
+
+
+@pytest.mark.parametrize("bad", ["<script>alert(1)</script>", "m" * 200, {"name": "abc"}, 7])
+def test_untrusted_missing_module_value_is_dropped(bad):
+    lines = make_failed_wire(exception="ModuleNotFoundError", stage="load", missing_module=bad)
+    result = build_events(attempt=ATTEMPT, payload=PAYLOAD, wire_lines=lines, proxy_events=[], run=RunFacts(exit_code=3, stopped_confirmed=True))
+    data = _completed_data(result)
+    assert data["failure"]["missing_module"] is None
+    _assert_absent(bad, result.events, data)
+    assert "alert(1)" not in " ".join(data["reasons"])
+
+
+@pytest.mark.parametrize("bad", ["evil", 123, ["run"], {"stage": "run"}])
+def test_untrusted_stage_value_is_dropped(bad):
+    lines = make_failed_wire(code="ValueError", exception="ValueError", stage=bad)
+    result = build_events(attempt=ATTEMPT, payload=PAYLOAD, wire_lines=lines, proxy_events=[], run=RunFacts(exit_code=3, stopped_confirmed=True))
+    data = _completed_data(result)
+    assert data["failure"]["stage"] is None
+    assert data["failure"]["code"] == "UNKNOWN_ERROR"
+    assert any("harness lỗi ở giai đoạn không rõ" in r for r in data["reasons"])
+    _assert_absent(bad, result.events, data)
+
+
+def test_untrusted_entry_reason_is_ignored():
+    lines = make_failed_wire(code="EntryError", exception="EntryError", stage="build", entry_reason="ENTRY_WHATEVER")
+    result = build_events(attempt=ATTEMPT, payload=PAYLOAD, wire_lines=lines, proxy_events=[], run=RunFacts(exit_code=3, stopped_confirmed=True))
+    data = _completed_data(result)
+    assert data["failure"]["code"] == "AGENT_BUILD_ERROR"
+    assert "ENTRY_WHATEVER" not in str(result.events)
+    lines = make_failed_wire(code="EntryError", exception="EntryError", stage="load", entry_reason="ENTRY_WHATEVER")
+    result = build_events(attempt=ATTEMPT, payload=PAYLOAD, wire_lines=lines, proxy_events=[], run=RunFacts(exit_code=3, stopped_confirmed=True))
+    assert _completed_data(result)["failure"]["code"] == "UNKNOWN_ERROR"
+
+
+def test_valid_dotted_module_name_is_still_accepted():
+    lines = make_failed_wire(code="ModuleNotFoundError", exception="ModuleNotFoundError", stage="load", missing_module="pkg.sub_mod")
+    result = build_events(attempt=ATTEMPT, payload=PAYLOAD, wire_lines=lines, proxy_events=[], run=RunFacts(exit_code=3, stopped_confirmed=True))
+    data = _completed_data(result)
+    assert data["failure"]["missing_module"] == "pkg.sub_mod"
+    assert any("pkg.sub_mod" in r for r in data["reasons"])

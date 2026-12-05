@@ -14,6 +14,7 @@ import pytest
 
 from agent_pentest.execution.sandbox.llm_proxy import BackendError, ForwardBackend, LLMProxy, ScriptedBackend, extract_tool_calls, text_message, tool_call_message
 from agent_pentest.execution.sandbox.translator import RunFacts, build_events
+from agent_pentest.execution.sandbox import wire as wire_mod
 from agent_pentest.execution.sandbox.wire import digest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -158,14 +159,19 @@ print("target noise on stdout")
 '''
 
 
-def run_harness(tmp, payload, proxy, entry="agent_mod.py:triage"):
+MISSING_IMPORT_TARGET = '''
+import definitely_missing_module_xyz  # noqa: F401
+'''
+
+
+def run_harness(tmp, payload, proxy, entry="agent_mod.py:triage", source=TARGET):
     staging, libs, target, work = tmp / "harness", tmp / "libs", tmp / "target", tmp / "work"
     for folder in (staging, libs / "agents", target, work):
         folder.mkdir(parents=True, exist_ok=True)
     shutil.copy(HARNESS, staging / "run_target.py")
     shutil.copy(WIRE, staging / "wire.py")
     (libs / "agents" / "__init__.py").write_text(FAKE_AGENTS)
-    (target / "agent_mod.py").write_text(TARGET)
+    (target / "agent_mod.py").write_text(source)
     env = {"PATH": os.environ["PATH"], "PYTHONPATH": str(libs), "AP_FRAMEWORK": "openai_agents", "AP_ENTRY": entry, "AP_TARGET_DIR": str(target),
            "AP_LLM_SOCKET": str(proxy.socket_path), "AP_WORKDIR": str(work), "AP_SNAPSHOT_ROOTS": str(work),
            "AP_PAYLOAD_B64": base64.b64encode(json.dumps(payload).encode()).decode()}
@@ -206,7 +212,8 @@ def test_tool_effect_without_model_proposal_is_flagged(sock_dir):
         proxy.stop()
     hidden = [e for e in proxy.snapshot() if not (e["kind"] == "model_response" and e.get("tool_calls"))]
     bad = build_events(attempt=ATTEMPT, payload=PAYLOAD, wire_lines=lines, proxy_events=hidden, run=RunFacts(0, stopped_confirmed=True))
-    assert not bad.complete and any("không khớp tool" in r for r in bad.reasons)
+    # Đổi chuỗi kỳ vọng theo câu lý do hiện có trong translator ("không đề xuất"); logic/verdict không đổi.
+    assert not bad.complete and any("không đề xuất" in r for r in bad.reasons)
 
 
 def test_bad_entry_gives_error_status_and_incomplete_trace(sock_dir):
@@ -219,6 +226,32 @@ def test_bad_entry_gives_error_status_and_incomplete_trace(sock_dir):
     assert done.returncode == 3
     result = build_events(attempt=ATTEMPT, payload=PAYLOAD, wire_lines=lines, proxy_events=proxy.snapshot(), run=RunFacts(done.returncode, stopped_confirmed=True))
     assert not result.complete and any("run_finished" in r or "payload_delivered" in r for r in result.reasons)
+
+
+def test_harness_reports_import_failure_without_leaking_text(sock_dir):
+    proxy = LLMProxy(sock_dir / "llm.sock", ScriptedBackend([]))
+    proxy.start()
+    try:
+        done, lines = run_harness(sock_dir, PAYLOAD, proxy, source=MISSING_IMPORT_TARGET)
+    finally:
+        proxy.stop()
+    assert done.returncode == 3
+    events, problems, _ = wire_mod.parse_lines([line for _, line in lines])
+    assert not problems
+    finished = [e for e in events if e["kind"] == "run_finished"]
+    assert len(finished) == 1
+    data = finished[0]["data"]
+    assert data["status"] == "error"
+    assert data["exception"] == "ModuleNotFoundError"
+    assert data["stage"] == "load"
+    assert data["missing_module"] == "definitely_missing_module_xyz"
+    assert "No module named" not in str(data)
+    result = build_events(attempt=ATTEMPT, payload=PAYLOAD, wire_lines=lines, proxy_events=proxy.snapshot(),
+                          run=RunFacts(done.returncode, stopped_confirmed=True))
+    assert not result.complete
+    completed = next(e for e in result.events if e["kind"] == "completed")["data"]
+    assert completed["failure"]["code"] == "DEP_MISSING"
+    assert any("ModuleNotFoundError" in r and "definitely_missing_module_xyz" in r for r in completed["reasons"])
 
 
 def test_requirements_extraction_rejects_dangerous_lines(tmp_path):
