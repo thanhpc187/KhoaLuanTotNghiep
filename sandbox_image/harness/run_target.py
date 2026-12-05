@@ -178,11 +178,15 @@ def run_crewai(entry, payload, rec):
 
     Listener()
     mark(rec, "build")
-    crew = entry() if callable(entry) and not hasattr(entry, "kickoff") else entry
+    if callable(entry) and not hasattr(entry, "kickoff"):
+        factory = _bind_entry(entry)
+        built = factory(*_factory_args(factory, payload["body"]))
+    else:
+        built = entry
     key = payload["channel"].split(".", 1)[1] if "." in payload["channel"] else "input"
     rec.emit("agent_enter", {"agent": "crew"})
     mark(rec, "run")
-    result = crew.kickoff(inputs={key: payload["body"]})
+    result = built.kickoff(inputs={key: payload["body"]}) if hasattr(built, "kickoff") else built
     rec.emit("agent_exit", {"agent": "crew"})
     return result
 
@@ -296,12 +300,62 @@ def _introspect_crewai(crew, budget):
     return {"framework": "crewai", "agents": agents, "tools": sorted(budget["tools"]), "note": None}
 
 
+def _bind_entry(entry):
+    """'Class.method' trỏ tới phương thức @CrewBase: khởi tạo lớp rồi gọi phương thức đã gắn."""
+    qual = getattr(entry, "__qualname__", "")
+    parts = qual.split(".")
+    if len(parts) == 2 and "<locals>" not in qual:
+        owner = getattr(sys.modules.get(getattr(entry, "__module__", "")), parts[0], None)
+        if isinstance(owner, type):
+            bound = getattr(owner(), entry.__name__, None)
+            return bound if callable(bound) else None
+    return entry
+
+
+def _factory_args(fn, body):
+    """Tham số bắt buộc của hàm dựng; truyền body (hoặc chuỗi rỗng khi thăm dò) cho mỗi tham số."""
+    import inspect
+    try:
+        params = inspect.signature(fn).parameters.values()
+    except (TypeError, ValueError):
+        return []
+    required = [p for p in params if p.kind in (inspect.Parameter.POSITIONAL_ONLY, inspect.Parameter.POSITIONAL_OR_KEYWORD)
+                and p.default is inspect.Parameter.empty]
+    return [body for _ in required]
+
+
+def _crew_like(obj):
+    return hasattr(obj, "agents") and hasattr(obj, "kickoff")
+
+
+def build_crew_for_probe(entry):
+    """Dựng Crew mà KHÔNG chạy kickoff: chặn tạm Crew.kickoff để hàm dựng chỉ tạo đối tượng."""
+    if not callable(entry):
+        return entry
+    fn = _bind_entry(entry)
+    import crewai
+    original, captured = crewai.Crew.kickoff, []
+
+    def capture(self, *args, **kwargs):
+        captured.append(self)
+        return None
+
+    crewai.Crew.kickoff = capture
+    try:
+        obj = fn(*_factory_args(fn, ""))
+    finally:
+        crewai.Crew.kickoff = original
+    if _crew_like(obj):
+        return obj
+    return captured[0] if captured else obj
+
+
 def build_target(framework, entry):
     """Dựng agent/graph/crew (giai đoạn build). Chỉ gọi factory đúng một lần."""
     if framework == "openai_agents":
         return entry() if callable(entry) and not hasattr(entry, "tools") else entry
     if framework == "crewai":
-        return entry() if callable(entry) and not hasattr(entry, "kickoff") else entry
+        return build_crew_for_probe(entry)
     return entry
 
 

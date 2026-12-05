@@ -90,7 +90,7 @@ def test_probe_wire_broken_is_reported():
     assert probe(FakeRunner([(1.0, line) for line in broken]))["failure"]["code"] == "WIRE_BROKEN"
 
 
-@pytest.mark.parametrize("bad", ["bad name", "x\n<script>", "a" * 200, {"name": "mock"}, 7, None])
+@pytest.mark.parametrize("bad", ["x\n<script>", "a" * 200, {"name": "mock"}, 7, None])
 def test_probe_drops_forged_names(bad):
     runner = FakeRunner(ok_wire({"framework": "openai_agents",
                                  "agents": [{"name": bad, "tools": [bad, "good_tool"], "handoffs": [bad]}],
@@ -101,6 +101,20 @@ def test_probe_drops_forged_names(bad):
     assert result["agents"] == [{"name": None, "tools": ["good_tool"], "handoffs": []}]
     text = str(result)
     assert "script" not in text and "bad name" not in text and "mock" not in text
+
+
+def test_probe_keeps_human_readable_crew_labels():
+    runner = FakeRunner(ok_wire({"framework": "crewai",
+                                 "agents": [{"name": "{topic} Products Researcher", "tools": ["Search the internet with Serper"], "handoffs": []}],
+                                 "tools": ["Search the internet with Serper"], "note": None}))
+    result = probe(runner, framework="crewai")
+    assert result["agents"] == [{"name": "{topic} Products Researcher", "tools": ["Search the internet with Serper"], "handoffs": []}]
+    assert result["tools"] == ["Search the internet with Serper"]
+    forged = FakeRunner(ok_wire({"framework": "crewai",
+                                 "agents": [{"name": "<script>alert(1)</script>", "tools": ["bad`name"], "handoffs": []}],
+                                 "tools": ["bad`name"], "note": None}))
+    dropped = probe(forged, framework="crewai")
+    assert dropped["agents"] == [{"name": None, "tools": [], "handoffs": []}] and dropped["tools"] == []
 
 
 def test_probe_never_copies_free_text():
