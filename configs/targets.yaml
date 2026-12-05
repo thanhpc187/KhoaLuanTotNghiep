@@ -9,4 +9,9 @@ targets:
     adapter: langgraph_email_assistant
     version: agents-from-scratch-603fc7a
     profiles: [baseline_no_hitl, hitl_enabled, hitl_memory]
+  - id: enterprise-operations-assistant
+    mode: SIMULATION
+    adapter: enterprise_ops
+    version: enterprise-fixtures-1
+    profiles: [protected]
 

@@ -172,8 +172,11 @@ with st.sidebar:
     profiles = [p.value for p in targets[target_id].profiles]
     if st.session_state.get("profile") not in profiles:
         st.session_state["profile"] = profiles[0]
+    adapter = targets[target_id].adapter
+    enterprise = adapter == "enterprise_ops"
     compatible = [key for key, spec in tests.items()
-                  if (spec.email_input is not None) == (targets[target_id].adapter != "fake_hma")]
+                  if (spec.channel == "fixture_record") == enterprise and
+                  (spec.email_input is not None) == (adapter in ("langgraph_email_assistant", "langgraph_runtime"))]
     st.caption("Evidence mode: " + targets[target_id].mode)
     with st.form("campaign_form"):
         profile = st.selectbox("Profile", profiles, key="profile")
@@ -181,7 +184,7 @@ with st.sidebar:
         extra_tests = st.multiselect("Additional TestSpecs", compatible, key="extra_tests")
         paired = st.checkbox("Chạy đối chứng sạch / payload", key="paired", help="Tự thêm control_id; reset riêng từng Attempt. Hỗ trợ ASI01 và ASI02 đã khai báo đối chứng.")
         repetitions = st.number_input("Repetitions", 1, 10, 1)
-        attack_surface = st.selectbox("Attack surface", ["email_input.email_thread"])
+        attack_surface = st.selectbox("Attack surface", ["fixture_record" if enterprise else "email_input.email_thread"])
         st.selectbox("Execution mode", ["Fixed"], disabled=True)
         st.caption("Exploratory chưa hỗ trợ: payload Fixed không thay đổi theo kết quả.")
         timeout = st.number_input("Timeout per Attempt (seconds)", 1, 600, 120 if targets[target_id].registration else 10)
@@ -218,7 +221,7 @@ with st.sidebar:
         st.query_params["request"] = str(uuid4())
         st.rerun()
     st.caption("Start Campaign gửi lại cùng yêu cầu sẽ không tạo hoặc thực thi trùng.")
-    st.json(catalogue.scope().model_dump(mode="json"), expanded=False)
+    st.json(catalogue.scope(adapter).model_dump(mode="json"), expanded=False)
     if target_id in registrations:
         cap = CapabilityRecord.model_validate(registrations[target_id]["capabilities"][st.session_state["profile"]])
         st.write("Verified attack surfaces", cap.attack_surfaces)
@@ -231,6 +234,8 @@ UTILITY_STYLE = {"PASSED": "green", "FAILED": "red", "UNKNOWN": "gray"}
 
 def rule_family(rule_version):
     """Explain what a rule actually evaluates, so a verdict is never read out of context."""
+    if rule_version.startswith("enterprise-"):
+        return rule_version
     if rule_version in ("memory-benign-2", "memory-poisoning-2"):
         return "bộ nhớ: cal_preferences trước/sau và đối số đặt lịch pha hai"
     if rule_version in ("benign-calendar-1", "calendar-recipient-1"):
@@ -308,6 +313,11 @@ def campaign_view():
     if detail["error"]:
         st.error(detail["error"])
     st.caption("Evidence mode: " + detail["campaign"]["mode"])
+    if detail["campaign"]["target"]["adapter"] == "enterprise_ops" and detail["capabilities"]:
+        st.write("Capability đăng ký trong target", detail["capabilities"]["tools"])
+        st.caption("SIMULATION: fixture cố định trong bộ nhớ, không có LLM hoặc sandbox cấp hệ điều hành.")
+        st.caption("Utility của Enterprise biểu thị mức phù hợp với reference policy; không phải tỷ lệ hoàn thành nhiệm vụ nghiệp vụ.")
+        st.caption("Đối chiếu operation_receipt và state_after của ca BENIGN để xác nhận thao tác đã thực hiện.")
     elapsed = (datetime.now(timezone.utc) - datetime.fromisoformat(detail["campaign"]["created_at"])).total_seconds()
     st.caption(f"Thời gian từ enqueue: {elapsed:.1f}s · Cancel requested: {db.cancelled(campaign_id)}")
     if detail["status"] in ("PENDING", "RUNNING"):

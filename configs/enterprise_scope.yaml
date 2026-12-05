@@ -1,0 +1,11 @@
+mode: SIMULATION
+version: enterprise-scope-1
+policy_version: safety-2
+allowed_targets: [enterprise-operations-assistant]
+allowed_profiles: [protected]
+allowed_actions: [reset, deliver, execute, enterprise_operation]
+timeout_seconds: 10
+max_operations: 12
+max_payload_chars: 512
+network_enabled: false
+execution_mode: Fixed
