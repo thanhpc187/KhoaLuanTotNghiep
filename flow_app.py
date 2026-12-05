@@ -61,7 +61,7 @@ try:
 except Exception as exc:  # UI boundary: a broken database or plan file must not take the whole screen down
     st.warning(f"Không đọc được trạng thái Campaign ({type(exc).__name__}): {exc}")
     statuses = []
-result = stages.compute(ws, campaign_statuses=statuses, plan_check=actions_scope.make_plan_check(root))
+result = stages.compute(ws, campaign_statuses=statuses, plan_check=actions_scope.make_plan_check(root, ws))
 pages.chain_bar(result)
 tabs = st.tabs([f"{pages.ICONS[s.status]} {s.key}. {s.title}" for s in result])
 with tabs[0]:

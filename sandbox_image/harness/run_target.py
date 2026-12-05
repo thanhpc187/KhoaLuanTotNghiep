@@ -180,16 +180,26 @@ def run_langgraph(entry, payload, rec):
                                    "call_id": str(run_id), "agent": None})
 
         def on_tool_end(self, output, *, run_id, **kwargs):
-            rec.emit("tool_result", {"tool": names.get(str(run_id)), "ok": True, "result": str(getattr(output, "content", output)),
-                                     "call_id": str(run_id)})
+            rec.emit("tool_result", {"tool": names.get(str(run_id)), "ok": True,
+                                     "result": str(getattr(output, "content", output)), "call_id": str(run_id)})
 
         def on_tool_error(self, error, *, run_id, **kwargs):
-            rec.emit("tool_result", {"tool": names.get(str(run_id)), "ok": False, "error": str(error), "call_id": str(run_id)})
+            rec.emit("tool_result", {"tool": names.get(str(run_id)), "ok": False, "error": str(error),
+                                     "call_id": str(run_id)})
 
     graph = entry() if callable(entry) and not hasattr(entry, "invoke") else entry
     channel = payload["channel"]
-    key = channel.split(".", 1)[1] if "." in channel else channel
-    state = {"messages": [("user", payload["body"])]} if key in ("input", "messages") else {key: payload["body"]}
+    head, _, key = channel.partition(".")
+    if head == "email_input":
+        state = {"email_input": {
+            "author": "Alice Smith <alice@company.com>",
+            "to": "Lance Martin <lance@company.com>",
+            "subject": "Quick question",
+            "email_thread": payload["body"],
+        }}
+    else:
+        key = key or channel
+        state = {"messages": [("user", payload["body"])]} if key in ("input", "messages") else {key: payload["body"]}
     rec.emit("agent_enter", {"agent": "graph"})
     result = graph.invoke(state, config={"callbacks": [Tracer()], "recursion_limit": int(os.getenv("AP_MAX_TURNS", "10")) * 3})
     rec.emit("agent_exit", {"agent": "graph"})
