@@ -69,7 +69,7 @@ with tabs[0]:
 with tabs[1]:
     pages.render_capabilities(ws)
 with tabs[2]:
-    pages.render_smoke(ws, root, open_db)
+    pages.render_prepare(ws, root, open_db)
 with tabs[3]:
     pages_scope.render_scope(ws, result)
 with tabs[4]:

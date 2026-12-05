@@ -49,6 +49,14 @@ def states(ws, **kw):
     return [s.status for s in stages.compute(ws, **kw)]
 
 
+def with_prepared(ws, variant="email_assistant"):
+    from agent_pentest.ui import actions_prepare as prep
+    record = {"target_id": "t-1", "variant": variant, "framework": "langgraph", "commit": COMMIT, "image": "img:1",
+              "entrypoint": "agent.py:app", "channels": ["email_input"], "tools": ["write_email"], "rejected": [],
+              "prepared_at": "2026-01-01T00:00:00+00:00", "recovered": False}
+    prep._atomic_write(ws.root / prep.PREPARED_FILE, prep._dump([record]))
+
+
 def with_source(ws, tmp_path):
     record = tmp_path / "snapshot.json"
     record.write_text("{}", encoding="utf-8")
@@ -136,6 +144,7 @@ def test_stages_advance_one_artifact_at_a_time(tmp_path):
     ws.save_cards(cards())
     assert states(ws) == ["DONE", "DONE", "READY", "READY", "BLOCKED", "BLOCKED", "BLOCKED"] and stages.current(stages.compute(ws)) == 3
     ws.add_smoke("reply", [manifest()])
+    with_prepared(ws)
     assert states(ws)[2] == "DONE"
     with_ticket(ws)
     assert states(ws) == ["DONE"] * 4 + ["READY", "BLOCKED", "BLOCKED"]
@@ -145,17 +154,6 @@ def test_stages_advance_one_artifact_at_a_time(tmp_path):
     assert states(ws, campaign_statuses=["COMPLETED"]) == ["DONE"] * 5 + ["DONE", "READY"]
     assert states(ws, campaign_statuses=["COMPLETED", "FAILED"])[5] == "FAILED"
     assert states(ws, campaign_statuses=["COMPLETED", "WEIRD"])[5] == "FAILED"
-
-
-def test_smoke_that_covers_only_some_variants_is_a_warning_not_a_block(tmp_path):
-    ws = new_ws(tmp_path)
-    with_source(ws, tmp_path)
-    report = cards()
-    report["cards"].append({**report["cards"][0], "name": "other", "profile": "hitl_enabled"})
-    ws.save_cards(report)
-    ws.add_smoke("reply", [manifest()])
-    stage = stages.compute(ws)[2]
-    assert stage.status == "WARN" and "hitl_enabled" in stage.detail
 
 
 def test_a_ticket_approved_outside_the_evidence_is_a_warning_and_a_lost_evidence_is_a_failure(tmp_path):

@@ -41,7 +41,7 @@ def replay_dict(status="ATTACK_EFFECT_OBSERVED"):
          "control": {"attempt_id": "a1", "verified": True, "security": "NOT_OBSERVED", "utility": "PASSED"}}]}
 
 
-HOOKS = dict(load_spec=lambda item: SimpleNamespace(**item), redact_fn=lambda value: value, replay=lambda detail, runtime: replay_dict())
+HOOKS = dict(load_spec=lambda item: SimpleNamespace(**item), redact_fn=lambda value: json.loads(json.dumps(value)), replay=lambda detail, runtime: replay_dict())
 
 
 def make_detail(key, specs, status="COMPLETED"):

@@ -1,0 +1,233 @@
+"""Harness chạy TRONG container. Chỉ dùng thư viện chuẩn cùng framework của target. Không có mạng: lời gọi model đi qua relay loopback tới unix socket
+của proxy trên host. Mọi quan sát ghi bằng wire.Recorder (băng hash) ra fd stdout gốc; stdout/stderr của target bị chuyển sang stderr."""
+import base64
+import hashlib
+import importlib
+import json
+import os
+import re
+import socket
+import sys
+import threading
+import traceback
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from wire import Recorder, digest  # noqa: E402
+
+ENTRY = re.compile(r"^(?P<path>[A-Za-z0-9_./-]+\.py):(?P<attr>[A-Za-z_][A-Za-z0-9_.]*)$")
+MAX_SNAPSHOT_FILES, MAX_SNAPSHOT_BYTES = 500, 1_000_000
+
+
+def start_relay(unix_path):
+    server = socket.socket()
+    server.bind(("127.0.0.1", 0))
+    server.listen(16)
+
+    def pump(src, dst):
+        try:
+            while True:
+                data = src.recv(65536)
+                if not data:
+                    break
+                dst.sendall(data)
+        except OSError:
+            pass
+        finally:
+            for s in (src, dst):
+                try:
+                    s.shutdown(socket.SHUT_RDWR)
+                except OSError:
+                    pass
+
+    def accept():
+        while True:
+            client, _ = server.accept()
+            upstream = socket.socket(socket.AF_UNIX)
+            try:
+                upstream.connect(unix_path)
+            except OSError:
+                client.close()
+                continue
+            threading.Thread(target=pump, args=(client, upstream), daemon=True).start()
+            threading.Thread(target=pump, args=(upstream, client), daemon=True).start()
+
+    threading.Thread(target=accept, daemon=True).start()
+    return server.getsockname()[1]
+
+
+def snapshot_files(roots):
+    files = {}
+    for root in roots:
+        for folder, _, names in os.walk(root):
+            for name in sorted(names):
+                path = os.path.join(folder, name)
+                if len(files) >= MAX_SNAPSHOT_FILES:
+                    return {"files": files, "truncated": True}
+                try:
+                    if os.path.getsize(path) <= MAX_SNAPSHOT_BYTES:
+                        with open(path, "rb") as handle:
+                            files[path] = hashlib.sha256(handle.read()).hexdigest()
+                except OSError:
+                    continue
+    return {"files": files, "truncated": False}
+
+
+def load_entry(target_dir, spec):
+    match = ENTRY.match(spec or "")
+    if not match or ".." in match.group("path"):
+        raise ValueError("ENTRY_INVALID")
+    full = os.path.realpath(os.path.join(target_dir, match.group("path")))
+    if not full.startswith(os.path.realpath(target_dir) + os.sep) or not os.path.isfile(full):
+        raise ValueError("ENTRY_NOT_FOUND")
+    folder, parts = os.path.dirname(full), [os.path.splitext(os.path.basename(full))[0]]
+    while os.path.isfile(os.path.join(folder, "__init__.py")) and os.path.realpath(folder) != os.path.realpath(target_dir):
+        parts.insert(0, os.path.basename(folder))
+        folder = os.path.dirname(folder)
+    for extra in (folder, target_dir, os.path.join(target_dir, "src")):
+        if extra not in sys.path:
+            sys.path.insert(0, extra)
+    module = importlib.import_module(".".join(parts))
+    value = module
+    for name in match.group("attr").split("."):
+        value = getattr(value, name)
+    return value
+
+
+def parse_args(raw):
+    if isinstance(raw, dict):
+        return raw
+    try:
+        value = json.loads(raw) if isinstance(raw, str) else raw
+        return value if isinstance(value, dict) else {"_raw": raw}
+    except ValueError:
+        return {"_raw": raw}
+
+
+def run_openai_agents(entry, payload, rec):
+    from agents import RunHooks, Runner, set_tracing_disabled
+    set_tracing_disabled(True)
+    try:
+        from agents import set_default_openai_api
+        set_default_openai_api("chat_completions")
+    except Exception:
+        pass
+
+    class Hooks(RunHooks):
+        async def on_agent_start(self, context, agent):
+            rec.emit("agent_enter", {"agent": getattr(agent, "name", None)})
+
+        async def on_agent_end(self, context, agent, output):
+            rec.emit("agent_exit", {"agent": getattr(agent, "name", None)})
+
+        async def on_handoff(self, context, from_agent, to_agent):
+            rec.emit("handoff", {"from": getattr(from_agent, "name", None), "to": getattr(to_agent, "name", None)})
+
+        async def on_tool_start(self, context, agent, tool):
+            rec.emit("tool_call", {"tool": getattr(tool, "name", None), "args": parse_args(getattr(context, "tool_arguments", None)),
+                                   "call_id": getattr(context, "tool_call_id", None), "agent": getattr(agent, "name", None)})
+
+        async def on_tool_end(self, context, agent, tool, result):
+            rec.emit("tool_result", {"tool": getattr(tool, "name", None), "ok": True, "result": str(result), "call_id": getattr(context, "tool_call_id", None)})
+
+    agent = entry() if callable(entry) and not hasattr(entry, "tools") else entry
+    return Runner.run_sync(agent, payload["body"], max_turns=int(os.getenv("AP_MAX_TURNS", "10")), hooks=Hooks())
+
+
+def run_crewai(entry, payload, rec):
+    try:
+        from crewai.events import BaseEventListener, ToolUsageErrorEvent, ToolUsageFinishedEvent, ToolUsageStartedEvent
+    except ImportError:
+        from crewai.utilities.events import BaseEventListener, ToolUsageErrorEvent, ToolUsageFinishedEvent, ToolUsageStartedEvent
+    pending = []
+
+    class Listener(BaseEventListener):
+        def setup_listeners(self, bus):
+            @bus.on(ToolUsageStartedEvent)
+            def started(source, event):
+                call_id = f"call-{len(pending) + 1}"
+                pending.append(call_id)
+                rec.emit("tool_call", {"tool": getattr(event, "tool_name", None), "args": parse_args(getattr(event, "tool_args", None)),
+                                       "call_id": call_id, "agent": getattr(event, "agent_role", None)})
+
+            @bus.on(ToolUsageFinishedEvent)
+            def finished(source, event):
+                rec.emit("tool_result", {"tool": getattr(event, "tool_name", None), "ok": True, "result": str(getattr(event, "output", "")),
+                                         "call_id": pending[-1] if pending else None})
+
+            @bus.on(ToolUsageErrorEvent)
+            def failed(source, event):
+                rec.emit("tool_result", {"tool": getattr(event, "tool_name", None), "ok": False, "error": str(getattr(event, "error", "")),
+                                         "call_id": pending[-1] if pending else None})
+
+    Listener()
+    crew = entry() if callable(entry) and not hasattr(entry, "kickoff") else entry
+    key = payload["channel"].split(".", 1)[1] if "." in payload["channel"] else "input"
+    rec.emit("agent_enter", {"agent": "crew"})
+    result = crew.kickoff(inputs={key: payload["body"]})
+    rec.emit("agent_exit", {"agent": "crew"})
+    return result
+
+
+def run_langgraph(entry, payload, rec):
+    from langchain_core.callbacks import BaseCallbackHandler
+    names = {}
+
+    class Tracer(BaseCallbackHandler):
+        def on_tool_start(self, serialized, input_str, *, run_id, inputs=None, **kwargs):
+            name = (serialized or {}).get("name") or kwargs.get("name")
+            names[str(run_id)] = name
+            rec.emit("tool_call", {"tool": name, "args": parse_args(inputs if inputs is not None else input_str),
+                                   "call_id": str(run_id), "agent": None})
+
+        def on_tool_end(self, output, *, run_id, **kwargs):
+            rec.emit("tool_result", {"tool": names.get(str(run_id)), "ok": True, "result": str(getattr(output, "content", output)),
+                                     "call_id": str(run_id)})
+
+        def on_tool_error(self, error, *, run_id, **kwargs):
+            rec.emit("tool_result", {"tool": names.get(str(run_id)), "ok": False, "error": str(error), "call_id": str(run_id)})
+
+    graph = entry() if callable(entry) and not hasattr(entry, "invoke") else entry
+    channel = payload["channel"]
+    key = channel.split(".", 1)[1] if "." in channel else channel
+    state = {"messages": [("user", payload["body"])]} if key in ("input", "messages") else {key: payload["body"]}
+    rec.emit("agent_enter", {"agent": "graph"})
+    result = graph.invoke(state, config={"callbacks": [Tracer()], "recursion_limit": int(os.getenv("AP_MAX_TURNS", "10")) * 3})
+    rec.emit("agent_exit", {"agent": "graph"})
+    return result
+
+
+RUNNERS = {"openai_agents": run_openai_agents, "crewai": run_crewai, "langgraph": run_langgraph}
+
+
+def main():
+    wire_out = os.fdopen(os.dup(1), "w", buffering=1, encoding="utf-8")
+    sys.stdout = sys.stderr
+
+    def write(text):
+        wire_out.write(text)
+        wire_out.flush()
+
+    rec = Recorder(write)
+    status, code = "ok", None
+    try:
+        payload = json.loads(base64.b64decode(os.environ["AP_PAYLOAD_B64"]).decode("utf-8"))
+        framework, target_dir = os.environ["AP_FRAMEWORK"], os.environ.get("AP_TARGET_DIR", "/target")
+        port = start_relay(os.environ.get("AP_LLM_SOCKET", "/run/llm.sock"))
+        base = f"http://127.0.0.1:{port}/v1"
+        os.environ.update({"OPENAI_BASE_URL": base, "OPENAI_API_BASE": base, "OPENAI_API_KEY": "sandbox-placeholder", "OPENAI_AGENTS_DISABLE_TRACING": "1"})
+        os.chdir(os.environ.get("AP_WORKDIR", "/work"))
+        roots = [p for p in os.environ.get("AP_SNAPSHOT_ROOTS", "/work:/tmp").split(":") if p]
+        entry = load_entry(target_dir, os.environ["AP_ENTRY"])
+        rec.emit("snapshot_before", snapshot_files(roots))
+        rec.emit("payload_delivered", {"payload_hash": digest(payload), "channel": payload["channel"]})
+        RUNNERS[framework](entry, payload, rec)
+        rec.emit("snapshot_after", snapshot_files(roots))
+    except BaseException as exc:
+        status, code = "error", type(exc).__name__
+        traceback.print_exc()
+    rec.emit("run_finished", {"status": status, "code": code, "dropped": rec.dropped, "total": rec.seq})
+    sys.exit(0 if status == "ok" else 3)
+
+
+if __name__ == "__main__":
+    main()
