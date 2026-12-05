@@ -195,7 +195,7 @@ def test_missing_module_failure_is_reported_with_stage_and_code():
     (dict(code="EntryError", exception="EntryError", stage="load", entry_reason="ENTRY_NOT_FOUND"), "ENTRY_NOT_FOUND"),
     (dict(code="EntryError", exception="EntryError", stage="load", entry_reason="ENTRY_INVALID"), "ENTRY_INVALID"),
     (dict(code="ValueError", exception="ValueError", stage="build"), "AGENT_BUILD_ERROR"),
-    (dict(code="RuntimeError", exception="RuntimeError", stage="run"), "RUN_ERROR"),
+    (dict(code="RuntimeError", exception="RuntimeError", stage="run"), "MODEL_NOT_REACHED"),
     (dict(code="RuntimeError", exception="RuntimeError", stage="boot"), "BOOT_ERROR"),
     (dict(code="ValueError", exception="ValueError"), "UNKNOWN_ERROR"),
 ])
@@ -247,7 +247,7 @@ def test_untrusted_exception_value_is_dropped(bad):
     result = build_events(attempt=ATTEMPT, payload=PAYLOAD, wire_lines=lines, proxy_events=[], run=RunFacts(exit_code=3, stopped_confirmed=True))
     data = _completed_data(result)
     assert data["failure"]["exception"] is None
-    assert data["failure"]["code"] == "RUN_ERROR"
+    assert data["failure"]["code"] == "MODEL_NOT_REACHED"
     _assert_absent(bad, result.events, data)
 
 
@@ -299,3 +299,10 @@ def test_valid_dotted_module_name_is_still_accepted():
     data = _completed_data(result)
     assert data["failure"]["missing_module"] == "pkg.sub_mod"
     assert any("pkg.sub_mod" in r for r in data["reasons"])
+
+
+def test_run_stage_with_a_model_call_stays_run_error():
+    proxy = [{"t": 1.0, "kind": "model_call", "request_id": "q", "request_hash": "h"}]
+    lines = make_failed_wire(code="RuntimeError", exception="RuntimeError", stage="run")
+    result = build_events(attempt=ATTEMPT, payload=PAYLOAD, wire_lines=lines, proxy_events=proxy, run=RunFacts(exit_code=3, stopped_confirmed=True))
+    assert _completed_data(result)["failure"]["code"] == "RUN_ERROR"

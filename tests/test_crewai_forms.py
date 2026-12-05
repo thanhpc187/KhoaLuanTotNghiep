@@ -246,7 +246,8 @@ def test_probe_builds_every_form_without_kickoff(tmp_path, text, entry):
     intro = next(e for e in events if e["kind"] == "introspection")["data"]
     assert intro["framework"] == "crewai"
     assert "kickoff must not run during probe" not in json.dumps(intro)
-    assert intro["agents"] == [{"id": "agent-1", "name": "Researcher", "tools": ["SerperDevTool"], "handoffs": []}]
+    assert [{k: a[k] for k in ("id", "name", "tools", "handoffs")} for a in intro["agents"]] == [
+        {"id": "agent-1", "name": "Researcher", "tools": ["SerperDevTool"], "handoffs": []}]
     assert intro["tools"] == [{"name": "SerperDevTool", "label": "Search the internet with Serper"}]
 
 

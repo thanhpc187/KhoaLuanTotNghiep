@@ -204,12 +204,16 @@ def run_crewai(entry, payload, rec):
     def wrap(original):
         if inspect.iscoroutinefunction(original):
             async def wrapper(self, *args, **kwargs):
+                global STAGE
+                STAGE = "run"
                 args, kwargs = prepare(args, kwargs)
                 delivered["ok"] = delivered["ran"] = True
                 rec.emit("payload_injected", {"channel": payload["channel"], "key": key})
                 return await original(self, *args, **kwargs)
         else:
             def wrapper(self, *args, **kwargs):
+                global STAGE
+                STAGE = "run"
                 args, kwargs = prepare(args, kwargs)
                 delivered["ok"] = delivered["ran"] = True
                 rec.emit("payload_injected", {"channel": payload["channel"], "key": key})
@@ -284,6 +288,36 @@ def run_langgraph(entry, payload, rec):
 
 
 PROBE_MAX_AGENTS, PROBE_MAX_TOOLS, PROBE_MAX_DEPTH, PROBE_MAX_NAME = 20, 50, 5, 81
+# Bảng định tuyến model (đồng bộ với execution/sandbox/model_routing.py): provider -> env base/key, cách đi.
+MODEL_PROVIDERS = {
+    "openai": {"base": "OPENAI_BASE_URL", "key": "OPENAI_API_KEY", "routing": "PROXIED"},
+    "groq": {"base": "GROQ_API_BASE", "key": "GROQ_API_KEY", "routing": "ROUTABLE_BY_ENV"},
+    "anthropic": {"base": "ANTHROPIC_API_BASE", "key": "ANTHROPIC_API_KEY", "routing": "ROUTABLE_BY_ENV"},
+    "gemini": {"base": "GEMINI_API_BASE", "key": "GEMINI_API_KEY", "routing": "ROUTABLE_BY_ENV"},
+}
+
+
+RELAY_BASE = ""
+
+
+def _model_routing(model, provider=None, base_url_set=False, base_url_is_relay=False):
+    name = (provider or "").strip().lower() if isinstance(provider, str) else ""
+    if not name and isinstance(model, str) and "/" in model:
+        name = model.split("/", 1)[0].lower()
+    name = name or "openai"
+    item = MODEL_PROVIDERS.get(name)
+    explicit_elsewhere = bool(base_url_set) and not bool(base_url_is_relay)
+    routing = "NOT_ROUTABLE" if explicit_elsewhere else (item["routing"] if item else "NOT_ROUTABLE")
+    return {"provider": name, "model": model if isinstance(model, str) else None,
+            "base_url_set": bool(base_url_set), "base_url_is_relay": bool(base_url_is_relay), "routing": routing}
+
+
+def _llm_routing(llm):
+    if llm is None:
+        return _model_routing(None, "openai", True, True)
+    url = getattr(llm, "base_url", None)
+    return _model_routing(getattr(llm, "model", None), getattr(llm, "provider", None),
+                          bool(url), bool(url) and url == RELAY_BASE)
 
 
 def _name(value):
@@ -331,7 +365,9 @@ def _introspect_openai_agents(obj, budget):
                 name = _handoff_names(item)
                 if name:
                     handoffs.append(name)
-        agents.append({"name": _name(getattr(node, "name", None)), "tools": names, "handoffs": handoffs})
+        agents.append({"name": _name(getattr(node, "name", None)), "tools": names, "handoffs": handoffs,
+                       "model_routing": _model_routing(getattr(node, "model", None),
+                                                       getattr(getattr(node, "model", None), "provider", None), False, False)})
     return {"framework": "openai_agents", "agents": agents, "tools": sorted(budget["tools"]), "note": None}
 
 
@@ -377,7 +413,7 @@ def _introspect_crewai(crew, budget):
             if ident not in names:
                 names.append(ident)
         agents.append({"id": f"agent-{len(agents) + 1}", "name": _name(getattr(member, "role", None)),
-                       "tools": names, "handoffs": []})
+                       "tools": names, "handoffs": [], "model_routing": _llm_routing(getattr(member, "llm", None))})
     return {"framework": "crewai", "agents": agents, "tools": list(budget["tools"].values()), "note": None}
 
 
@@ -498,6 +534,7 @@ def main():
         wire_out.write(text)
         wire_out.flush()
 
+    global RELAY_BASE
     rec = Recorder(write)
     status, code, entry_reason, exception, missing_module = "ok", None, None, None, None
     mark(rec, "boot")
@@ -509,12 +546,18 @@ def main():
         os.environ.update({"OPENAI_API_KEY": "sandbox-placeholder", "OPENAI_AGENTS_DISABLE_TRACING": "1"})
         if probe:
             # Chế độ thăm dò không mở relay: địa chỉ giả, không có gì lắng nghe, để target dựng được mà không gọi model.
-            os.environ.update({"OPENAI_BASE_URL": "http://127.0.0.1:9/v1", "OPENAI_API_BASE": "http://127.0.0.1:9/v1"})
+            RELAY_BASE = "http://127.0.0.1:9/v1"
+            os.environ.update({"OPENAI_BASE_URL": RELAY_BASE, "OPENAI_API_BASE": RELAY_BASE})
         else:
             payload = json.loads(base64.b64decode(os.environ["AP_PAYLOAD_B64"]).decode("utf-8"))
             port = start_relay(os.environ.get("AP_LLM_SOCKET", "/run/llm.sock"))
             base = f"http://127.0.0.1:{port}/v1"
+            RELAY_BASE = base
             os.environ.update({"OPENAI_BASE_URL": base, "OPENAI_API_BASE": base})
+            for item in MODEL_PROVIDERS.values():
+                if item["routing"] == "ROUTABLE_BY_ENV":
+                    os.environ[item["base"]] = base
+                    os.environ[item["key"]] = "sandbox-placeholder"
         mark(rec, "load")
         entry = load_entry(target_dir, os.environ["AP_ENTRY"])
         if probe:

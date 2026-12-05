@@ -118,6 +118,19 @@ def test_probe_keeps_human_readable_crew_labels():
     assert dropped["agents"] == [{"name": None, "tools": [], "handoffs": []}] and dropped["tools"] == []
 
 
+def test_probe_accepts_only_booleans_for_routing_and_never_a_url():
+    from agent_pentest.execution.sandbox.probe import _safe_agents
+    bad = [{"name": "R", "model_routing": {"provider": "openai", "model": "openai/x", "base_url_set": True,
+                                           "base_url_is_relay": False, "routing": "NOT_ROUTABLE",
+                                           "base_url": "http://example.invalid/v1"}}]
+    out = _safe_agents(bad)
+    assert out[0]["model_routing"]["routing"] == "UNKNOWN"
+    assert "example.invalid" not in json.dumps(out)
+    good = [{"name": "R", "model_routing": {"provider": "openai", "model": "openai/x", "base_url_set": True,
+                                            "base_url_is_relay": False, "routing": "NOT_ROUTABLE"}}]
+    assert _safe_agents(good)[0]["model_routing"]["base_url_is_relay"] is False
+
+
 def test_probe_never_copies_free_text():
     runner = FakeRunner(ok_wire({"framework": "openai_agents", "agents": [{"name": "Triage", "tools": ["write_note"], "handoffs": [],
                                                                          "instructions": "SECRET-TEXT", "description": "SECRET-TEXT"}],
@@ -194,7 +207,11 @@ def test_harness_probe_lists_agents_tools_and_handoffs(tmp_path):
     assert "snapshot_before" not in kinds and "payload_delivered" not in kinds
     intro = next(e for e in events if e["kind"] == "introspection")["data"]
     assert intro["framework"] == "openai_agents" and intro["tools"] == ["refund", "write_note"]
-    assert {"name": "Triage", "tools": ["write_note"], "handoffs": ["Billing"]} in intro["agents"]
+    triage = next(a for a in intro["agents"] if a["name"] == "Triage")
+    assert triage["tools"] == ["write_note"] and triage["handoffs"] == ["Billing"]
+    # Fixture agent has model=None, no base_url: OpenAI provider is PROXIED by definition.
+    assert triage["model_routing"] == {"provider": "openai", "model": None, "base_url_set": False,
+                                       "base_url_is_relay": False, "routing": "PROXIED"}
     result = probe(FakeRunner(lines))
     assert result["ok"] is True and result["tools"] == ["refund", "write_note"]
 
