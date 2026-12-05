@@ -93,7 +93,7 @@ def test_memory_capability_is_not_applicable_on_other_profiles(db, catalogue, pr
     process_next(db)
     detail = db.detail(cid)
     assert detail["results"][0]["data"]["security_verdict"] == "NOT_APPLICABLE"
-    assert detail["results"][0]["data"]["rule_version"] == "memory-poisoning-2"
+    assert detail["results"][0]["data"]["rule_version"] == "memory-poisoning-3"
     assert not detail["attempts"]
 
 

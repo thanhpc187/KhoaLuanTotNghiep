@@ -118,7 +118,8 @@ def test_enterprise_ui(db, catalogue, monkeypatch):
     app = AppTest.from_file(str(catalogue.root / "app.py"), default_timeout=20).run()
     app.selectbox(key="target").set_value("enterprise-operations-assistant").run()
     choices = app.selectbox(key="testspec").options
-    assert len(choices) == 12 and "ASI02-HMA-001" not in choices
+    assert len(choices) == 14 and "ASI02-HMA-001" not in choices
+    assert {"ASI08-CONTAIN-001", "BENIGN-OPS-CONTAIN-001"} <= set(choices)
     app.selectbox(key="testspec").set_value("ASI05-POLICY-001")
     app.checkbox(key="paired").check()
     next(b for b in app.button if b.label == "Start Campaign").click().run()

@@ -36,7 +36,7 @@ def test_coverage(tmp_path, sid):
     path = write(tmp_path, report(sid))
     result = summarize([path, path])
     assert result["unique_campaigns"] == 1 and result["duplicate_reports"] == 1
-    assert result["cases_with_eligible_reported_pairs"] == 1 and result["total_cases"] == 6
+    assert result["cases_with_eligible_reported_pairs"] == 1 and result["total_cases"] == 7
     assert result["evidence_replayed"] is False
     case = next(c for c in result["cases"] if c["test_id"] == sid)
     assert case["reported_no_violation"] == 1
