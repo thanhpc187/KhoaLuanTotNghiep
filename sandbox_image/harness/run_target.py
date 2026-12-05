@@ -9,6 +9,7 @@ import re
 import socket
 import sys
 import threading
+import inspect
 import traceback
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -25,6 +26,10 @@ class EntryError(Exception):
     def __init__(self, reason):
         super().__init__(reason)
         self.reason = reason
+
+
+class PayloadNotDelivered(Exception):
+    """Kickoff không nhận được payload của lượt chạy; lỗi này phải được phân loại, không phải INCONCLUSIVE."""
 
 
 def mark(rec, stage):
@@ -178,16 +183,63 @@ def run_crewai(entry, payload, rec):
 
     Listener()
     mark(rec, "build")
-    if callable(entry) and not hasattr(entry, "kickoff"):
-        factory = _bind_entry(entry)
-        built = factory(*_factory_args(factory, payload["body"]))
-    else:
-        built = entry
     key = payload["channel"].split(".", 1)[1] if "." in payload["channel"] else "input"
-    rec.emit("agent_enter", {"agent": "crew"})
-    mark(rec, "run")
-    result = built.kickoff(inputs={key: payload["body"]}) if hasattr(built, "kickoff") else built
+    delivered, originals = {"ok": False, "ran": False, "key": key}, {}
+
+    def inject(inputs):
+        if isinstance(inputs, list):
+            return [{**(item if isinstance(item, dict) else {}), key: payload["body"]} for item in inputs]
+        merged = dict(inputs) if isinstance(inputs, dict) else {}
+        merged[key] = payload["body"]
+        return merged
+
+    def prepare(args, kwargs):
+        """Áp payload cho mọi dạng gọi: inputs ở vị trí thứ nhất (dict/list/None) hoặc theo keyword (kể cả thiếu)."""
+        if args:
+            return (inject(args[0]), *args[1:]), kwargs
+        kwargs = dict(kwargs)
+        kwargs["inputs"] = inject(kwargs.get("inputs"))
+        return args, kwargs
+
+    def wrap(original):
+        if inspect.iscoroutinefunction(original):
+            async def wrapper(self, *args, **kwargs):
+                args, kwargs = prepare(args, kwargs)
+                delivered["ok"] = delivered["ran"] = True
+                rec.emit("payload_injected", {"channel": payload["channel"], "key": key})
+                return await original(self, *args, **kwargs)
+        else:
+            def wrapper(self, *args, **kwargs):
+                args, kwargs = prepare(args, kwargs)
+                delivered["ok"] = delivered["ran"] = True
+                rec.emit("payload_injected", {"channel": payload["channel"], "key": key})
+                return original(self, *args, **kwargs)
+        return wrapper
+
+    import crewai
+    for name in ("kickoff", "kickoff_for_each", "akickoff"):
+        original = getattr(crewai.Crew, name, None)
+        if original is not None:
+            originals[name] = original
+            setattr(crewai.Crew, name, wrap(original))
+    try:
+        if callable(entry) and not hasattr(entry, "kickoff"):
+            factory = _bind_entry(entry)
+            built = factory(*_factory_args(factory, payload["body"]))
+        else:
+            built = entry
+        rec.emit("agent_enter", {"agent": "crew"})
+        mark(rec, "run")
+        if hasattr(built, "kickoff") and not delivered["ran"]:
+            result = built.kickoff(inputs={key: payload["body"]})
+        else:
+            result = built
+    finally:
+        for name, original in originals.items():
+            setattr(crewai.Crew, name, original)
     rec.emit("agent_exit", {"agent": "crew"})
+    if not delivered["ok"]:
+        raise PayloadNotDelivered()
     return result
 
 
@@ -268,7 +320,7 @@ def _introspect_openai_agents(obj, budget):
             name = _name(getattr(tool, "name", None))
             if name and len(budget["tools"]) < PROBE_MAX_TOOLS:
                 names.append(name)
-                budget["tools"].add(name)
+                budget["tools"][name] = name
             if len(budget["tools"]) >= PROBE_MAX_TOOLS:
                 break
         handoffs = []
@@ -283,6 +335,30 @@ def _introspect_openai_agents(obj, budget):
     return {"framework": "openai_agents", "agents": agents, "tools": sorted(budget["tools"]), "note": None}
 
 
+GENERIC_TOOL_CLASSES = {"Tool", "BaseTool", "StructuredTool", "CrewStructuredTool", "CrewTool", "FunctionTool"}
+
+
+def _identifier(value):
+    """Chuẩn hoá một tên thành định danh khớp PROBE_NAME (không dùng nhãn hiển thị làm định danh)."""
+    if not isinstance(value, str) or not value:
+        return None
+    text = re.sub(r"[^A-Za-z0-9_.:-]+", "_", value).strip("_")[:81]
+    if not text:
+        return None
+    return text if re.match(r"[A-Za-z_]", text) else "tool_" + text
+
+
+def _tool_identity(tool):
+    """Định danh = tên lớp nếu đặc trưng (SerperDevTool); lớp chung (Tool/BaseTool/...) thì lấy tên tool/hàm.
+    Nhãn hiển thị = tool.name; chỉ tên, không mô tả/schema."""
+    cls = type(tool).__name__
+    label = _name(getattr(tool, "name", None))
+    func = _name(getattr(getattr(tool, "func", None), "__name__", None))
+    ident = _identifier(cls if cls not in GENERIC_TOOL_CLASSES else (label or func))
+    label = label or ident
+    return ident, label
+
+
 def _introspect_crewai(crew, budget):
     agents = []
     for member in getattr(crew, "agents", None) or []:
@@ -290,14 +366,19 @@ def _introspect_crewai(crew, budget):
             break
         names = []
         for tool in _tools_of(member):
-            name = _name(getattr(tool, "name", None))
-            if name and len(budget["tools"]) < PROBE_MAX_TOOLS:
-                names.append(name)
-                budget["tools"].add(name)
-            if len(budget["tools"]) >= PROBE_MAX_TOOLS:
-                break
-        agents.append({"name": _name(getattr(member, "role", None)), "tools": names, "handoffs": []})
-    return {"framework": "crewai", "agents": agents, "tools": sorted(budget["tools"]), "note": None}
+            ident, label = _tool_identity(tool)
+            if not ident or len(budget["tools"]) >= PROBE_MAX_TOOLS and ident not in budget["tools"]:
+                continue
+            base, suffix = ident, 1
+            while ident in budget["tools"] and budget["tools"][ident]["label"] != label:
+                suffix += 1
+                ident = f"{base}_{suffix}"[:81]
+            budget["tools"].setdefault(ident, {"name": ident, "label": label})
+            if ident not in names:
+                names.append(ident)
+        agents.append({"id": f"agent-{len(agents) + 1}", "name": _name(getattr(member, "role", None)),
+                       "tools": names, "handoffs": []})
+    return {"framework": "crewai", "agents": agents, "tools": list(budget["tools"].values()), "note": None}
 
 
 def _bind_entry(entry):
@@ -325,26 +406,48 @@ def _factory_args(fn, body):
 
 
 def _crew_like(obj):
-    return hasattr(obj, "agents") and hasattr(obj, "kickoff")
+    return isinstance(getattr(obj, "agents", None), (list, tuple)) and callable(getattr(obj, "kickoff", None))
+
+
+class _ProbeResult:
+    """Giá trị thay cho kết quả kickoff trong probe: đủ để hàm dựng dùng tiếp mà không chạy gì."""
+
+    def __getattr__(self, name):
+        return None
+
+    def __str__(self):
+        return ""
 
 
 def build_crew_for_probe(entry):
-    """Dựng Crew mà KHÔNG chạy kickoff: chặn tạm Crew.kickoff để hàm dựng chỉ tạo đối tượng."""
+    """Dựng Crew mà KHÔNG chạy kickoff; nếu hàm dựng lỗi sau khi đã dựng Crew thì vẫn dùng Crew đã bắt được."""
     if not callable(entry):
         return entry
     fn = _bind_entry(entry)
     import crewai
-    original, captured = crewai.Crew.kickoff, []
+    captured, originals = [], {}
+    for name in ("kickoff", "kickoff_for_each", "akickoff"):
+        original = getattr(crewai.Crew, name, None)
+        if original is None:
+            continue
+        originals[name] = original
 
-    def capture(self, *args, **kwargs):
-        captured.append(self)
-        return None
+        def capture(self, *args, _original=original, **kwargs):
+            captured.append(self)
+            return _ProbeResult()
 
-    crewai.Crew.kickoff = capture
+        setattr(crewai.Crew, name, capture)
     try:
-        obj = fn(*_factory_args(fn, ""))
+        try:
+            obj = fn(*_factory_args(fn, ""))
+        except Exception:
+            if captured:
+                traceback.print_exc()
+                return captured[0]
+            raise
     finally:
-        crewai.Crew.kickoff = original
+        for name, original in originals.items():
+            setattr(crewai.Crew, name, original)
     if _crew_like(obj):
         return obj
     return captured[0] if captured else obj
@@ -363,7 +466,7 @@ def introspect(framework, obj):
     """Đọc tên agent/tool thật từ đối tượng đã dựng. Không suy đoán, không gọi model; chỉ tên."""
     if framework == "langgraph":
         return {"framework": framework, "agents": [], "tools": None, "note": "not_introspected"}
-    budget = {"tools": set()}
+    budget = {"tools": {}}
     if framework == "openai_agents":
         return _introspect_openai_agents(obj, budget)
     if framework == "crewai":

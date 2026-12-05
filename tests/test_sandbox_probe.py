@@ -105,14 +105,15 @@ def test_probe_drops_forged_names(bad):
 
 def test_probe_keeps_human_readable_crew_labels():
     runner = FakeRunner(ok_wire({"framework": "crewai",
-                                 "agents": [{"name": "{topic} Products Researcher", "tools": ["Search the internet with Serper"], "handoffs": []}],
-                                 "tools": ["Search the internet with Serper"], "note": None}))
+                                 "agents": [{"id": "agent-1", "name": "{topic} Products Researcher", "tools": ["SerperDevTool"], "handoffs": []}],
+                                 "tools": [{"name": "SerperDevTool", "label": "Search the internet with Serper", "module": "serper"}], "note": None}))
     result = probe(runner, framework="crewai")
-    assert result["agents"] == [{"name": "{topic} Products Researcher", "tools": ["Search the internet with Serper"], "handoffs": []}]
-    assert result["tools"] == ["Search the internet with Serper"]
+    assert result["agents"] == [{"id": "agent-1", "name": "{topic} Products Researcher", "tools": ["SerperDevTool"], "handoffs": []}]
+    assert result["tools"] == ["SerperDevTool"]
+    assert result["tool_labels"] == {"SerperDevTool": "Search the internet with Serper"}
     forged = FakeRunner(ok_wire({"framework": "crewai",
-                                 "agents": [{"name": "<script>alert(1)</script>", "tools": ["bad`name"], "handoffs": []}],
-                                 "tools": ["bad`name"], "note": None}))
+                                 "agents": [{"name": "<script>alert(1)</script>", "tools": ["bad name"], "handoffs": []}],
+                                 "tools": [{"name": "bad name", "label": "bad`label"}], "note": None}))
     dropped = probe(forged, framework="crewai")
     assert dropped["agents"] == [{"name": None, "tools": [], "handoffs": []}] and dropped["tools"] == []
 
