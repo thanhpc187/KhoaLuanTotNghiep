@@ -1,0 +1,10 @@
+{
+  "framework": "langgraph",
+  "file": "main.py",
+  "attr": "Main.graph",
+  "form": "class_method",
+  "code": "ENTRY_UNSUPPORTED_FORM",
+  "channels": [
+    "messages"
+  ]
+}

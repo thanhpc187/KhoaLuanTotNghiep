@@ -36,7 +36,7 @@ def test_annotate_promotes_loadable_variants_of_any_framework_and_explains_the_r
     by = {c["name"]: c for c in done["cards"]}
     assert by["crew.crew"]["support"] == "SUPPORTED_WITH_LIMITS" and by["crew.crew"]["blockers"] == []
     assert by["crew.crew"]["sandbox"] == {"entrypoint": "app/crew.py:crew", "channels": ["inputs.topic"], "tools": ["write_note"]}
-    assert by["crew.crew"]["limits"][-1]["code"] == "GENERIC_SANDBOX_RUNTIME"
+    assert "GENERIC_SANDBOX_RUNTIME" in {lim["code"] for lim in by["crew.crew"]["limits"]}
     assert by["agent.agent"]["sandbox"]["channels"] == ["input"]
     assert by["graph.graph"]["support"] == "UNSUPPORTED" and "graph" in by["graph.graph"]["sandbox_check"] and "sandbox" not in by["graph.graph"]
     assert by["crew.nochannel"]["support"] == "UNSUPPORTED" and "kênh vào" in by["crew.nochannel"]["sandbox_check"]

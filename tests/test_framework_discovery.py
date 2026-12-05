@@ -58,7 +58,8 @@ def test_crewai_capabilities():
     assert {"send", "write", "network"} <= set(cap["effects"])
     assert {t["name"] for t in c["facts"]["tools"]} == {"SerperDevTool", "send_email", "write_file"}
     assert "inputs.topic" in c["facts"]["input_channels"]
-    assert c["support"] == "UNSUPPORTED" and c["blockers"][0]["code"] == "RUNTIME_ADAPTER_PENDING"
+    assert c["support"] == "SUPPORTED_WITH_LIMITS" and c["blockers"] == []  # hợp đồng hỗ trợ: crewai có adapter
+    assert set(c["facts"]["tools"][0]) >= {"name", "effects"}
 
 
 def test_openai_agents_root_and_handoffs():

@@ -213,12 +213,12 @@ def test_annotate_clears_the_pending_blocker_only_for_resolvable_forms(tmp_path)
     assert card["support"] == "SUPPORTED_WITH_LIMITS" and card["blockers"] == []
     assert card["sandbox"]["entrypoint"] == "main.py:Main.crew"
 
-    bad = _source(tmp_path / "bad", "def crew():\n    return 1\n")
-    broken = [{"name": "x.crew", "framework": "crewai", "file": "main.py", "support": "UNSUPPORTED",
-               "blockers": [{"code": "RUNTIME_ADAPTER_PENDING"}], "limits": [],
-               "capabilities": {"input_channels": ["inputs"], "tools": []}}]
-    out = onboarding.annotate({"commit": "c" * 40, "cards": broken, "supported": 0, "unsupported": 1}, bad)
-    assert out["cards"][0]["blockers"] == [{"code": "RUNTIME_ADAPTER_PENDING"}]
+    bad = _source(tmp_path / "bad", "class Main:\n    def crew(self):\n        return 1\n")
+    broken = [{"name": "Main.crew", "attr": "Main.crew", "framework": "langgraph", "file": "main.py", "support": "SUPPORTED_WITH_LIMITS",
+               "blockers": [], "limits": [], "capabilities": {"input_channels": ["messages"], "tools": []}}]
+    out = onboarding.annotate({"commit": "c" * 40, "cards": broken, "supported": 1, "unsupported": 0}, bad)
+    card = out["cards"][0]
+    assert card["support"] == "UNSUPPORTED" and card["blockers"][0]["code"] == "ENTRY_UNSUPPORTED_FORM"
 
 
 def run_probe_harness(tmp_path, entry, source):

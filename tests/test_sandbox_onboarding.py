@@ -48,7 +48,8 @@ def test_tool_names_are_unique_and_may_contain_spaces():
 
 def test_check_reports_a_reason_instead_of_raising(source):
     good = onboarding.check(card(), source)
-    assert good == {"ok": True, "reason": "", "entrypoint": "app/crew.py:crew", "channels": ("inputs.topic",), "tools": ("Search the internet", "write_note")}
+    assert good["ok"] is True and good["entrypoint"] == "app/crew.py:crew" and good["form"] == "module_object"
+    assert good["channels"] == ("inputs.topic",) and good["tools"] == ("Search the internet", "write_note")
     assert not onboarding.check(card(framework="autogen"), source)["ok"]
     assert "kênh vào" in onboarding.check(card(capabilities={"input_channels": ["tool_output:x"], "tools": []}), source)["reason"]
     assert not onboarding.check(card(name="crew.kickoff"), source)["ok"]

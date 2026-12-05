@@ -3,8 +3,9 @@ import pytest
 from agent_pentest.ui import actions_target as at
 
 
-def card(framework="langgraph", support="SUPPORTED_WITH_LIMITS", profile="baseline_no_hitl", name="email_assistant", blockers=()):
-    return {"name": name, "framework": framework, "support": support, "profile": profile, "blockers": [{"code": c} for c in blockers]}
+def card(framework="langgraph", support="SUPPORTED_WITH_LIMITS", profile="baseline_no_hitl", name="email_assistant", blockers=(), sandbox=None):
+    base = {"name": name, "framework": framework, "support": support, "profile": profile, "blockers": [{"code": c} for c in blockers]}
+    return {**base, "sandbox": sandbox} if sandbox else base
 
 
 def test_target_id_is_valid_slug():
@@ -14,7 +15,9 @@ def test_target_id_is_valid_slug():
 
 def test_eligibility():
     assert at.eligibility(card())[0] is True
-    assert at.eligibility(card(framework="crewai"))[0] is False
+    assert at.eligibility(card(framework="crewai"))[0] is False  # thiếu entrypoint sandbox
+    assert at.eligibility(card(framework="crewai", sandbox={"entrypoint": "a.py:crew"}))[0] is True
+    assert at.eligibility(card(framework="autogen"))[0] is False
     ok, why = at.eligibility(card(support="UNSUPPORTED", blockers=("NO_WRAPPER_PROFILE",)))
     assert not ok and "NO_WRAPPER_PROFILE" in why
 

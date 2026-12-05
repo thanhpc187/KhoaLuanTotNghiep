@@ -1,0 +1,10 @@
+{
+  "framework": "crewai",
+  "file": "main.py",
+  "attr": "build_crew",
+  "form": "factory_needs_args",
+  "code": null,
+  "channels": [
+    "inputs.topic"
+  ]
+}

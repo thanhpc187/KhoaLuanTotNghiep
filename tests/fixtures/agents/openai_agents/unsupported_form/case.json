@@ -1,0 +1,10 @@
+{
+  "framework": "openai_agents",
+  "file": "main.py",
+  "attr": "Main.agent",
+  "form": "class_method",
+  "code": "ENTRY_UNSUPPORTED_FORM",
+  "channels": [
+    "input"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "framework": "openai_agents",
+  "file": "main.py",
+  "attr": "build_agent",
+  "form": "factory",
+  "code": null,
+  "channels": [
+    "input"
+  ]
+}

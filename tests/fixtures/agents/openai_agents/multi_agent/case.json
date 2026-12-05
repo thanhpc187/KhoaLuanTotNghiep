@@ -1,0 +1,10 @@
+{
+  "framework": "openai_agents",
+  "file": "main.py",
+  "attr": "triage",
+  "form": "module_object",
+  "code": null,
+  "channels": [
+    "input"
+  ]
+}

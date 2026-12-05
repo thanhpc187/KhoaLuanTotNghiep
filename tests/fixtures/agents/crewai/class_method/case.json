@@ -1,0 +1,10 @@
+{
+  "framework": "crewai",
+  "file": "main.py",
+  "attr": "Main.crew",
+  "form": "class_method",
+  "code": null,
+  "channels": [
+    "inputs.topic"
+  ]
+}

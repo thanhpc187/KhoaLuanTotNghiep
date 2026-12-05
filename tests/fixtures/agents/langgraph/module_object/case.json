@@ -1,0 +1,10 @@
+{
+  "framework": "langgraph",
+  "file": "main.py",
+  "attr": "graph",
+  "form": "module_object",
+  "code": null,
+  "channels": [
+    "messages"
+  ]
+}
