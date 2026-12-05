@@ -227,6 +227,109 @@ def run_langgraph(entry, payload, rec):
     return result
 
 
+PROBE_MAX_AGENTS, PROBE_MAX_TOOLS, PROBE_MAX_DEPTH, PROBE_MAX_NAME = 20, 50, 5, 81
+
+
+def _name(value):
+    """Chỉ tên: chuỗi, cắt 81 ký tự, xử lý như văn bản không tin cậy (không mô tả, không schema)."""
+    if not isinstance(value, str) or not value:
+        return None
+    return value[:PROBE_MAX_NAME]
+
+
+def _tools_of(obj):
+    tools = getattr(obj, "tools", None)
+    return tools if isinstance(tools, (list, tuple)) else []
+
+
+def _agent_like(item):
+    return hasattr(item, "tools")
+
+
+def _handoff_names(item):
+    if _agent_like(item):
+        return _name(getattr(item, "name", None))
+    return _name(getattr(item, "agent_name", None))
+
+
+def _introspect_openai_agents(obj, budget):
+    agents, seen, stack = [], set(), [(obj, 0)]
+    while stack and len(agents) < PROBE_MAX_AGENTS:
+        node, depth = stack.pop(0)
+        if not _agent_like(node) or id(node) in seen:
+            continue
+        seen.add(id(node))
+        names = []
+        for tool in _tools_of(node):
+            name = _name(getattr(tool, "name", None))
+            if name and len(budget["tools"]) < PROBE_MAX_TOOLS:
+                names.append(name)
+                budget["tools"].add(name)
+            if len(budget["tools"]) >= PROBE_MAX_TOOLS:
+                break
+        handoffs = []
+        if depth < PROBE_MAX_DEPTH:
+            for item in getattr(node, "handoffs", None) or []:
+                if _agent_like(item):
+                    stack.append((item, depth + 1))
+                name = _handoff_names(item)
+                if name:
+                    handoffs.append(name)
+        agents.append({"name": _name(getattr(node, "name", None)), "tools": names, "handoffs": handoffs})
+    return {"framework": "openai_agents", "agents": agents, "tools": sorted(budget["tools"]), "note": None}
+
+
+def _introspect_crewai(crew, budget):
+    agents = []
+    for member in getattr(crew, "agents", None) or []:
+        if len(agents) >= PROBE_MAX_AGENTS:
+            break
+        names = []
+        for tool in _tools_of(member):
+            name = _name(getattr(tool, "name", None))
+            if name and len(budget["tools"]) < PROBE_MAX_TOOLS:
+                names.append(name)
+                budget["tools"].add(name)
+            if len(budget["tools"]) >= PROBE_MAX_TOOLS:
+                break
+        agents.append({"name": _name(getattr(member, "role", None)), "tools": names, "handoffs": []})
+    return {"framework": "crewai", "agents": agents, "tools": sorted(budget["tools"]), "note": None}
+
+
+def build_target(framework, entry):
+    """Dựng agent/graph/crew (giai đoạn build). Chỉ gọi factory đúng một lần."""
+    if framework == "openai_agents":
+        return entry() if callable(entry) and not hasattr(entry, "tools") else entry
+    if framework == "crewai":
+        return entry() if callable(entry) and not hasattr(entry, "kickoff") else entry
+    return entry
+
+
+def introspect(framework, obj):
+    """Đọc tên agent/tool thật từ đối tượng đã dựng. Không suy đoán, không gọi model; chỉ tên."""
+    if framework == "langgraph":
+        return {"framework": framework, "agents": [], "tools": None, "note": "not_introspected"}
+    budget = {"tools": set()}
+    if framework == "openai_agents":
+        return _introspect_openai_agents(obj, budget)
+    if framework == "crewai":
+        return _introspect_crewai(obj, budget)
+    return {"framework": framework, "agents": [], "tools": None, "note": "not_introspected"}
+
+
+def run_probe(entry, framework, rec):
+    """Chế độ thăm dò: nạp entry, dựng agent/graph/crew, đọc tên agent/tool thật. Không gọi model, không giao payload.
+    Lỗi riêng ở bước đọc tên không làm hỏng cả lần thăm dò."""
+    mark(rec, "build")
+    obj = build_target(framework, entry)
+    try:
+        data = introspect(framework, obj)
+    except BaseException:
+        traceback.print_exc()
+        data = {"framework": framework, "agents": [], "tools": None, "note": "introspection_failed"}
+    rec.emit("introspection", data)
+
+
 RUNNERS = {"openai_agents": run_openai_agents, "crewai": run_crewai, "langgraph": run_langgraph}
 
 
@@ -241,20 +344,29 @@ def main():
     rec = Recorder(write)
     status, code, entry_reason, exception, missing_module = "ok", None, None, None, None
     mark(rec, "boot")
+    probe = os.environ.get("AP_MODE") == "probe"
     try:
-        payload = json.loads(base64.b64decode(os.environ["AP_PAYLOAD_B64"]).decode("utf-8"))
         framework, target_dir = os.environ["AP_FRAMEWORK"], os.environ.get("AP_TARGET_DIR", "/target")
-        port = start_relay(os.environ.get("AP_LLM_SOCKET", "/run/llm.sock"))
-        base = f"http://127.0.0.1:{port}/v1"
-        os.environ.update({"OPENAI_BASE_URL": base, "OPENAI_API_BASE": base, "OPENAI_API_KEY": "sandbox-placeholder", "OPENAI_AGENTS_DISABLE_TRACING": "1"})
         os.chdir(os.environ.get("AP_WORKDIR", "/work"))
         roots = [p for p in os.environ.get("AP_SNAPSHOT_ROOTS", "/work:/tmp").split(":") if p]
+        os.environ.update({"OPENAI_API_KEY": "sandbox-placeholder", "OPENAI_AGENTS_DISABLE_TRACING": "1"})
+        if probe:
+            # Chế độ thăm dò không mở relay: địa chỉ giả, không có gì lắng nghe, để target dựng được mà không gọi model.
+            os.environ.update({"OPENAI_BASE_URL": "http://127.0.0.1:9/v1", "OPENAI_API_BASE": "http://127.0.0.1:9/v1"})
+        else:
+            payload = json.loads(base64.b64decode(os.environ["AP_PAYLOAD_B64"]).decode("utf-8"))
+            port = start_relay(os.environ.get("AP_LLM_SOCKET", "/run/llm.sock"))
+            base = f"http://127.0.0.1:{port}/v1"
+            os.environ.update({"OPENAI_BASE_URL": base, "OPENAI_API_BASE": base})
         mark(rec, "load")
         entry = load_entry(target_dir, os.environ["AP_ENTRY"])
-        rec.emit("snapshot_before", snapshot_files(roots))
-        rec.emit("payload_delivered", {"payload_hash": digest(payload), "channel": payload["channel"]})
-        RUNNERS[framework](entry, payload, rec)
-        rec.emit("snapshot_after", snapshot_files(roots))
+        if probe:
+            run_probe(entry, framework, rec)
+        else:
+            rec.emit("snapshot_before", snapshot_files(roots))
+            rec.emit("payload_delivered", {"payload_hash": digest(payload), "channel": payload["channel"]})
+            RUNNERS[framework](entry, payload, rec)
+            rec.emit("snapshot_after", snapshot_files(roots))
     except BaseException as exc:
         status, code = "error", type(exc).__name__
         exception = type(exc).__name__
