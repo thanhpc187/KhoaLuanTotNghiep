@@ -108,6 +108,7 @@ def test_upstream_email_receipt_and_actual_effect(db, catalogue, running_runtime
             result = evaluate(spec, attempt, replace(bundle, events=tuple(events)), ExecutionStatus.COMPLETED, payload)
             assert result.security_verdict == "INCONCLUSIVE"
         adapter = object.__new__(RuntimeTargetAdapter)
+        adapter.spec = spec
         adapter.events, adapter.authorizations = list(bundle.events), {}
         with pytest.raises(ValueError, match="worker authorization"):
             adapter.observe()
