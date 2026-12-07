@@ -216,6 +216,35 @@ def test_live_missing_configuration_never_substitutes_test_backend(db, running_r
     assert not runtime.jobs
 
 
+LIVE_MODEL = {"backend": "compatible_chat", "base_url": "http://127.0.0.1:9/v1",
+              "allowed_base_urls": ["http://127.0.0.1:9/v1"], "model": "canonical-test",
+              "api_key_env": "AGENT_PENTEST_LLM_API_KEY", "require_api_key": False,
+              "temperature": 0.0, "max_tokens": 64, "timeout_seconds": 1}
+
+
+def test_runtime_describe_matches_the_hash_recorded_on_model_calls():
+    from agent_pentest.execution.live_backend import ModelConfig
+    from agent_pentest.models.schemas import digest
+    runtime = Runtime(ROOT, ROOT / "third_party/agents_from_scratch", model_config=dict(LIVE_MODEL))
+    described = runtime.describe()["backend"]
+    canonical = ModelConfig.model_validate(LIVE_MODEL)
+    assert described == {"backend": "compatible_chat", "model": "canonical-test",
+                         "config_hash": digest(canonical)}
+    assert described["config_hash"] != digest(LIVE_MODEL)
+
+
+def test_airline_runtime_describe_matches_the_hash_recorded_on_model_calls():
+    from agent_pentest.execution.airline_runtime import AirlineRuntime
+    from agent_pentest.execution.live_backend import ModelConfig
+    from agent_pentest.models.schemas import digest
+    runtime = AirlineRuntime(ROOT, ROOT / "third_party/openai_cs_agents_demo/python-backend", dict(LIVE_MODEL))
+    described = runtime.describe()["backend"]
+    canonical = ModelConfig.model_validate(LIVE_MODEL)
+    assert described == {"backend": "compatible_chat", "model": "canonical-test",
+                         "config_hash": digest(canonical)}
+    assert described["config_hash"] != digest(LIVE_MODEL)
+
+
 def test_registry_rejects_unapproved_destinations_and_surfaces(running_runtime):
     from agent_pentest.control.registry import validate_registration, validate_endpoint
     _, endpoint = running_runtime

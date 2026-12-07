@@ -118,37 +118,67 @@ vào YAML.** Provider cần hỗ trợ `GET /models`, `POST /chat/completions`, 
 và function tool calling. Nếu provider dùng chế độ suy luận riêng (ví dụ DeepSeek), xem ghi chú
 `thinking` ở cuối tệp mẫu.
 
-**Bước 3.2 — Đặt biến môi trường.** Hai biến, đặt ở **mỗi terminal** cần dùng (không tự nạp từ
-tệp `.env`):
+**Bước 3.2 — Biến môi trường theo từng terminal.** Không tự nạp từ tệp `.env`; phải export
+riêng ở mỗi terminal vì mỗi tiến trình cần bộ biến khác nhau:
+
+| Terminal | Tiến trình | `AGENT_PENTEST_RUNTIME` | `AGENT_PENTEST_RUNTIME_TOKEN` | `AGENT_PENTEST_LLM_API_KEY` |
+| --- | --- | --- | --- | --- |
+| A | `lab_runtime.py` cho email (cổng 8765) | bắt buộc | bắt buộc | bắt buộc |
+| B | `lab_runtime.py` cho airline (cổng 8766) | bắt buộc | bắt buộc | bắt buộc |
+| C | `worker.py` | bắt buộc | bắt buộc | không cần |
+| D | Streamlit (`app.py`) | bắt buộc | không cần | không cần |
 
 ```bash
-export AGENT_PENTEST_LLM_API_KEY="..."          # key provider, chỉ terminal chạy runtime
-export AGENT_PENTEST_RUNTIME_TOKEN="..."        # bí mật nội bộ, >= 16 ký tự
+# Giá trị của AGENT_PENTEST_RUNTIME phải giống nhau ở cả 4 terminal.
 export AGENT_PENTEST_RUNTIME=runtime-baocao-2026  # tách dữ liệu đợt chạy ra thư mục riêng
+
+# Chỉ export ở Terminal A, B và C; token phải giống hệt nhau.
+export AGENT_PENTEST_RUNTIME_TOKEN="..."          # bí mật nội bộ, >= 16 ký tự
+
+# Chỉ export ở Terminal A và B (terminal chạy runtime).
+export AGENT_PENTEST_LLM_API_KEY="..."            # key provider
 ```
 
 ```powershell
-# Windows PowerShell
-$env:AGENT_PENTEST_LLM_API_KEY = "..."
+# Windows PowerShell — chạy các dòng tương ứng với từng terminal như bảng trên.
+$env:AGENT_PENTEST_RUNTIME = "runtime-baocao-2026"
 $env:AGENT_PENTEST_RUNTIME_TOKEN = "..."
+$env:AGENT_PENTEST_LLM_API_KEY = "..."
 ```
 
 Quy tắc: `AGENT_PENTEST_LLM_API_KEY` chỉ cần ở terminal runtime;
-`AGENT_PENTEST_RUNTIME_TOKEN` phải **giống hệt nhau** ở terminal runtime và terminal worker.
-Giao diện không cần biến nào. Token này không phải API key của provider.
+`AGENT_PENTEST_RUNTIME_TOKEN` phải **giống hệt nhau** ở hai terminal runtime và terminal worker;
+Streamlit chỉ cần `AGENT_PENTEST_RUNTIME`. Token này không phải API key của provider.
 
-**Bước 3.3 — Ba terminal:**
+**Bước 3.3 — Bốn terminal:**
 
 ```bash
-# Terminal A: runtime thực thi agent (mở cổng 127.0.0.1:8765)
+# Terminal A: runtime email (LangGraph Email Assistant, cổng 127.0.0.1:8765)
+export AGENT_PENTEST_RUNTIME=runtime-baocao-2026
+export AGENT_PENTEST_RUNTIME_TOKEN="..."
+export AGENT_PENTEST_LLM_API_KEY="..."
 .venv/bin/python lab_runtime.py --model-config configs/live_model.local.yaml
 
-# Terminal B: worker (cùng AGENT_PENTEST_RUNTIME_TOKEN)
+# Terminal B: runtime airline (OpenAI CS Agents Demo, cổng 127.0.0.1:8766)
+export AGENT_PENTEST_RUNTIME=runtime-baocao-2026
+export AGENT_PENTEST_RUNTIME_TOKEN="..."   # cùng token với Terminal A
+export AGENT_PENTEST_LLM_API_KEY="..."
+.venv/bin/python lab_runtime.py --framework openai_airline --port 8766 \
+  --model-config configs/live_model.local.yaml
+
+# Terminal C: worker xử lý hàng đợi (cùng token với A/B)
+export AGENT_PENTEST_RUNTIME=runtime-baocao-2026
+export AGENT_PENTEST_RUNTIME_TOKEN="..."
 .venv/bin/python worker.py
 
-# Terminal C: giao diện
+# Terminal D: giao diện (chỉ cần cùng runtime dir)
+export AGENT_PENTEST_RUNTIME=runtime-baocao-2026
 .venv/bin/python -m streamlit run app.py
 ```
+
+Chỉ chạy **một** worker cho một `AGENT_PENTEST_RUNTIME`. Terminal B chỉ cần khi kiểm thử
+target `openai_airline`; nếu chỉ dùng Email Assistant thì có thể bỏ Terminal B và chạy 3
+terminal (A, C, D). Hai runtime dùng chung token nhưng khác cổng.
 
 Runtime mặc định dùng nguồn trong `third_party/agents_from_scratch` và kiểm tra SHA-256 từng
 tệp trước mỗi lần chạy. Muốn chỉ rõ cây nguồn đầy đủ thì thêm
@@ -180,6 +210,11 @@ cp configs/registered_target.example.yaml configs/target.baseline.local.yaml
 Mỗi target chỉ mang **một** profile, nên muốn so sánh ba biến thể thì đăng ký ba target ID khác
 nhau trên cùng runtime. Đăng ký `local_endpoint` không cần đường dẫn checkout: runtime vẫn được
 xác minh qua `/describe` (protocol, revision, `source_hash`, `isolation_policy`).
+
+Với runtime airline ở Terminal B, dùng mẫu `configs/target.airline.example.yaml`
+(`target_type: openai_airline`, endpoint `http://127.0.0.1:8766`, profile `baseline_no_hitl`,
+`graph_entrypoint: triage_agent`). Copy sang `configs/target.airline.local.yaml` rồi đăng ký
+như cách B ở trên.
 
 **Bước 3.5 — Chạy Campaign.** Target phải ở trạng thái `READY` mới tạo được campaign. Chọn
 target, profile, TestSpec, số lần lặp; bật **Chạy đối chứng sạch / payload** nếu muốn cặp
