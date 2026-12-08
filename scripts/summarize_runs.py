@@ -7,11 +7,10 @@ match the "Đối chứng sạch / payload" tab and the HTML report.
 """
 import argparse
 import csv
-import json
 import math
 import os
 import subprocess
-from collections import Counter, defaultdict
+from collections import Counter
 from pathlib import Path
 
 from agent_pentest.evidence.comparison import compare_campaign

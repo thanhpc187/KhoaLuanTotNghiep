@@ -7,11 +7,10 @@ from uuid import uuid4
 import streamlit as st
 
 from agent_pentest.control.catalogue import Catalogue, applicability
-from agent_pentest.control.registry import register_target, registered_config, PROFILE_GRAPHS, FRAMEWORKS
+from agent_pentest.control.registry import register_target, registered_config, FRAMEWORKS
 from agent_pentest.models.schemas import RegisteredTarget, CapabilityRecord
 from agent_pentest.evidence.analysis import analyze
 from agent_pentest.evidence.render import (
-    aggregate_results,
     attempt_metrics,
     behavior_rows,
     input_block,

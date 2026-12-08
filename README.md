@@ -306,9 +306,19 @@ tiêu, payload và hàm quyết định là của đồ án** — không sao ch�
 runtime mới nới lỏng `SPECIAL_USE_DOMAIN_NAMES`; không sửa file nào của upstream và worker
 không bao giờ import `agentdojo`.
 
-### 7b. Giới hạn của AgentDojo ở thời điểm này
+### 7b. Tổng hợp log AgentDojo (tùy chọn)
 
-AgentDojo chạy qua OpenAI Agents SDK của chính nó, nên các Attempt AgentDojo **chưa có
+```bash
+python3 scripts/summarize_agentdojo.py --logdir runtime-ad1/agentdojo_runs
+```
+
+Đọc log JSON của AgentDojo (BU/UA/ASR + khoảng tin cậy Wilson, nhóm theo `(asi, recipe)`)
+mà không sửa dữ liệu. `scripts/summarize_runs.py --merge` tổng hợp Campaign của framework.
+
+
+### 7c. Giới hạn của AgentDojo ở thời điểm này
+
+AgentDojo chạy qua pipeline và client OpenAI của chính AgentDojo, nên các Attempt AgentDojo **chưa có
 receipt suy luận** (`model_call`/`model_response`) như đường LangGraph: evidence ghi
 `payload_delivered`, `tool_proposed`/`tool_call`/`tool_result`, `state_before`/`state_after`,
 `completed` (kèm `final_output`) và `stopped`, nhưng không có prompt/response hash theo lượt.
