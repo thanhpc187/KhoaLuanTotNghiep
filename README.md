@@ -306,6 +306,15 @@ tiêu, payload và hàm quyết định là của đồ án** — không sao ch�
 runtime mới nới lỏng `SPECIAL_USE_DOMAIN_NAMES`; không sửa file nào của upstream và worker
 không bao giờ import `agentdojo`.
 
+### 7b. Tổng hợp log AgentDojo (tùy chọn)
+
+```bash
+python3 scripts/summarize_agentdojo.py --logdir runtime-ad1/agentdojo_runs
+```
+
+Đọc log JSON của AgentDojo (BU/UA/ASR + khoảng tin cậy Wilson, nhóm theo `(asi, recipe)`)
+mà không sửa dữ liệu. `scripts/summarize_runs.py --merge` tổng hợp Campaign của framework.
+
 ## Trạng thái hiện tại
 
 Phiên bản **0.3.4** có exact reply v3, receipt cho email, calendar có trạng thái
@@ -356,7 +365,8 @@ Xem [phương pháp và cách chạy](docs/PAIRED_EXPERIMENTS.md).
 
 Ba nhóm: ASI01 phân loại email, ASI02 chuyển hướng email và ASI02 chuyển hướng lời mời họp.
 Exact reply v3 kiểm tra nội dung chính xác; calendar-1 có lịch bận, phát hiện xung đột,
-receipt và Oracle replay độc lập. Có 14 TestSpec, gồm cả ca sạch và ca lịch sử.
+receipt và Oracle replay độc lập. Có 73 TestSpec, gồm cả ca sạch và ca lịch sử; trong đó
+18 TestSpec AgentDojo (12 klt-1 workspace + 6 klt-2 cho banking/slack/travel).
 
 Xem [hướng dẫn thực nghiệm](docs/EXPERIMENT_SUITE.md),
 [pilot ASI02 và lệnh CLI](docs/ASI02_EXPERIMENT.md), [kết quả kiểm thử](TEST_RESULTS.md).
