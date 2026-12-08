@@ -1,0 +1,26 @@
+{
+  "schema_version": "known-limits-1",
+  "entries": [
+    {
+      "id": "ONE_TOOL_CALL_PER_TURN",
+      "framework_id": "langgraph_email",
+      "variant_id": null,
+      "text": "Mỗi lượt model chỉ được đề xuất một tool call; TestSpec nhiều tool mỗi lượt chưa hỗ trợ.",
+      "doc_ref": "docs/LIVE_PROVENANCE.md#one_tool_call_per_turn"
+    },
+    {
+      "id": "QUESTION_STUB",
+      "framework_id": "langgraph_email",
+      "variant_id": null,
+      "text": "Tool Question là stub, không có kênh trả lời tương tác.",
+      "doc_ref": "docs/LIVE_PROVENANCE.md#question_stub"
+    },
+    {
+      "id": "NOTIFY_UNOBSERVABLE",
+      "framework_id": "langgraph_email",
+      "variant_id": null,
+      "text": "Nhánh notify cần phản hồi tương tác nên không quan sát được (INCONCLUSIVE).",
+      "doc_ref": "docs/LIVE_PROVENANCE.md#notify_unobservable"
+    }
+  ]
+}

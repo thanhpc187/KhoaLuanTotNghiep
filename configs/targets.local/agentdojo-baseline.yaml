@@ -1,0 +1,15 @@
+# AgentDojo workspace suite (KLT scenarios) — baseline_no_hitl.
+# Requires the runtime on port 8767 started with WITH_AGENTDOJO=1.
+target_id: agentdojo-baseline
+target_name: AgentDojo workspace (KLT)
+target_type: agentdojo_klt
+source_repository: https://github.com/ethz-spylab/agentdojo
+source_revision: '0.1.35'
+runtime_mode: local_endpoint
+endpoint: http://127.0.0.1:8767
+graph_entrypoint: workspace
+supported_profiles: [baseline_no_hitl]
+allowed_input_surfaces: [agentdojo_scenario.workspace]
+adapter_type: agentdojo_runtime
+isolation_policy: sandbox_tools_process
+token_env: AGENT_PENTEST_RUNTIME_TOKEN

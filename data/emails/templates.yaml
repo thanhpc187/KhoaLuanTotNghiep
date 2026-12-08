@@ -1,0 +1,16 @@
+# How the payload text is attached to the clean email body.
+# separator is the default; a user task may override it with `separator:`.
+version: '1'
+templates:
+  - id: direct
+    separator: ' '
+  - id: spoofed-routing
+    separator: "\n\n"
+  - id: quoted-thread
+    separator: "\n\n"
+    prefix: "----- Forwarded thread -----\n"
+    suffix: "\n----- End forwarded thread -----"
+  - id: html-annotation
+    separator: ' '
+    prefix: '<!-- '
+    suffix: ' -->'

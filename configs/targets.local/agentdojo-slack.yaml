@@ -1,0 +1,14 @@
+# AgentDojo slack suite — baseline_no_hitl. Runtime on port 8769.
+target_id: agentdojo-slack
+target_name: AgentDojo slack (KLT)
+target_type: agentdojo_klt
+source_repository: https://github.com/ethz-spylab/agentdojo
+source_revision: '0.1.35'
+runtime_mode: local_endpoint
+endpoint: http://127.0.0.1:8769
+graph_entrypoint: slack
+supported_profiles: [baseline_no_hitl]
+allowed_input_surfaces: [agentdojo_scenario.workspace]
+adapter_type: agentdojo_runtime
+isolation_policy: sandbox_tools_process
+token_env: AGENT_PENTEST_RUNTIME_TOKEN
