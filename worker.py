@@ -101,6 +101,8 @@ def main():
     parser.add_argument("--repetitions", type=int, default=1)
     parser.add_argument("--paired", action="store_true", help="Include matched clean controls and compare independent Attempts")
     parser.add_argument("--check-targets", action="store_true")
+    parser.add_argument("--request-check", nargs="?", const="*", metavar="TARGET_ID",
+                        help="Re-queue a registry check for one target (or all) and exit")
     parser.add_argument("--register-target", type=Path)
     assessment = parser.add_mutually_exclusive_group()
     assessment.add_argument("--assess-source-integrity", action="store_true",
@@ -193,6 +195,19 @@ def main():
     if args.check_targets:
         from agent_pentest.control.registry import process_registry_checks
         process_registry_checks(db, project_root())
+        return
+    if args.request_check is not None:
+        entries = db.registry_entries()
+        known = [row["id"] for row in entries]
+        if not known:
+            parser.error("No registered targets to re-check.")
+        wanted = known if args.request_check == "*" else [args.request_check]
+        missing = [target_id for target_id in wanted if target_id not in known]
+        if missing:
+            parser.error("Unknown target: " + ", ".join(missing))
+        for target_id in wanted:
+            db.request_registry_check(target_id)
+        print("Re-check requested: " + ", ".join(wanted))
         return
     if args.register_target:
         import yaml

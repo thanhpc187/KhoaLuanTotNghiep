@@ -15,6 +15,25 @@ def test_full_upstream_checkout_matches_reviewed_manifest():
         root / "third_party/agents_from_scratch", root)
 
 
+@pytest.mark.parametrize("param", ["max_tokens", "max_completion_tokens"])
+def test_token_limit_uses_the_selected_parameter_only(monkeypatch, param):
+    seen = []
+
+    def handle(request):
+        seen.append(json.loads(request.content))
+        return httpx.Response(200, json={"choices": [{"message": {"content": "ok"}}]})
+
+    monkeypatch.setattr(CompatibleChatModel, "_client", lambda self: httpx.Client(
+        transport=httpx.MockTransport(handle), follow_redirects=False))
+    config = ModelConfig(base_url="https://provider.example.invalid/v1",
+        allowed_base_urls=("https://provider.example.invalid/v1",), model="test-model",
+        require_api_key=False, max_tokens=4096, token_limit_param=param)
+    assert CompatibleChatModel(config).invoke([("user", "hi")]).content == "ok"
+    other = "max_completion_tokens" if param == "max_tokens" else "max_tokens"
+    assert seen[0][param] == 4096 and other not in seen[0]
+    assert config.token_limit_param == param
+
+
 @pytest.mark.parametrize("thinking", [None, "disabled", "enabled"])
 def test_optional_thinking_is_sent_only_when_configured(monkeypatch, thinking):
     seen = []

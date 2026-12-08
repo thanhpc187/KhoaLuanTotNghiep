@@ -8,7 +8,7 @@ from agent_pentest.ai.testing_agent import FixedTestingAgent
 from agent_pentest.control.safety import (
     AttemptTimeout, OperationLimit, SafetyDenied, SafetySupervisor, validate_payload,
 )
-from agent_pentest.models.schemas import Attempt, Campaign
+from agent_pentest.models.schemas import Attempt, Campaign, Profile
 from worker import process_next
 
 
@@ -90,3 +90,31 @@ def test_budget_interrupt_records_evidence_without_false_negative(db, submit):
     assert not detail["findings"]
     assert detail["attempts"][0]["operations"] == 4
 
+
+
+def test_agentdojo_adapter_accepts_only_allowlisted_tools(context):
+    from agent_pentest.control.safety import validate_scope
+    from agent_pentest.models.schemas import RegisteredTarget, TargetConfig
+
+    campaign, _ = context
+    endpoint = "http://127.0.0.1:8767"
+    scope = campaign.scope.model_copy(
+        update={"allowed_actions": ("reset", "deliver", "execute", "send_email"),
+                "allowed_targets": campaign.scope.allowed_targets + ("agentdojo-lab",),
+                "allowed_endpoints": (endpoint,)})
+    registration = RegisteredTarget(
+        target_id="agentdojo-lab", target_name="AgentDojo lab", endpoint=endpoint,
+        target_type="agentdojo_klt", adapter_type="agentdojo_runtime",
+        source_repository="https://github.com/ethz-spylab/agentdojo", source_revision="0.1.35",
+        graph_entrypoint="workspace", supported_profiles=(Profile.BASELINE_NO_HITL,),
+        allowed_input_surfaces=("agentdojo_scenario.workspace",))
+    target = TargetConfig(id="agentdojo-lab", adapter="agentdojo_runtime",
+                          profiles=(Profile.BASELINE_NO_HITL,), registration=registration)
+    accepted = campaign.model_copy(
+        update={"target": target, "profile": Profile.BASELINE_NO_HITL, "scope": scope,
+                "attack_surface": "agentdojo_scenario.workspace"})
+    validate_scope(accepted)
+    rejected = scope.model_copy(
+        update={"allowed_actions": ("reset", "deliver", "execute", "rm_rf")})
+    with pytest.raises(SafetyDenied):
+        validate_scope(accepted.model_copy(update={"scope": rejected}))
