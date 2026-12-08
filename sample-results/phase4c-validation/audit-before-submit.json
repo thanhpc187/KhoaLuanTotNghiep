@@ -1,0 +1,11 @@
+{
+  "git_head": "61a0b8606092d908242bc3eca5db23f421001989",
+  "audit_path": "docs/PHASE_4C_EXPERIMENT_VALIDITY_AUDIT.md",
+  "audit_sha256": "02195cd0a820a1090a5eede76d30b400824b9b472fb4b9be14c3be997592b0be",
+  "sealed_at_utc": "2026-12-08T14:21:25.219994+00:00",
+  "assessments": [
+    "ASI09-HITL-DRAFT-LIVE-001",
+    "ASI08-AIRLINE-CASCADE-001"
+  ],
+  "repetitions": 1
+}

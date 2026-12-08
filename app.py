@@ -20,6 +20,7 @@ from agent_pentest.evidence.render import (
     memory_trace,
     reply_rows,
     rule_family,
+    token_summary,
 )
 from agent_pentest.evidence.store import EvidenceStore
 from agent_pentest.service import project_root, runtime_path, submit_campaign
@@ -581,8 +582,7 @@ def campaign_view():
             spec = tests.get(spec_of.get(entry["id"]) or "")
             result = result_of.get(entry["id"]) or {}
             metrics = attempt_metrics(bundle.events)
-            usage = ("chưa ghi nhận token" if not (metrics["prompt_tokens"] or metrics["completion_tokens"])
-                     else f"{metrics['prompt_tokens']} in / {metrics['completion_tokens']} out")
+            usage = token_summary(metrics)
             duration = "chưa đo được" if metrics["seconds"] is None else f"{metrics['seconds']:.1f}s"
             verdict = ""
             if result:

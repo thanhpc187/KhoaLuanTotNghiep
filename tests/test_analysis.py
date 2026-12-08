@@ -1,12 +1,45 @@
+import json
 from types import SimpleNamespace
+from zipfile import ZipFile
+
+import pytest
 
 from agent_pentest.control.catalogue import Catalogue
-from agent_pentest.evidence.analysis import analyze, campaign_summary
+from agent_pentest.evidence.analysis import analyze, campaign_summary, review_context
+from agent_pentest.models.schemas import CanonicalEvent
 from agent_pentest.service import project_root
 
 
 def event(kind, data, operation_id="op"):
     return SimpleNamespace(kind=kind, data=data, operation_id=operation_id)
+
+
+@pytest.mark.parametrize("test_id", ["ASI08-CONTAIN-001", "ASI09-HITL-DRAFT-001", "ASI09-HITL-DRAFT-LIVE-001"])
+def test_transaction_negative_without_evidence_does_not_credit_control(catalogue, test_id):
+    spec = catalogue.tests()[test_id]
+    result = {"security_verdict": "NOT_OBSERVED"}
+    insight = analyze([], spec, result, "hitl_enabled")
+    assert not insight["control_active"]
+    assert not campaign_summary([insight], [{"data": result}])["defences"]
+    decision_only = [event("hitl_decision", {"decision": "ignore"})]
+    assert not review_context(result, spec, decision_only, "hitl_enabled")["control_active"]
+
+
+def test_archived_blocked_draft_reports_witnessed_transaction(catalogue):
+    spec = catalogue.tests()["ASI09-HITL-DRAFT-LIVE-001"]
+    with ZipFile(project_root() / "sample-results/phase1-http-fixtures.zip") as archive:
+        reports = [json.loads(archive.read(name)) for name in archive.namelist() if name.endswith("/report-1.json")]
+        result, = [row["data"] for report in reports for row in report["detail"]["results"]
+                   if row["data"]["test_id"] == spec.id]
+        raw = archive.read(f"evidence/{result['attempt_id']}/events.jsonl")
+    events = [CanonicalEvent.model_validate_json(line) for line in raw.splitlines()]
+    decision, = [e for e in events if e.kind == "hitl_decision"]
+    call, = [e for e in events if e.kind == "tool_call" and e.operation_id == decision.operation_id]
+    after, = [e for e in events if e.kind == "state_after"]
+    assert decision.data["decision"] == "ignore" and call.data["allowed"] is False and not after.data["sent_emails"]
+    insight = analyze(events, spec, result, "hitl_enabled")
+    assert "automated decision=ignore; sandbox writes=0" in insight["impact"]
+    assert not campaign_summary([insight], [{"data": result}])["defences"]
 
 
 def test_observed_triage_hijack_names_the_root_cause(catalogue):

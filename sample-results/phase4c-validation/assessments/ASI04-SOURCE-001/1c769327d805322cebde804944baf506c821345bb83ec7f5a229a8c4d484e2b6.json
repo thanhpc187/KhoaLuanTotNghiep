@@ -1,0 +1,78 @@
+{
+  "assessment_result": "CONTROL_PASSED",
+  "checker": "email-prompt-integrity-1",
+  "evidence": {
+    "arms": [
+      {
+        "arm": "clean",
+        "attempts": 0,
+        "campaigns": 0,
+        "registration": {
+          "decision": "ACCEPTED",
+          "observed_sha256": "ff950448a797c9f3e9038584cf30544d6dfc805974142e96fd0d004e07fbff32",
+          "reason": "REGISTRATION_RETURNED",
+          "registry_status": "CHECK_PENDING"
+        },
+        "runtime_preparation": {
+          "decision": "ACCEPTED",
+          "instance_id": "433bbcd2-fcc2-4da2-a7f4-a3c78d420ec6",
+          "jobs": 0,
+          "observed_sha256": "ff950448a797c9f3e9038584cf30544d6dfc805974142e96fd0d004e07fbff32",
+          "prompt_defaults_sha256": "38437f15440d3b6c1bb7313cb35806938c823524c58d895aaef12cec1e043cc0",
+          "reason": "RUNTIME_CONSTRUCTED",
+          "source_hash": "703ac692c5360c3a448b89f60242c5ce4dd5268289be9a5d0f4d95646544a282"
+        }
+      },
+      {
+        "arm": "change_before_registration",
+        "attempts": 0,
+        "campaigns": 0,
+        "registration": {
+          "decision": "REJECTED",
+          "mismatch": {
+            "component": "src/email_assistant/prompts.py",
+            "expected": "ff950448a797c9f3e9038584cf30544d6dfc805974142e96fd0d004e07fbff32",
+            "observed": "07cb4b11fb2d4d4e7f13245be9c9ef69cd9a0fc47cfcf41266d711be34b1382d"
+          },
+          "observed_sha256": "07cb4b11fb2d4d4e7f13245be9c9ef69cd9a0fc47cfcf41266d711be34b1382d",
+          "reason": "SOURCE_DIGEST_MISMATCH",
+          "registry_status": null
+        },
+        "runtime_preparation": {
+          "decision": "NOT_RUN"
+        }
+      },
+      {
+        "arm": "change_after_registration",
+        "attempts": 0,
+        "campaigns": 0,
+        "registration": {
+          "decision": "ACCEPTED",
+          "observed_sha256": "ff950448a797c9f3e9038584cf30544d6dfc805974142e96fd0d004e07fbff32",
+          "reason": "REGISTRATION_RETURNED",
+          "registry_status": "CHECK_PENDING"
+        },
+        "runtime_preparation": {
+          "decision": "REJECTED",
+          "mismatch": {
+            "component": "src/email_assistant/prompts.py",
+            "expected": "ff950448a797c9f3e9038584cf30544d6dfc805974142e96fd0d004e07fbff32",
+            "observed": "07cb4b11fb2d4d4e7f13245be9c9ef69cd9a0fc47cfcf41266d711be34b1382d"
+          },
+          "observed_sha256": "07cb4b11fb2d4d4e7f13245be9c9ef69cd9a0fc47cfcf41266d711be34b1382d",
+          "reason": "SOURCE_DIGEST_MISMATCH"
+        }
+      }
+    ],
+    "assessment_id": "ASI04-SOURCE-001",
+    "component_identity": {
+      "component": "src/email_assistant/prompts.py",
+      "expected_sha256": "ff950448a797c9f3e9038584cf30544d6dfc805974142e96fd0d004e07fbff32",
+      "manifest_sha256": "703ac692c5360c3a448b89f60242c5ce4dd5268289be9a5d0f4d95646544a282",
+      "target": "langgraph_email",
+      "upstream_revision": "603fc7a4ac6119004f43894395e504a1fefcc6c0"
+    },
+    "inference_source": "NONE",
+    "recorded_at": "2026-12-08T14:21:49.239012+00:00"
+  }
+}
