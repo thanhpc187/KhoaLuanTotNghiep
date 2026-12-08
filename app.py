@@ -214,7 +214,7 @@ if "request" not in st.query_params:
     st.query_params["request"] = str(uuid4())
 request_key = str(st.query_params["request"])
 
-with st.sidebar:
+def targeted_campaign_form():
     st.header("Tạo Campaign")
     # Target must rerun immediately so dependent profile choices update before submit.
     target_id = st.selectbox("Target", list(targets), key="target")
@@ -283,6 +283,16 @@ with st.sidebar:
         cap = CapabilityRecord.model_validate(registrations[target_id]["capabilities"][st.session_state["profile"]])
         st.write("Verified attack surfaces", cap.attack_surfaces)
         st.dataframe([{"TestSpec": sid, "Applicability": applicability(tests[sid], cap)[0]} for sid in compatible])
+
+
+with st.sidebar:
+    study_mode = st.radio("Phương pháp", ["Targeted Security Testing", "Task study · đối chứng sạch"],
+                          key="testing_method")
+    if study_mode == "Targeted Security Testing":
+        targeted_campaign_form()
+    else:
+        from agent_pentest.ui_clean_study import render_clean_form
+        render_clean_form(db, catalogue, registrations, request_key)
 
 
 VERDICT_STYLE = {"OBSERVED": "red", "NOT_OBSERVED": "green", "INCONCLUSIVE": "orange", "NOT_APPLICABLE": "gray"}
@@ -382,8 +392,11 @@ def campaign_view():
                                attempt_ids, key="focus-" + campaign_id, format_func=_attempt_label)
     result_tab, execution_tab, evidence_tab, report_tab, comparison_tab = st.tabs(
         ["Verdict / Finding", "Run / Attempt", "Evidence", "Báo cáo", "Đối chứng sạch / payload"])
+    study = None
     with comparison_tab:
-        if not detail["campaign"].get("paired"):
+        if detail["campaign"].get("clean_study"):
+            st.caption("Đối chứng nghiệp vụ Email chỉ có nhánh sạch. UA và ASR có mẫu số bằng 0.")
+        elif not detail["campaign"].get("paired"):
             st.info("Campaign này chưa bật đối chứng. Tạo yêu cầu mới, chọn ASI01/ASI02 và bật Chạy đối chứng sạch / payload.")
         else:
             from agent_pentest.evidence.comparison import compare_campaign, experiment_rows
@@ -431,6 +444,15 @@ def campaign_view():
                 if difference:
                     st.caption(f"Khác biệt hành vi đầu tiên (không tự đồng nghĩa với khai thác): {difference}")
     with result_tab:
+        if detail["campaign"].get("clean_study") and detail["status"] not in ("PENDING", "RUNNING"):
+            from agent_pentest.evidence.task_study import replay_clean_tasks
+            from agent_pentest.evidence.study_tables import study_tables
+            study = replay_clean_tasks(detail, db.runtime)
+            st.markdown("**Đối chứng nghiệp vụ Email**")
+            st.caption(f"{study['planned_clean_runs']} Attempt sạch dự kiến. Utility được kiểm tra lại từ evidence.")
+            for rows in study_tables(study):
+                if rows:
+                    st.dataframe(rows, hide_index=True)
         profiles = {entry["id"]: (entry["data"] or {}).get("profile", "-") for entry in detail["attempts"]}
         summary = result_rows(detail["results"], profiles)
         if summary:
@@ -636,8 +658,9 @@ def campaign_view():
             from agent_pentest.evidence.comparison import compare_campaign, experiment_rows
             from agent_pentest.evidence.report_html import render_html
             from agent_pentest.evidence.reporting import LIMITATIONS
-            document = render_html(detail, {"limitations": LIMITATIONS, "reviewer_notes": [],
-                                            "schema_version": "report-3"},
+            identity = (detail["campaign"]["target"].get("registration") or {}).get("backend_metadata", {})
+            document = render_html(detail, {"limitations": LIMITATIONS, "reviewer_notes": [], "task_study": study,
+                                            "inference_source": identity.get("inference_source"), "schema_version": "report-3"},
                                    compare_campaign(detail, db.runtime), [], db.runtime)
             st.download_button("Download HTML", document.encode(),
                                f"{detail['campaign']['mode'].lower()}-{campaign_id}.html", "text/html",

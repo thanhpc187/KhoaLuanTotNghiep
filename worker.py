@@ -1,5 +1,6 @@
 """Local queue worker. No target actions run in the Streamlit process."""
 import argparse
+import json
 import os
 import time
 from contextlib import contextmanager
@@ -106,10 +107,75 @@ def main():
                             help="Check the pinned Email prompt at registration and runtime preparation")
     assessment.add_argument("--verify-source-report", type=Path, metavar="REPORT",
                             help="Verify a saved ASI04 assessment against the pinned source")
+    assessment.add_argument("--clean-study", choices=("preview", "submit"),
+                            help="Preview or enqueue a registered Email clean business-task study")
+    assessment.add_argument("--replay-clean-report", type=Path, metavar="REPORT",
+                            help="Replay a saved clean study against the evidence in --runtime")
+    parser.add_argument("--study-input", type=Path, help="JSON document for CleanStudyInput")
+    parser.add_argument("--preview-sha256", help="Digest returned by --clean-study preview")
     parser.add_argument("--roles-config", type=Path)
     parser.add_argument("--review-model", type=Path, help="ModelConfig YAML for on-demand result explanations")
     parser.add_argument("--request-key", help="Required with --enqueue; repeated keys are idempotent")
     args = parser.parse_args()
+    if args.replay_clean_report:
+        from agent_pentest.evidence.collector import matches_attempt
+        from agent_pentest.evidence.store import EvidenceStore
+        from agent_pentest.evidence.task_study import replay_clean_tasks
+        from agent_pentest.models.schemas import Attempt
+        try:
+            document = json.loads(args.replay_clean_report.read_bytes())
+            if not document["detail"]["campaign"].get("clean_study") or not document.get("task_study"):
+                raise ValueError("Report does not contain a frozen clean study and saved replay.")
+            runtime = args.runtime or runtime_path()
+            detail = document["detail"]
+            fresh = replay_clean_tasks(detail, runtime)
+            matched = fresh == document["task_study"]
+            # Even an originally inconclusive Attempt must retain its own raw bundle for archive verification.
+            store = EvidenceStore(runtime) if (runtime / "evidence").is_dir() else None
+            valid = 0
+            for entry in detail["attempts"]:
+                attempt = Attempt.model_validate(entry["data"])
+                bundle = store.read(attempt.id) if store else None
+                if (bundle and bundle.valid and bundle.events and entry["id"] == attempt.id and
+                        attempt.campaign_id == fresh["campaign_id"] and attempt.evidence_ref == bundle.reference and
+                        all(matches_attempt(e, attempt) and e.mode == attempt.mode and e.sequence == sequence and
+                            e.provenance == attempt.provenance for sequence, e in enumerate(bundle.events, 1))):
+                    valid += 1
+            expected = len(detail["attempts"])
+            print(json.dumps({"matches_saved_replay": matched, "valid_bundles": valid,
+                              "expected_bundles": expected, "study": fresh}, ensure_ascii=True, indent=2))
+            if not matched or valid != expected:
+                parser.exit(1, "Saved study or raw evidence failed verification.\n")
+        except (ValueError, OSError, TypeError, KeyError) as exc:
+            parser.exit(2, f"Unreadable clean study report: {type(exc).__name__}\n")
+        return
+    if (args.study_input or args.preview_sha256) and not args.clean_study:
+        parser.error("Study parameters require --clean-study")
+    if args.clean_study:
+        from agent_pentest.control.clean_study import CleanStudyInput, preview_study, submit_study
+        if (not args.study_input or args.enqueue or args.paired or args.once or args.register_target or
+                args.check_targets or args.init_db or args.recover_interrupted or args.testspecs or args.roles_config):
+            parser.error("Use --clean-study with --study-input as a separate action")
+        if args.clean_study == "submit" and not (args.request_key and args.preview_sha256):
+            parser.error("Submit requires --request-key and --preview-sha256 from the reviewed preview")
+        db = Database(args.runtime or runtime_path())
+        db.initialize()
+        try:
+            request = CleanStudyInput.model_validate_json(args.study_input.read_text(encoding="utf-8-sig"))
+            catalogue = Catalogue(project_root())
+            if args.clean_study == "preview":
+                preview = preview_study(db, catalogue, request)
+                print(json.dumps({**preview.model_dump(mode="json"), "preview_sha256": preview.preview_sha256,
+                                  "theoretical_cases": preview.theoretical_cases, "eligible_cases": preview.eligible_cases,
+                                  "excluded_cases": preview.excluded_cases, "clean_runs": preview.clean_runs,
+                                  "total_operations": preview.total_operations, "total_model_calls": preview.total_model_calls},
+                                 ensure_ascii=True, indent=2))
+            else:
+                cid, created = submit_study(db, catalogue, request, args.request_key, args.preview_sha256)
+                print(f"{cid} created={created}")
+        except (ValueError, KeyError, OSError) as exc:
+            parser.exit(2, f"Study request rejected: {exc}\n")
+        return
     if args.assess_source_integrity or args.verify_source_report:
         from agent_pentest.control.source_assessment import read_report, run_assessment
         root = project_root()
