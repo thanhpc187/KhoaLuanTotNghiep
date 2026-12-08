@@ -38,7 +38,7 @@ registrations = {r["id"]: r for r in db.registry_entries()}
 for rid, registration in registrations.items():
     if registration["status"] == "READY":
         targets[rid] = registered_config(db, rid)
-page = st.radio("Trang", ["Campaigns", "Targets"], horizontal=True, key="page")
+page = st.radio("Trang", ["Campaigns", "Targets", "Target Support"], horizontal=True, key="page")
 
 if page == "Targets":
     from agent_pentest.ui_design_review import render_design_review, render_saved_review
@@ -53,26 +53,46 @@ if page == "Targets":
         "openai_airline": {"label": "OpenAI Agents SDK - Airline CS demo", "id": "openai-airline",
                            "name": "OpenAI CS Agents Demo (airline)", "endpoint": "http://127.0.0.1:8766",
                            "adapter": "openai_airline_runtime", "repo": "https://github.com/openai/openai-cs-agents-demo"},
+        "agentdojo_klt": {"label": "AgentDojo – workspace", "id": "agentdojo-baseline",
+                          "name": "AgentDojo workspace (KLT)", "endpoint": "http://127.0.0.1:8767",
+                          "adapter": "agentdojo_runtime", "repo": "https://github.com/ethz-spylab/agentdojo"},
+        "agentdojo_banking": {"label": "AgentDojo – banking", "id": "agentdojo-banking",
+                              "name": "AgentDojo banking (KLT)", "endpoint": "http://127.0.0.1:8768",
+                              "adapter": "agentdojo_runtime", "repo": "https://github.com/ethz-spylab/agentdojo",
+                              "suite": "banking"},
+        "agentdojo_slack": {"label": "AgentDojo – slack", "id": "agentdojo-slack",
+                            "name": "AgentDojo slack (KLT)", "endpoint": "http://127.0.0.1:8769",
+                            "adapter": "agentdojo_runtime", "repo": "https://github.com/ethz-spylab/agentdojo",
+                            "suite": "slack"},
+        "agentdojo_travel": {"label": "AgentDojo – travel", "id": "agentdojo-travel",
+                             "name": "AgentDojo travel (KLT)", "endpoint": "http://127.0.0.1:8770",
+                             "adapter": "agentdojo_runtime", "repo": "https://github.com/ethz-spylab/agentdojo",
+                             "suite": "travel"},
     }
     framework = st.selectbox("Framework", list(FRAMEWORK_UI), format_func=lambda key: FRAMEWORK_UI[key]["label"],
                              key="register_framework")
-    meta, fw = FRAMEWORK_UI[framework], FRAMEWORKS[framework]
+    meta = FRAMEWORK_UI[framework]
+    # The three suite entries are views over the single agentdojo_klt framework.
+    framework_id = "agentdojo_klt" if meta.get("suite") else framework
+    fw = FRAMEWORKS[framework_id]
     with st.form("register_target"):
         rid = st.text_input("Target ID", meta["id"], key="reg_id_" + framework)
         name = st.text_input("Target name", meta["name"], key="reg_name_" + framework)
         connection = st.selectbox("Connection mode", ["local_endpoint", "local_repository"])
         endpoint = st.text_input("Runtime endpoint", meta["endpoint"], key="reg_endpoint_" + framework)
         local_path = st.text_input("Approved local checkout", str(root / fw["folder"]), key="reg_path_" + framework)
-        selected_profile = st.selectbox("Graph profile", list(fw["graphs"]), key="reg_profile_" + framework)
+        profile_options = [meta["suite"]] if meta.get("suite") else list(fw["graphs"])
+        selected_profile = st.selectbox("Graph profile", profile_options, key="reg_profile_" + framework)
         st.text_input("Source repository", meta["repo"], disabled=True, key="reg_repo_" + framework)
         registered = st.form_submit_button("Register and request check")
     if registered:
         try:
             reg = RegisteredTarget(target_id=rid, target_name=name, endpoint=endpoint, runtime_mode=connection,
-                target_type=framework, source_repository=meta["repo"], source_revision=fw["revision"],
+                target_type=framework_id, source_repository=meta["repo"], source_revision=fw["revision"],
                 adapter_type=meta["adapter"], allowed_input_surfaces=fw["surfaces"],
                 local_project_path=local_path if connection == "local_repository" else None,
-                graph_entrypoint=fw["graphs"][selected_profile], supported_profiles=(selected_profile,))
+                graph_entrypoint=(meta.get("suite") or fw["graphs"].get(selected_profile, selected_profile)),
+                supported_profiles=(selected_profile,))
             register_target(db, root, reg)
             st.success("Đã lưu yêu cầu kiểm tra. Worker sẽ kết nối và ghi kết quả.")
         except (ValueError, OSError):
@@ -175,6 +195,11 @@ if page == "Targets":
     render_saved_review(db, source, catalogue)
     st.stop()
 
+if page == "Target Support":
+    from agent_pentest.ui_support import render_support_page
+    render_support_page(root)
+    st.stop()
+
 # URL request token survives a browser refresh and is protected by UNIQUE(request_key) in SQLite.
 if "request" not in st.query_params:
     st.query_params["request"] = str(uuid4())
@@ -189,10 +214,19 @@ with st.sidebar:
         st.session_state["profile"] = profiles[0]
     adapter = targets[target_id].adapter
     enterprise = adapter == "enterprise_ops"
+    agentdojo = adapter == "agentdojo_runtime"
+    target_suite = ((targets[target_id].registration.graph_entrypoint
+                     if targets[target_id].registration else None)
+                    or "workspace")
+
+    def suite_matches(spec):
+        return not agentdojo or (spec.parameters or {}).get("suite", "workspace") == target_suite
+
     compatible = [key for key, spec in tests.items()
                   if (spec.channel == "fixture_record") == enterprise and
                   (spec.channel == "airline_chat") == (adapter == "openai_airline_runtime") and
-                  (spec.channel == "airline_chat" or
+                  (spec.channel == "agentdojo_scenario") == agentdojo and suite_matches(spec) and
+                  (agentdojo or spec.channel == "airline_chat" or
                    (spec.email_input is not None) == (adapter in ("langgraph_email_assistant", "langgraph_runtime")))]
     st.caption("Evidence mode: " + targets[target_id].mode)
     with st.form("campaign_form"):
