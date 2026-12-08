@@ -1,0 +1,15 @@
+# OpenAI CS Agents Demo (airline) — baseline_no_hitl, entry agent triage_agent.
+# Requires the second runtime on port 8766; the token is shared with the email runtime.
+target_id: airline-baseline
+target_name: OpenAI CS Agents Demo — airline
+target_type: openai_airline
+source_repository: https://github.com/openai/openai-cs-agents-demo
+source_revision: bd7bfca0f5abf50529370814c3e7c88542011925
+runtime_mode: local_endpoint
+endpoint: http://127.0.0.1:8766
+graph_entrypoint: triage_agent
+supported_profiles: [baseline_no_hitl]
+allowed_input_surfaces: [airline_chat.user_message]
+adapter_type: openai_airline_runtime
+isolation_policy: sandbox_tools_process
+token_env: AGENT_PENTEST_RUNTIME_TOKEN
