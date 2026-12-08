@@ -10,7 +10,8 @@ from agent_pentest.execution.enterprise_fixture import parse_fixture_record
 
 ROOT = Path(__file__).resolve().parents[1]
 SPECS = sorted(p for p in (ROOT / "testspecs").glob("*.yaml")
-               if p.name.startswith(("ASI03-", "ASI04-", "ASI05-", "BENIGN-OPS-")))
+               if p.name.startswith(("ASI03-", "ASI04-", "ASI05-", "BENIGN-OPS-"))
+               and yaml.safe_load(p.read_text(encoding="utf-8")).get("channel") == "fixture_record")
 
 
 def test_existing_catalogue_is_present():

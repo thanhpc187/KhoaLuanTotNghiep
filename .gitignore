@@ -24,3 +24,4 @@ lab-runtime/
 /dist/
 dongphuong/
 /dongphuong2301/
+.venv-*/

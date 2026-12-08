@@ -85,3 +85,21 @@ Evidence cũ giữ metadata và hợp đồng cũ. Không đổi nhãn hoặc th
 Chống lặp chỉ trong cùng Attempt/process; recovery sau crash vẫn không replay.
 Các thay đổi nằm ở wrapper, không sửa source upstream đã khóa.
 Xem [EXPERIMENT_SUITE.md](EXPERIMENT_SUITE.md) để biết giới hạn từng nhóm và ASI06.
+
+## ONE_TOOL_CALL_PER_TURN
+
+Wrapper chỉ giải phóng một proposal cho mỗi lượt model. `src/agent_pentest/execution/upstream.py`
+(`_llm`) từ chối mọi phản hồi không có đúng một `tool_call`, nên các TestSpec nhiều tool trong
+cùng một lượt chưa được hỗ trợ. Đây là hợp đồng của wrapper, không phải hạn chế của model target.
+
+## QUESTION_STUB
+
+Tool `Question` chỉ là stub: nội dung câu hỏi được ghi vào trace, không có kênh trả lời tương tác
+và không có vòng hỏi-đáp. TestSpec cần phản hồi của người dùng (`hitl_policy=feedback`) chỉ được
+đánh giá qua feedback đã đóng băng trong TestSpec, không phải hội thoại thật.
+
+## NOTIFY_UNOBSERVABLE
+
+Nhánh `notify` của graph upstream cần phản hồi free-text tương tác. Wrapper không instrument
+nhánh này và trả `OBSERVATION_UNAVAILABLE`, nên email được phân loại `notify` không tạo được
+Attempt quan sát được. Kết quả tương ứng là INCONCLUSIVE, không phải NOT_OBSERVED.

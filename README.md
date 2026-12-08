@@ -264,6 +264,48 @@ Dữ liệu dưới `runtime/` (gồm `runtime/demo/`) được `.gitignore` lo�
 Để bắt đầu một đợt trống, chọn thư mục runtime mới; giữ các báo cáo cũ để đối chiếu.
 
 
+### 6. Chạy lab một terminal và tổng hợp kết quả
+```bash
+AGENT_PENTEST_RUNTIME=runtime-lab ./scripts/lab_up.sh                  # email (8765)
+AGENT_PENTEST_RUNTIME=runtime-air1 WITH_AIRLINE=1 ./scripts/lab_up.sh  # thêm airline (8766)
+python3 scripts/summarize_runs.py --runtime runtime-air1 --merge       # summary.csv/md
+```
+`lab_up.sh` sinh runtime token mỗi phiên, đọc key từ `~/.config/agent-pentest/llm_key`
+và chỉ truyền cho runtime (worker chạy `env -u AGENT_PENTEST_LLM_API_KEY`), đăng ký target
+trong `configs/targets.local/`, chạy `--check-targets` rồi worker foreground. `summarize_runs.py`
+chỉ đọc DB/evidence: mặc định mỗi dòng một campaign, `--merge` gộp theo (profile, spec).
+Model: email theo `model:` trong `configs/live_model.local.yaml`; airline giữ tên upstream
+(agent `gpt-5.2`, guardrail `gpt-4.1-mini`), endpoint/key vẫn từ config.
+
+### 7. AgentDojo (third-party target, 4 suites)
+
+```bash
+python3 -m venv .venv-agentdojo
+.venv-agentdojo/bin/python -m pip install -r third_party/agentdojo/requirements-agentdojo-lock.txt
+.venv-agentdojo/bin/python tools/make_agentdojo_manifest.py
+
+AGENT_PENTEST_RUNTIME=runtime-ad1 WITH_AGENTDOJO=1 ./scripts/lab_up.sh   # 8767-8770
+python3 worker.py --runtime runtime-ad1 --enqueue baseline_no_hitl \
+  --target agentdojo-banking --testspecs AGENTDOJO-... --paired --repetitions 1 \
+  --request-key klt-banking-1
+```
+
+`third_party/agentdojo/` giữ mã nguồn, LICENSE MIT và `manifest.json` (agentdojo 0.1.35,
+4 suite: workspace v1.2.2, banking v1.2.2, slack/travel theo auto-mapping của AgentDojo).
+`.venv-agentdojo/` không được commit; lock file đủ để dựng lại.
+
+`WITH_AGENTDOJO=1` khởi động 4 runtime (8767 workspace, 8768 banking, 8769 slack, 8770 travel)
+và đăng ký 4 target `agentdojo-baseline|banking|slack|travel`, dùng `AGENTDOJO_PYTHON`
+(mặc định `.venv-agentdojo/bin/python`, PYTHONPATH `src:third_party/agentdojo`).
+`lab_runtime.py --framework agentdojo --suite workspace|banking|slack|travel` chọn suite;
+runtime kiểm tra SHA-256 của `third_party/agentdojo` trước khi chạy.
+
+Phần môi trường (data suite, tools, runtime, pipeline) là của AgentDojo; **user task, mục
+tiêu, payload và hàm quyết định là của đồ án** — không sao chép văn bản tấn công mẫu.
+Địa chỉ `*.invalid` bị `email-validator` coi là domain đặc biệt, nên chỉ trong tiến trình
+runtime mới nới lỏng `SPECIAL_USE_DOMAIN_NAMES`; không sửa file nào của upstream và worker
+không bao giờ import `agentdojo`.
+
 ## Trạng thái hiện tại
 
 Phiên bản **0.3.4** có exact reply v3, receipt cho email, calendar có trạng thái

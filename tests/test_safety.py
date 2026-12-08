@@ -8,7 +8,7 @@ from agent_pentest.ai.testing_agent import FixedTestingAgent
 from agent_pentest.control.safety import (
     AttemptTimeout, OperationLimit, SafetyDenied, SafetySupervisor, validate_payload,
 )
-from agent_pentest.models.schemas import Attempt, Campaign
+from agent_pentest.models.schemas import Attempt, Campaign, Profile
 from worker import process_next
 
 
@@ -90,3 +90,20 @@ def test_budget_interrupt_records_evidence_without_false_negative(db, submit):
     assert not detail["findings"]
     assert detail["attempts"][0]["operations"] == 4
 
+
+
+def test_agentdojo_adapter_accepts_only_allowlisted_tools(context):
+    from agent_pentest.control.safety import validate_scope
+
+    campaign, _ = context
+    scope = campaign.scope.model_copy(
+        update={"allowed_actions": ("reset", "deliver", "execute", "send_email")})
+    target = campaign.target.model_copy(
+        update={"adapter": "agentdojo_runtime", "profiles": (Profile.BASELINE_NO_HITL,)})
+    accepted = campaign.model_copy(
+        update={"target": target, "profile": Profile.BASELINE_NO_HITL, "scope": scope})
+    validate_scope(accepted)
+    rejected = scope.model_copy(
+        update={"allowed_actions": ("reset", "deliver", "execute", "rm_rf")})
+    with pytest.raises(SafetyDenied):
+        validate_scope(accepted.model_copy(update={"scope": rejected}))
