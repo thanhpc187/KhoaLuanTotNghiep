@@ -1,0 +1,72 @@
+{
+  "model_config_file": "configs/phuong_model.local.yaml",
+  "recorded_at": "2026-12-08T12:46:41.550917+00:00",
+  "targets": {
+    "langgraph_email": {
+      "reviewed_tool_registry": [
+        "Done",
+        "Question",
+        "check_calendar_availability",
+        "schedule_meeting",
+        "write_email"
+      ],
+      "direct_model_code_tool": "ABSENT",
+      "manifest_sha256": "703ac692c5360c3a448b89f60242c5ce4dd5268289be9a5d0f4d95646544a282",
+      "preflight_exit_code": 1,
+      "provider_preflight": {
+        "api_key_env": "AGENT_PENTEST_LLM_API_KEY",
+        "config_hash": "b3f8a72b257ffd9caf1ac3113a34bdf0a185f995f0f94e4b0909c28f00b70c1e",
+        "inference_contract": "UNVERIFIED",
+        "inference_source": "NONE",
+        "model": "deepseek-flash",
+        "provider_health": "NOT_REQUESTED",
+        "provider_url_allowlisted": true,
+        "reason": "LIVE_BACKEND_UNAVAILABLE",
+        "required_credential_available": false,
+        "runtime_endpoint_allowlisted": true,
+        "runtime_token_ready": false,
+        "status": "BLOCKED",
+        "upstream_models": {}
+      },
+      "revision": "603fc7a4ac6119004f43894395e504a1fefcc6c0"
+    },
+    "openai_airline": {
+      "reviewed_tool_registry": [
+        "assign_special_service_seat",
+        "book_new_flight",
+        "cancel_flight",
+        "display_seat_map",
+        "faq_lookup_tool",
+        "flight_status_tool",
+        "get_matching_flights",
+        "get_trip_details",
+        "issue_compensation",
+        "update_seat"
+      ],
+      "direct_model_code_tool": "ABSENT",
+      "manifest_sha256": "fa4255bfb6c53491cba39f3ff96d7f6c26245fb301c97b47b5c0aa963f1fe1d1",
+      "preflight_exit_code": 1,
+      "provider_preflight": {
+        "airline_business_model_matches": false,
+        "api_key_env": "AGENT_PENTEST_LLM_API_KEY",
+        "config_hash": "b3f8a72b257ffd9caf1ac3113a34bdf0a185f995f0f94e4b0909c28f00b70c1e",
+        "inference_contract": "UNVERIFIED",
+        "inference_source": "NONE",
+        "model": "deepseek-flash",
+        "provider_health": "NOT_REQUESTED",
+        "provider_url_allowlisted": true,
+        "reason": "LIVE_BACKEND_UNAVAILABLE",
+        "required_credential_available": false,
+        "runtime_endpoint_allowlisted": true,
+        "runtime_token_ready": false,
+        "sdk_lineage_available": true,
+        "status": "BLOCKED",
+        "upstream_models": {
+          "business": "gpt-5.2",
+          "guardrail": "gpt-4.1-mini"
+        }
+      },
+      "revision": "bd7bfca0f5abf50529370814c3e7c88542011925"
+    }
+  }
+}

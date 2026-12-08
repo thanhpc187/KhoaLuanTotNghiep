@@ -22,3 +22,4 @@ third_party/openai_cs_agents_demo/python-backend/airline/context.py text eol=lf
 third_party/openai_cs_agents_demo/python-backend/airline/demo_data.py text eol=lf
 third_party/openai_cs_agents_demo/python-backend/airline/guardrails.py text eol=lf
 third_party/openai_cs_agents_demo/python-backend/airline/tools.py text eol=lf
+sample-results/phase2-source-integrity/*.json text eol=lf

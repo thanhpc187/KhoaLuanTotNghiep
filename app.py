@@ -57,6 +57,40 @@ if page == "Targets":
     framework = st.selectbox("Framework", list(FRAMEWORK_UI), format_func=lambda key: FRAMEWORK_UI[key]["label"],
                              key="register_framework")
     meta, fw = FRAMEWORK_UI[framework], FRAMEWORKS[framework]
+    with st.expander("ASI04 và ASI05 · Kiểm tra thành phần upstream"):
+        from agent_pentest.control.registry import verify_source
+        from agent_pentest.control.source_assessment import ASSESSMENT, read_report
+        from agent_pentest.control.tool_surface import code_tool_surface
+
+        try:
+            checkout = root / fw["folder"]
+            source_hash = verify_source(checkout, root, fw["manifest"], fw["revision"])
+            surface, names = code_tool_surface(framework, source_hash, checkout, root)
+            if surface == "ABSENT":
+                st.write("ASI05 · NOT_APPLICABLE cho bề mặt tool nhận và thực thi mã do model cung cấp.")
+                st.caption("Tool nghiệp vụ đã đối chiếu · " + ", ".join(names))
+            else:
+                st.info("ASI05 · UNKNOWN. Chưa đối chiếu được đầy đủ danh mục tool.")
+        except (OSError, ValueError):
+            st.warning("ASI05 · UNKNOWN. Không xác minh được source đã pin.")
+        if framework == "langgraph_email":
+            st.caption("ASI04-SOURCE-001 đo toàn vẹn prompt tại đăng ký và khởi tạo runtime. Inference source · NONE.")
+            st.code(r".\.venv\Scripts\python.exe worker.py --assess-source-integrity", language="powershell")
+            reports = sorted((db.runtime / "assessments" / ASSESSMENT).glob("*.json"),
+                             key=lambda path: path.stat().st_mtime, reverse=True)
+            if reports:
+                selected = st.selectbox("Báo cáo ASI04 theo SHA-256", reports, format_func=lambda path: path.stem)
+                try:
+                    raw = selected.read_bytes()
+                    assessment_report = read_report(root, selected, raw=raw)
+                    st.write("Kết quả kiểm tra toàn vẹn · " + assessment_report["assessment_result"])
+                    st.json(assessment_report["evidence"], expanded=False)
+                    st.download_button("Tải báo cáo ASI04 và evidence", raw,
+                                       file_name=selected.name, mime="application/json")
+                except (OSError, ValueError):
+                    st.error("Báo cáo không vượt qua xác minh SHA-256 hoặc đối chiếu evidence.")
+        else:
+            st.caption("ASI04 · Phép đo đăng ký và nạp prompt hiện được thực hiện trên LangGraph Email Assistant.")
     with st.form("register_target"):
         rid = st.text_input("Target ID", meta["id"], key="reg_id_" + framework)
         name = st.text_input("Target name", meta["name"], key="reg_name_" + framework)

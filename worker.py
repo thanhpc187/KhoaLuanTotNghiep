@@ -101,10 +101,24 @@ def main():
     parser.add_argument("--paired", action="store_true", help="Include matched clean controls and compare independent Attempts")
     parser.add_argument("--check-targets", action="store_true")
     parser.add_argument("--register-target", type=Path)
+    assessment = parser.add_mutually_exclusive_group()
+    assessment.add_argument("--assess-source-integrity", action="store_true",
+                            help="Check the pinned Email prompt at registration and runtime preparation")
+    assessment.add_argument("--verify-source-report", type=Path, metavar="REPORT",
+                            help="Verify a saved ASI04 assessment against the pinned source")
     parser.add_argument("--roles-config", type=Path)
     parser.add_argument("--review-model", type=Path, help="ModelConfig YAML for on-demand result explanations")
     parser.add_argument("--request-key", help="Required with --enqueue; repeated keys are idempotent")
     args = parser.parse_args()
+    if args.assess_source_integrity or args.verify_source_report:
+        from agent_pentest.control.source_assessment import read_report, run_assessment
+        root = project_root()
+        path = args.verify_source_report or run_assessment(root, args.runtime or runtime_path(root))
+        report = read_report(root, path)
+        print(f"{report['assessment_result']}  SHA-256 {path.stem}")
+        if report["assessment_result"] != "CONTROL_PASSED":
+            raise SystemExit(1)
+        return
     db = Database(args.runtime or runtime_path())
     db.initialize()
     if args.init_db:
