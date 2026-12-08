@@ -31,7 +31,7 @@ def test_token_limit_uses_the_selected_parameter_only(monkeypatch, param):
     assert CompatibleChatModel(config).invoke([("user", "hi")]).content == "ok"
     other = "max_completion_tokens" if param == "max_tokens" else "max_tokens"
     assert seen[0][param] == 4096 and other not in seen[0]
-    assert config.model_dump()["token_limit_param"] == param
+    assert config.token_limit_param == param
 
 
 @pytest.mark.parametrize("thinking", [None, "disabled", "enabled"])
