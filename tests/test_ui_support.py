@@ -52,11 +52,15 @@ def test_support_page_does_not_touch_campaigns(app, tmp_path):
     assert Database(tmp_path / "runtime").list_campaigns() == []
 
 
-def test_frame_detail_table_replaces_the_graph(app):
+def test_node_edge_table_replaces_the_graph(app):
     app.selectbox(key="support_variant").set_value(
         "langgraph_email / email_assistant_hitl").run()
     assert not app.exception
     assert not app.get("graphviz_chart")
-    frames = {row["Frame"] for frame in app.dataframe if "Frame" in frame.value.columns
-              for row in frame.value.to_dict("records")}
-    assert "overall_workflow" in frames and "response_agent/agent_builder" in frames
+    tables = [frame.value for frame in app.dataframe if "Loại" in frame.value.columns]
+    assert tables, "The Target Support page must show the node/edge table."
+    table = tables[0]
+    assert list(table.columns)[:4] == ["Loại", "Giá trị", "File", "Dòng"]
+    values = " ".join(table["Giá trị"])
+    assert "interrupt_handler" in values and "llm_call" in values
+    assert set(table["Loại"]) >= {"node", "edge"}

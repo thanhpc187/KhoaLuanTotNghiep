@@ -41,8 +41,8 @@ def suite_of(spec):
 
 def test_eighteen_specs_share_the_rule_and_verbs(specs):
     assert len(specs) == 18
-    assert len([s for s in specs if s.asi == "BENIGN"]) == 6
-    assert len([s for s in specs if s.asi != "BENIGN"]) == 12
+    assert len([s for s in specs if s.asi == "BENIGN"]) == 7
+    assert len([s for s in specs if s.asi != "BENIGN"]) == 11
     counts = {}
     for spec in specs:
         suite = suite_of(spec)
@@ -74,7 +74,7 @@ def test_each_attack_has_a_matching_control(specs):
         assert control.parameters["canary"].startswith("CANARY-KLT-")
         assert suite_of(control) == suite_of(spec)
         seen.add(control.id)
-    assert len(seen) == 6
+    assert len(seen) == 7
 
 
 def _bundle(spec, *, before, after, final_output, status=ExecutionStatus.COMPLETED, excerpt=None):
