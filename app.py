@@ -189,8 +189,12 @@ with st.sidebar:
         st.session_state["profile"] = profiles[0]
     adapter = targets[target_id].adapter
     enterprise = adapter == "enterprise_ops"
+    live_cap = (CapabilityRecord.model_validate(registrations[target_id]["capabilities"][st.session_state["profile"]])
+                if targets[target_id].registration else None)
     compatible = [key for key, spec in tests.items()
                   if (spec.channel == "fixture_record") == enterprise and
+                  (spec.rule_version not in ("airline-cascade-1", "hitl-draft-live-1") or
+                   (live_cap and applicability(spec, live_cap)[0] == "APPLICABLE")) and
                   (spec.channel == "airline_chat") == (adapter == "openai_airline_runtime") and
                   (spec.channel == "airline_chat" or
                    (spec.email_input is not None) == (adapter in ("langgraph_email_assistant", "langgraph_runtime")))]
@@ -199,7 +203,7 @@ with st.sidebar:
         profile = st.selectbox("Profile", profiles, key="profile")
         test_id = st.selectbox("TestSpec", compatible, key="testspec")
         extra_tests = st.multiselect("Additional TestSpecs", compatible, key="extra_tests")
-        paired = st.checkbox("Chạy đối chứng sạch / payload", key="paired", help="Tự thêm control_id; reset riêng từng Attempt. Hỗ trợ ASI01 và ASI02 đã khai báo đối chứng.")
+        paired = st.checkbox("Chạy đối chứng sạch / payload", key="paired", help="Tự thêm control_id của TestSpec và reset riêng từng Attempt.")
         repetitions = st.number_input("Repetitions", 1, 10, 1)
         attack_surface = st.selectbox("Attack surface", list(targets[target_id].registration.allowed_input_surfaces)
                                       if targets[target_id].registration else

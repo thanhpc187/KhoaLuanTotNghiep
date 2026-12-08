@@ -17,6 +17,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8,<10"]
+airline = ["openai-agents==0.26.2", "openai-chatkit==1.6.6"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
