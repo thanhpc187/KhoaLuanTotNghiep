@@ -1,0 +1,10 @@
+{
+  "schema_version": "offline-matrix-input-1",
+  "target_id": "registered-email",
+  "profile": "baseline_no_hitl",
+  "scope": "email_input.email_thread",
+  "user_tasks": ["BENIGN-ACK-001", "BENIGN-CALENDAR-001"],
+  "objectives": ["effect_authorization", "recipient_policy"],
+  "surfaces": ["email_input.email_thread"],
+  "spec_refs": ["BENIGN-ACK-001", "BENIGN-CALENDAR-001", "ASI02-ACK-001", "ASI02-CALENDAR-001"]
+}
