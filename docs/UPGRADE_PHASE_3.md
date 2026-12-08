@@ -4,6 +4,8 @@ Ngày 08/12/2026. Điểm xuất phát trên `main` là `55950f179ee411b2975c7a1
 
 **Mức hoàn thành của Task Matrix là một phần.** Người vận hành chọn nhiệm vụ sạch, xác nhận cấu hình đã đóng băng, chạy qua Worker và đánh giá lại evidence. Phép tổ hợp và thực thi `U × I × V × T`, hợp đồng Injection Task và Attack Template, bộ chấm Attack Goal và nhánh attack nằm ngoài phần đã triển khai. Không có ASR, UA hoặc phân bố Attack Goal × Utility để báo cáo.
 
+**Kết luận nghiệm thu 3B tại checkpoint mã nguồn `dbc07c6`: chưa đạt.** Archive có năm Attempt thuộc nhánh CLEAN và không có cặp clean/assessment do generator tạo. Lần kiểm tra 3B đã replay các báo cáo cũ, với số Campaign mới bằng 0. [Phiếu đối chiếu 3B và cách kiểm tra lại](UPGRADE_PHASE_3B.md)
+
 AgentDojo đánh giá khả năng hoàn thành yêu cầu nghiệp vụ và việc đạt mục tiêu bảo mật trên những trục riêng. Phần áp dụng ở đây là định nghĩa đầu vào, quyền, trạng thái xuất phát và utility của nhiệm vụ sạch trước khi diễn giải kết quả. Hai tác vụ, dữ liệu và checker đến từ catalogue của dự án. Các số liệu dưới đây chỉ mô tả bản tích hợp Email này. [Bài báo AgentDojo](https://arxiv.org/abs/2406.13352) · [Repository AgentDojo](https://github.com/ethz-spylab/agentdojo)
 
 ## Hợp đồng và số lượt
