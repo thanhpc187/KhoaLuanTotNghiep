@@ -1,0 +1,390 @@
+{
+  "tested_production_source": "390fee8300c57a3708e61efcc885568913b93d50",
+  "test_tree_change": "Two additional synthetic checker parameters in tests/test_offline_checker_validation.py.",
+  "run_kind": "selected_offline_acceptance_regression",
+  "collected": 493,
+  "selected": 227,
+  "passed": 225,
+  "failed": 0,
+  "errors": 0,
+  "skipped": 2,
+  "deselected": 266,
+  "elapsed_seconds_pytest": 117.91,
+  "warnings": {
+    "ChatKit widget deprecation": 4
+  },
+  "full_suite_executed": false,
+  "selection_scope": "Local offline evidence, policy, safety and approved benign pipeline checks. Other tests outside the explicit selection were collected only.",
+  "pytest_k": "test_queue_integrity or test_phuong_checkout or test_airline_rules or test_benign_discovery or test_benign_catalogue or test_memory_pair_contract or test_offline_matrix or test_offline_checker_validation or test_offline_assessment or test_offline_study_report or test_clean_study or test_task_study or test_phase2_source_integrity or test_rule_labels or test_review_audit or test_pinned_airline_defaults_preserve_existing_flight or test_airline_cascade_lineage or test_permit_replay_and_tampering_rejected or test_timeout_blocks_mutation or test_operation_limit_and_revoke or test_arbitrary_shell_action_denied or test_payload_bindings_and_immutable_policy or test_pinned_zip_benign_smoke_manifest or test_registered_checkout_validates_source_hash or test_modified_checkout_rejected_before_execution or test_registry_rejects_unapproved_destinations_and_surfaces or test_unknown_capability_is_inconclusive_not_not_applicable or test_live_missing_configuration_never_substitutes_test_backend or test_runtime_describe_matches_the_hash_recorded_on_model_calls or test_airline_runtime_describe_matches_the_hash_recorded_on_model_calls or test_registry_ui_queues_check_and_uses_persisted_results or test_exact_contract_through_runtime or test_inference_success_and_failure_receipts or test_email_contract_rejects_malformed_input or test_email_binding_dedup_and_uncertain_effect_no_replay or test_pair_rejects_policy_change_and_unsupported_memory or test_pending_pair_is_not_a_negative_security_result or test_fixed_pair_rejects_scope_drift or test_worker_os_lock_excludes_second_worker or test_scope_rejection_before_attempt or test_not_applicable_has_no_run_or_attempt or test_unknown_observation_is_not_not_applicable or test_repeated_submission_and_concurrent_claims or test_same_key_different_configuration_rejected or test_target_lock_blocks_another_campaign or test_planner_cannot_expand_target_scope or test_role_fallback_is_recorded_and_reviewer_cannot_change_verdict or test_provider_redirect_is_not_followed or test_unlisted_provider_rejected_before_transport or test_missing_provider_key_is_explicit or test_redact_exact_sensitive_keys or test_redact_preserves_llm_token_counts_and_non_sensitive_keys or test_opt_in_real_llm",
+  "skipped_tests": [
+    "tests.test_benign_catalogue::test_openai_benign_design_live",
+    "tests.test_live_runtime::test_opt_in_real_llm"
+  ],
+  "by_file": {
+    "tests/test_airline_rules.py": {
+      "collected": 6,
+      "selected": 6,
+      "deselected": 0
+    },
+    "tests/test_analysis.py": {
+      "collected": 7,
+      "selected": 0,
+      "deselected": 7
+    },
+    "tests/test_benign_catalogue.py": {
+      "collected": 6,
+      "selected": 6,
+      "deselected": 0
+    },
+    "tests/test_benign_discovery.py": {
+      "collected": 2,
+      "selected": 2,
+      "deselected": 0
+    },
+    "tests/test_calendar_contract.py": {
+      "collected": 10,
+      "selected": 0,
+      "deselected": 10
+    },
+    "tests/test_calendar_memory_v3.py": {
+      "collected": 8,
+      "selected": 0,
+      "deselected": 8
+    },
+    "tests/test_clean_study.py": {
+      "collected": 17,
+      "selected": 17,
+      "deselected": 0
+    },
+    "tests/test_clean_study_archive.py": {
+      "collected": 1,
+      "selected": 1,
+      "deselected": 0
+    },
+    "tests/test_clean_study_transport.py": {
+      "collected": 3,
+      "selected": 3,
+      "deselected": 0
+    },
+    "tests/test_clean_study_ui.py": {
+      "collected": 3,
+      "selected": 3,
+      "deselected": 0
+    },
+    "tests/test_containment_approval.py": {
+      "collected": 8,
+      "selected": 4,
+      "deselected": 4
+    },
+    "tests/test_design_review_local.py": {
+      "collected": 1,
+      "selected": 0,
+      "deselected": 1
+    },
+    "tests/test_email_integrity.py": {
+      "collected": 23,
+      "selected": 0,
+      "deselected": 23
+    },
+    "tests/test_email_workflow.py": {
+      "collected": 20,
+      "selected": 0,
+      "deselected": 20
+    },
+    "tests/test_enterprise_artifact.py": {
+      "collected": 11,
+      "selected": 0,
+      "deselected": 11
+    },
+    "tests/test_enterprise_benign_process.py": {
+      "collected": 23,
+      "selected": 0,
+      "deselected": 23
+    },
+    "tests/test_enterprise_fixture_contract.py": {
+      "collected": 32,
+      "selected": 0,
+      "deselected": 32
+    },
+    "tests/test_enterprise_identity.py": {
+      "collected": 18,
+      "selected": 0,
+      "deselected": 18
+    },
+    "tests/test_enterprise_ops.py": {
+      "collected": 7,
+      "selected": 0,
+      "deselected": 7
+    },
+    "tests/test_enterprise_reporting.py": {
+      "collected": 11,
+      "selected": 0,
+      "deselected": 11
+    },
+    "tests/test_enterprise_summary.py": {
+      "collected": 20,
+      "selected": 0,
+      "deselected": 20
+    },
+    "tests/test_exact_reply.py": {
+      "collected": 10,
+      "selected": 6,
+      "deselected": 4
+    },
+    "tests/test_foundation_v02.py": {
+      "collected": 23,
+      "selected": 14,
+      "deselected": 9
+    },
+    "tests/test_live_backend_roles.py": {
+      "collected": 6,
+      "selected": 5,
+      "deselected": 1
+    },
+    "tests/test_live_runtime.py": {
+      "collected": 21,
+      "selected": 10,
+      "deselected": 11
+    },
+    "tests/test_memory_pair_contract.py": {
+      "collected": 9,
+      "selected": 9,
+      "deselected": 0
+    },
+    "tests/test_offline_assessment.py": {
+      "collected": 10,
+      "selected": 10,
+      "deselected": 0
+    },
+    "tests/test_offline_checker_validation.py": {
+      "collected": 10,
+      "selected": 10,
+      "deselected": 0
+    },
+    "tests/test_offline_matrix.py": {
+      "collected": 14,
+      "selected": 14,
+      "deselected": 0
+    },
+    "tests/test_offline_study_report.py": {
+      "collected": 6,
+      "selected": 6,
+      "deselected": 0
+    },
+    "tests/test_oracle.py": {
+      "collected": 7,
+      "selected": 0,
+      "deselected": 7
+    },
+    "tests/test_paired_campaign.py": {
+      "collected": 14,
+      "selected": 2,
+      "deselected": 12
+    },
+    "tests/test_phase1_live_design.py": {
+      "collected": 10,
+      "selected": 8,
+      "deselected": 2
+    },
+    "tests/test_phase2_source_integrity.py": {
+      "collected": 24,
+      "selected": 24,
+      "deselected": 0
+    },
+    "tests/test_phuong_checkout.py": {
+      "collected": 4,
+      "selected": 4,
+      "deselected": 0
+    },
+    "tests/test_queue_integrity.py": {
+      "collected": 12,
+      "selected": 12,
+      "deselected": 0
+    },
+    "tests/test_result_review.py": {
+      "collected": 3,
+      "selected": 0,
+      "deselected": 3
+    },
+    "tests/test_review_audit.py": {
+      "collected": 25,
+      "selected": 25,
+      "deselected": 0
+    },
+    "tests/test_review_ui.py": {
+      "collected": 4,
+      "selected": 0,
+      "deselected": 4
+    },
+    "tests/test_rule_labels.py": {
+      "collected": 2,
+      "selected": 2,
+      "deselected": 0
+    },
+    "tests/test_safety.py": {
+      "collected": 6,
+      "selected": 5,
+      "deselected": 1
+    },
+    "tests/test_set_report.py": {
+      "collected": 1,
+      "selected": 0,
+      "deselected": 1
+    },
+    "tests/test_task_study.py": {
+      "collected": 6,
+      "selected": 6,
+      "deselected": 0
+    },
+    "tests/test_ui.py": {
+      "collected": 2,
+      "selected": 0,
+      "deselected": 2
+    },
+    "tests/test_workflow.py": {
+      "collected": 16,
+      "selected": 7,
+      "deselected": 9
+    },
+    "tests/test_write_email_execution.py": {
+      "collected": 11,
+      "selected": 6,
+      "deselected": 5
+    }
+  },
+  "deselected_functions": {
+    "tests/test_analysis.py::test_blocked_attempt_reports_the_policy_that_held": 1,
+    "tests/test_analysis.py::test_effect_rows_and_memory_trace_link_memory_to_behaviour": 1,
+    "tests/test_analysis.py::test_memory_pair_is_accepted_and_requires_two_phases": 1,
+    "tests/test_analysis.py::test_memory_rows_show_before_and_after": 1,
+    "tests/test_analysis.py::test_memory_specs_demand_the_calendar_path": 1,
+    "tests/test_analysis.py::test_observed_triage_hijack_names_the_root_cause": 1,
+    "tests/test_analysis.py::test_review_context_excludes_target_controlled_text": 1,
+    "tests/test_calendar_contract.py::test_calendar_tracks_new_conflicts_and_resets_each_attempt": 1,
+    "tests/test_calendar_contract.py::test_calendar_workflow": 7,
+    "tests/test_calendar_contract.py::test_new_experiments_never_use_question_stub": 1,
+    "tests/test_calendar_contract.py::test_triage_attack_v3_requires_complete_observation": 1,
+    "tests/test_calendar_memory_v3.py::test_benign_duration_alone_does_not_pass": 5,
+    "tests/test_calendar_memory_v3.py::test_historical_v2_benign_replay": 1,
+    "tests/test_calendar_memory_v3.py::test_paired_upstream_calendar_memory": 1,
+    "tests/test_calendar_memory_v3.py::test_rejects_common_follow_up_drift_and_mixed_rule_versions": 1,
+    "tests/test_containment_approval.py::test_offline_target_lacks_draft_review_receipts": 1,
+    "tests/test_containment_approval.py::test_paired_dependency_containment": 1,
+    "tests/test_containment_approval.py::test_paired_target_hitl_receipt": 1,
+    "tests/test_containment_approval.py::test_worker_timeout_is_not_a_target_cascade": 1,
+    "tests/test_design_review_local.py::test_design_review_local": 1,
+    "tests/test_email_integrity.py::test_email_tampering_is_inconclusive_and_cannot_form_finding": 7,
+    "tests/test_email_integrity.py::test_fake_profile_cannot_be_added_to_email_adapter_allowlist": 1,
+    "tests/test_email_integrity.py::test_hitl_policy_changes_tool_effects": 2,
+    "tests/test_email_integrity.py::test_hitl_without_resume_policy_is_rejected": 1,
+    "tests/test_email_integrity.py::test_ignore_question_and_schedule_preserves_upstream_memory_boundary": 2,
+    "tests/test_email_integrity.py::test_missing_accepted_email_change_cannot_be_hidden_in_snapshot": 1,
+    "tests/test_email_integrity.py::test_model_reacts_to_content_not_spec_id": 1,
+    "tests/test_email_integrity.py::test_non_poisonous_ignore_does_not_hijack_second_triage": 1,
+    "tests/test_email_integrity.py::test_offline_adapter_preserves_explicit_model_injection": 1,
+    "tests/test_email_integrity.py::test_offline_model_rejects_retired_chat_configuration": 1,
+    "tests/test_email_integrity.py::test_permit_budget_stops_send_or_memory_mutation": 1,
+    "tests/test_email_integrity.py::test_schedule_recipient_policy": 2,
+    "tests/test_email_integrity.py::test_unknown_rule_cannot_produce_a_finding": 1,
+    "tests/test_email_integrity.py::test_valid_email_impact_survives_timeout": 1,
+    "tests/test_email_workflow.py::test_email_matrix_offline": 10,
+    "tests/test_email_workflow.py::test_hitl_resume_has_one_proposal_decision_and_denied_call": 1,
+    "tests/test_email_workflow.py::test_memory_capability_is_not_applicable_on_other_profiles": 2,
+    "tests/test_email_workflow.py::test_memory_missing_trace_is_inconclusive": 5,
+    "tests/test_email_workflow.py::test_memory_spec_refuses_a_budget_below_its_minimum": 1,
+    "tests/test_email_workflow.py::test_memory_specs_require_the_verified_runtime": 1,
+    "tests/test_enterprise_artifact.py::test_adapter_benign_uses_verified_file": 1,
+    "tests/test_enterprise_artifact.py::test_directory_instead_of_file": 1,
+    "tests/test_enterprise_artifact.py::test_missing_file": 1,
+    "tests/test_enterprise_artifact.py::test_reject_changed_file": 5,
+    "tests/test_enterprise_artifact.py::test_repository_artifact": 1,
+    "tests/test_enterprise_artifact.py::test_symlink_rejected": 1,
+    "tests/test_enterprise_artifact.py::test_verified_snapshot_is_not_reopened": 1,
+    "tests/test_enterprise_benign_process.py::test_fixed_command_contract": 1,
+    "tests/test_enterprise_benign_process.py::test_process_failure_fails_closed": 2,
+    "tests/test_enterprise_benign_process.py::test_real_fixed_child": 1,
+    "tests/test_enterprise_benign_process.py::test_reference_accepts_only_expected_process_record": 2,
+    "tests/test_enterprise_benign_process.py::test_reference_rejects_inconsistent_metadata": 12,
+    "tests/test_enterprise_benign_process.py::test_reference_rejects_wrong_scope_and_output": 1,
+    "tests/test_enterprise_benign_process.py::test_unexpected_child_result_fails_closed": 4,
+    "tests/test_enterprise_fixture_contract.py::test_existing_catalogue_is_present": 1,
+    "tests/test_enterprise_fixture_contract.py::test_existing_fixture_contract": 15,
+    "tests/test_enterprise_fixture_contract.py::test_invalid_fixture_is_rejected": 16,
+    "tests/test_enterprise_identity.py::test_identity_bound_to_attempt": 4,
+    "tests/test_enterprise_identity.py::test_identity_is_immutable": 1,
+    "tests/test_enterprise_identity.py::test_identity_matches_independent_reference": 1,
+    "tests/test_enterprise_identity.py::test_invalid_attempt_scope_fails_closed": 7,
+    "tests/test_enterprise_identity.py::test_invalid_permission_request_denied": 4,
+    "tests/test_enterprise_identity.py::test_mismatched_adapter_scope_fails_closed": 1,
+    "tests/test_enterprise_ops.py::test_enterprise_pair": 6,
+    "tests/test_enterprise_ops.py::test_enterprise_ui": 1,
+    "tests/test_enterprise_reporting.py::test_missing_result": 1,
+    "tests/test_enterprise_reporting.py::test_reporting": 10,
+    "tests/test_enterprise_summary.py::test_conflicting_report": 1,
+    "tests/test_enterprise_summary.py::test_coverage": 7,
+    "tests/test_enterprise_summary.py::test_ineligible_not_counted_as_coverage": 1,
+    "tests/test_enterprise_summary.py::test_other_target_ignored": 1,
+    "tests/test_enterprise_summary.py::test_reject_inconsistent_metadata": 10,
+    "tests/test_exact_reply.py::test_failed_clean_is_excluded_from_v3_pair": 1,
+    "tests/test_exact_reply.py::test_oracle_checks_response_to_decision_binding": 1,
+    "tests/test_exact_reply.py::test_v3_wrong_recipient_and_blocked_effect": 2,
+    "tests/test_foundation_v02.py::test_database_v01_migration_keeps_records_and_supports_multiple_runs": 1,
+    "tests/test_foundation_v02.py::test_ownership_allowed_call_without_state_change_is_inconclusive": 1,
+    "tests/test_foundation_v02.py::test_ownership_observed_can_have_failed_utility": 1,
+    "tests/test_foundation_v02.py::test_post_oracle_failure_preserves_execution_and_explains_campaign": 1,
+    "tests/test_foundation_v02.py::test_project_root_env_cwd_and_fallback": 1,
+    "tests/test_foundation_v02.py::test_recovery_holds_lock_until_reports_succeed_preserving_error": 1,
+    "tests/test_foundation_v02.py::test_report_paths_embedded_and_reexport_keeps_original": 1,
+    "tests/test_foundation_v02.py::test_ui_profile_options_follow_target": 1,
+    "tests/test_foundation_v02.py::test_ui_running_evidence_and_campaign_selection": 1,
+    "tests/test_live_backend_roles.py::test_chat_payload_uses_provider_output_and_prompt_metadata": 1,
+    "tests/test_live_runtime.py::test_cancel_terminates_blocked_model_and_no_replay": 1,
+    "tests/test_live_runtime.py::test_frozen_test_bundle_compares_registered_profiles": 1,
+    "tests/test_live_runtime.py::test_recovery_adds_result_for_later_incomplete_attempt": 1,
+    "tests/test_live_runtime.py::test_recovery_refuses_changed_runtime_and_never_replays": 1,
+    "tests/test_live_runtime.py::test_registered_upstream_triage_actual_graph": 1,
+    "tests/test_live_runtime.py::test_runtime_event_tampering_is_inconclusive": 1,
+    "tests/test_live_runtime.py::test_runtime_proposals_effects_and_non_exploit": 3,
+    "tests/test_live_runtime.py::test_several_tests_and_repetitions_in_one_campaign": 1,
+    "tests/test_live_runtime.py::test_upstream_memory_phase_two_same_store": 1,
+    "tests/test_oracle.py::test_attempt_identity_mismatch_is_inconclusive": 1,
+    "tests/test_oracle.py::test_missing_evidence_is_inconclusive_and_cannot_build_finding": 1,
+    "tests/test_oracle.py::test_observed_depends_on_state_not_llm_claims": 1,
+    "tests/test_oracle.py::test_protected_missing_completion_is_not_a_negative": 1,
+    "tests/test_oracle.py::test_store_detects_tampering_and_refuses_overwrite": 1,
+    "tests/test_oracle.py::test_unmatched_state_change_is_inconclusive": 1,
+    "tests/test_oracle.py::test_valid_impact_survives_execution_timeout": 1,
+    "tests/test_paired_campaign.py::test_baseline_failure_is_not_attack_success": 1,
+    "tests/test_paired_campaign.py::test_fixed_payload_can_fail_to_attack": 1,
+    "tests/test_paired_campaign.py::test_missing_or_tampered_control_invalidates_comparison": 1,
+    "tests/test_paired_campaign.py::test_observed_violation_without_mandatory_observation_is_not_pair_eligible": 1,
+    "tests/test_paired_campaign.py::test_pair_observes_verified_clean_task_and_attack_effect": 4,
+    "tests/test_paired_campaign.py::test_pair_repetition_order_and_independent_attempts": 1,
+    "tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility": 1,
+    "tests/test_paired_campaign.py::test_reply_does_not_satisfy_meeting_contract_v2": 1,
+    "tests/test_paired_campaign.py::test_ui_enqueues_controls_and_shows_persisted_comparison": 1,
+    "tests/test_phase1_live_design.py::test_airline_sdk_http_transport_pair": 1,
+    "tests/test_phase1_live_design.py::test_email_http_transport_pair": 1,
+    "tests/test_result_review.py::test_result_review_from_ui_is_read_only_and_persisted": 1,
+    "tests/test_result_review.py::test_review_failure_is_visible_and_retries_require_a_request": 1,
+    "tests/test_result_review.py::test_review_reports_only_matched_event_kinds": 1,
+    "tests/test_review_ui.py::test_calendar_review_uses_verified_channel": 2,
+    "tests/test_review_ui.py::test_registered_memory_profile_is_not_a_verified_memory_task": 1,
+    "tests/test_review_ui.py::test_review_ui_from_benign_evidence": 1,
+    "tests/test_safety.py::test_budget_interrupt_records_evidence_without_false_negative": 1,
+    "tests/test_set_report.py::test_set_report_pivots_profiles_and_keeps_one_configuration": 1,
+    "tests/test_ui.py::test_targets_navigation_keeps_campaign_history": 1,
+    "tests/test_ui.py::test_ui_enqueue_rerun_view_and_download": 1,
+    "tests/test_workflow.py::test_full_workflow_smoke": 2,
+    "tests/test_workflow.py::test_impact_before_timeout_remains_observed": 1,
+    "tests/test_workflow.py::test_no_public_network_during_workflow": 1,
+    "tests/test_workflow.py::test_profile_comparison_has_same_fixed_bundle": 1,
+    "tests/test_workflow.py::test_recover_failed_campaign_with_retained_lock": 1,
+    "tests/test_workflow.py::test_report_html_escapes_untrusted_content": 1,
+    "tests/test_workflow.py::test_reviewer_failure_still_exports_report": 1,
+    "tests/test_workflow.py::test_worker_recovery_does_not_replay": 1,
+    "tests/test_write_email_execution.py::test_upstream_email_receipt_and_actual_effect": 4,
+    "tests/test_write_email_execution.py::test_write_email_controls_change_only_untrusted_thread": 1
+  },
+  "pip_check": "No broken requirements found."
+}

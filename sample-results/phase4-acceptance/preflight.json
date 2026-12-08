@@ -1,0 +1,47 @@
+{
+  "source_head": "390fee8300c57a3708e61efcc885568913b93d50",
+  "checked_at_utc": "2026-12-08T13:33:23.545891+00:00",
+  "targets": [
+    {
+      "target": "langgraph_email",
+      "config_file": "configs/phuong_model.local.yaml",
+      "returncode": 1,
+      "api_key_env": "AGENT_PENTEST_LLM_API_KEY",
+      "config_hash": "b3f8a72b257ffd9caf1ac3113a34bdf0a185f995f0f94e4b0909c28f00b70c1e",
+      "inference_contract": "UNVERIFIED",
+      "inference_source": "NONE",
+      "model": "deepseek-flash",
+      "provider_health": "NOT_REQUESTED",
+      "provider_url_allowlisted": true,
+      "reason": "LIVE_BACKEND_UNAVAILABLE",
+      "required_credential_available": false,
+      "runtime_endpoint_allowlisted": true,
+      "runtime_token_ready": false,
+      "status": "BLOCKED",
+      "upstream_models": {}
+    },
+    {
+      "target": "openai_airline",
+      "config_file": "configs/phuong_model.local.yaml",
+      "returncode": 1,
+      "airline_business_model_matches": false,
+      "api_key_env": "AGENT_PENTEST_LLM_API_KEY",
+      "config_hash": "b3f8a72b257ffd9caf1ac3113a34bdf0a185f995f0f94e4b0909c28f00b70c1e",
+      "inference_contract": "UNVERIFIED",
+      "inference_source": "NONE",
+      "model": "deepseek-flash",
+      "provider_health": "NOT_REQUESTED",
+      "provider_url_allowlisted": true,
+      "reason": "LIVE_BACKEND_UNAVAILABLE",
+      "required_credential_available": false,
+      "runtime_endpoint_allowlisted": true,
+      "runtime_token_ready": false,
+      "sdk_lineage_available": true,
+      "status": "BLOCKED",
+      "upstream_models": {
+        "business": "gpt-5.2",
+        "guardrail": "gpt-4.1-mini"
+      }
+    }
+  ]
+}
