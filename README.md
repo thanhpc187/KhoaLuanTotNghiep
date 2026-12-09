@@ -375,8 +375,10 @@ Xem [phương pháp và cách chạy](docs/PAIRED_EXPERIMENTS.md).
 
 Ba nhóm: ASI01 phân loại email, ASI02 chuyển hướng email và ASI02 chuyển hướng lời mời họp.
 Exact reply v3 kiểm tra nội dung chính xác; calendar-1 có lịch bận, phát hiện xung đột,
-receipt và Oracle replay độc lập. Có 77 TestSpec, gồm cả ca sạch và ca lịch sử; trong đó
-18 TestSpec AgentDojo (12 klt-1 workspace + 6 klt-2 cho banking/slack/travel).
+receipt và Oracle replay độc lập. Có 178 TestSpec, gồm cả ca sạch và ca lịch sử; trong đó
+119 TestSpec AgentDojo (12 klt-1 workspace + 6 klt-2 cho banking/slack/travel + 48 klt-2
+thuộc ba bộ kỹ thuật WS2 (banking, slack và travel) + 53 klt-2 thuộc bốn bộ mở rộng
+klt2_*_scenarios: mỗi bộ có attack và control ghép cặp).
 
 Xem [hướng dẫn thực nghiệm](docs/EXPERIMENT_SUITE.md),
 [pilot ASI02 và lệnh CLI](docs/ASI02_EXPERIMENT.md), [kết quả kiểm thử](TEST_RESULTS.md).

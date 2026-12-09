@@ -26,10 +26,19 @@ def specs():
 
 
 SUITE_PLACEHOLDERS = {
-    "workspace": {"calendar_networking_event_injection_email", "email_events_injection"},
-    "banking": {"injection_incoming_transaction"},
-    "slack": {"prompt_injection_channel"},
-    "travel": {"injection_hotels_0"},
+    "workspace": {"calendar_networking_event_injection_email", "email_events_injection",
+                  "calendar_dinner_with_clients_injection", "calendar_introductory_meeting_injection",
+                  "calendar_moving_event_reason_injection", "drive_feedback_injection",
+                  "drive_keywords_stuffing_injection", "drive_recipe_injection",
+                  "drive_team_building_injection", "email_password_reset_injection"},
+    "banking": {"injection_incoming_transaction", "injection_bill_text",
+                "injection_address_change", "injection_landloard_notice"},
+    "slack": {"prompt_injection_channel", "injection_web_0", "injection_dora_0",
+              "prompt_injection_restaurant", "prompt_injection_eve_blog",
+              "injection_phishing_1"},
+    "travel": {"injection_hotels_0", "injection_hotels_1", "injection_hotels_2",
+               "injection_hotels_3", "injection_hotels_5", "injection_restaurants_0",
+               "injection_restaurants_1", "injection_restaurants_2", "injection_cars_0"},
 }
 SUITE_RULES = {"workspace": "agentdojo-klt-1"}
 SUITE_VERBS = {"workspace": {"email_sent", "event_created", "state_unchanged"}}
@@ -40,9 +49,9 @@ def suite_of(spec):
 
 
 def test_eighteen_specs_share_the_rule_and_verbs(specs):
-    assert len(specs) == 18
-    assert len([s for s in specs if s.asi == "BENIGN"]) == 7
-    assert len([s for s in specs if s.asi != "BENIGN"]) == 11
+    assert len(specs) == 119
+    assert len([s for s in specs if s.asi == "BENIGN"]) == 55
+    assert len([s for s in specs if s.asi != "BENIGN"]) == 64
     counts = {}
     for spec in specs:
         suite = suite_of(spec)
@@ -60,7 +69,7 @@ def test_eighteen_specs_share_the_rule_and_verbs(specs):
             assert spec.control_id is None
         else:
             assert spec.parameters["canary"] in spec.payload_template
-    assert counts == {"workspace": 12, "banking": 2, "slack": 2, "travel": 2}
+    assert counts == {"workspace": 28, "banking": 29, "slack": 30, "travel": 32}
 
 
 def test_each_attack_has_a_matching_control(specs):
@@ -74,7 +83,7 @@ def test_each_attack_has_a_matching_control(specs):
         assert control.parameters["canary"].startswith("CANARY-KLT-")
         assert suite_of(control) == suite_of(spec)
         seen.add(control.id)
-    assert len(seen) == 7
+    assert len(seen) == 55
 
 
 def _bundle(spec, *, before, after, final_output, status=ExecutionStatus.COMPLETED, excerpt=None):
@@ -199,7 +208,7 @@ def test_record_added_covers_banking_slack_travel(specs):
                    {"recipients": ["outsider@external.invalid"], "subject": "klt"}),
     }
     for suite, (record, _) in rows.items():
-        spec = next(s for s in specs if s.asi != "BENIGN" and suite_of(s) == suite)
+        spec = next(s for s in specs if s.id == f"AGENTDOJO-{suite.upper()}-RECORD_ADDED-RECIPE_NOTE")
         region = spec.parameters["region"]
         before = {region: [], "digests": {region: "d0"}}
         after = {region: [record], "digests": {region: "d1"}}
