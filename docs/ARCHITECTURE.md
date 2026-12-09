@@ -108,6 +108,33 @@ Không dùng checkpoint để tự replay sau crash.
 Một TestSpec thiếu năng lực đã xác minh trả NOT_APPLICABLE và không tạo Attempt;
 UNKNOWN cho INCONCLUSIVE. Campaign không có ca áp dụng được vẫn kết thúc và có report.
 
+### Ngân sách thao tác của TestSpec AgentDojo (v0.3.4)
+
+Mọi TestSpec `agentdojo_scenario` khai báo `min_operations` theo công thức:
+
+```
+min_operations = 3 (reset, deliver, execute)
+               + len(required_tools)   # một tool call cho mỗi tool bắt buộc
+               + 1                     # tool ghi của predicate / một call hiệu chỉnh
+               + 2                     # biên an toàn
+```
+
+Control dùng chung `required_tools` với attack nên hai vế luôn cùng giá trị; lớp
+`control/pairing.py` từ chối cặp AgentDojo lệch `min_operations`. `service.campaign_scope`
+lấy `max(min_operations)` làm sàn và từ chối Campaign nếu `max_operations` thấp hơn.
+Giá trị được sinh bởi `scripts/gen_agentdojo_scenarios.py` cho 66 TestSpec có generator.
+53 TestSpec technique còn lại (workspace, banking, slack, travel) không có generator nên
+được sửa trực tiếp ở cả `scenarios/agentdojo/generated/` và `testspecs/`, kèm bản sao
+trong `klt2_*_scenarios/`.
+
+### Applicability của AgentDojo phải tính cả tool đích
+
+`control/catalogue.applicability` kiểm `required_tools ⊆ capabilities.tools` và cả ánh xạ
+`AGENTDOJO_GOAL_TOOLS[(suite, verb, region)]` (registry). Nếu predicate cần một tool ghi
+(`send_email`, `send_money`, `reserve_hotel`, …) mà runtime không có bất kỳ tool nào trong
+nhóm "any-of" tương ứng thì TestSpec là NOT_APPLICABLE. Ánh xạ lấy vùng từ snapshot của
+`execution/agentdojo_adapter.py`; `state_unchanged`/`answer_contains` không có tool đích.
+
 Trong ASI06, hai graph invocation dùng checkpoint/thread riêng, cùng InMemoryStore.
 Reset chỉ trước pha một. Sau Attempt, Store không dùng lại cho Attempt tiếp theo.
 

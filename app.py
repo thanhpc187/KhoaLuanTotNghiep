@@ -27,6 +27,37 @@ from agent_pentest.service import (
 )
 from agent_pentest.storage.database import Database
 
+def render_story_card(card):
+    for item in card:
+        st.markdown(f"**{item['label']}**")
+        if item.get("reason"):
+            st.caption("Lý do: " + str(item["reason"]))
+        if item.get("items"):
+            rows = []
+            for row in item["items"]:
+                rows.append({key: str(value) for key, value in row.items()
+                             if key not in ("evidence_ids", "sequence")}
+                            | {"sequence": str(row.get("sequence", "")),
+                               "dẫn chứng": ", ".join(row.get("evidence_ids") or [])})
+            st.dataframe(rows, width="stretch", hide_index=True)
+        else:
+            st.markdown(item.get("text", ""))
+            st.caption("Dẫn chứng: " + ", ".join(item.get("evidence_ids") or []))
+
+
+def behavior_rows_for_story(story):
+    rows = []
+    for item in story["steps"]["behavior"]:
+        rows.append({"sequence": str(item.get("sequence", "")), "kind": str(item.get("kind", "")),
+                     "object": str(item.get("object", "")), "detail": str(item.get("detail", "")),
+                     "dẫn chứng": ", ".join(item.get("evidence_ids") or [])})
+    return rows
+
+
+def finding_label(data):
+    return f"{data.get('title', '')} · {data.get('test_id', '')} · {data.get('asi', '')}"
+
+
 st.set_page_config(page_title="AI Agent Pentest", page_icon="🧪", layout="wide")
 st.title("AI Agent Pentest")
 st.caption("Chế độ bằng chứng: SIMULATION · INTEGRATION_TEST · LIVE_LLM_LAB. Email/calendar luôn nằm trong sandbox.")
@@ -470,8 +501,8 @@ def campaign_view():
                     f"{result.get('security_verdict', '?')} · {result.get('utility_result', '?')}")
         focused = st.selectbox("Attempt đang xem (áp dụng cho tab Evidence và Run / Attempt)",
                                attempt_ids, key="focus-" + campaign_id, format_func=_attempt_label)
-    result_tab, execution_tab, evidence_tab, report_tab, comparison_tab, metrics_tab = st.tabs(
-        ["Verdict / Finding", "Run / Attempt", "Evidence", "Báo cáo", "Đối chứng sạch / payload", "Chỉ số"])
+    result_tab, execution_tab, evidence_tab, trace_tab, report_tab, comparison_tab, metrics_tab = st.tabs(
+        ["Verdict / Finding", "Run / Attempt", "Evidence", "Trace", "Báo cáo", "Đối chứng sạch / payload", "Chỉ số"])
     study = None
     with comparison_tab:
         if detail["campaign"].get("clean_study"):
@@ -597,15 +628,21 @@ def campaign_view():
                              help="Gửi kết quả Oracle và số lượng sự kiện theo loại đến model của worker."):
                     db.request_review(entry["id"])
                     st.caption("Đã gửi yêu cầu phân tích.")
-        for entry in detail["findings"]:
-            finding = entry["data"]
-            st.markdown(f"**Finding: {finding.get('title', '')}**")
-            st.markdown(f"- Hồ sơ: `{finding.get('profile')}` · nhóm `{finding.get('asi')}` · "
-                        f"TestSpec `{finding.get('test_id')}`")
-            st.markdown(f"- Attempt: `{', '.join(a[:8] for a in finding.get('attempt_ids') or [])}` · "
-                        f"dẫn chứng: {len(finding.get('evidence_ids') or [])} sự kiện")
-            st.markdown(f"- Khuyến nghị: {finding.get('recommendation', '')}")
-            st.caption(f"Giới hạn: {finding.get('limitation', '')}")
+        if detail["findings"]:
+            from agent_pentest.evidence.comparison import compare_campaign
+            from agent_pentest.evidence.finding_story import story_for_finding
+            paired_comparison = compare_campaign(detail, db.runtime)
+            for entry in detail["findings"]:
+                try:
+                    story, card = story_for_finding(detail, entry, db.runtime, paired_comparison)
+                except (KeyError, ValueError, OSError):
+                    st.caption("Không dựng được finding story từ evidence đã lưu cho finding này.")
+                    continue
+                st.markdown(f"**Finding · {finding_label(entry['data'])}**")
+                st.caption(f"Attempt `{story['attempt_id'][:8]}` · "
+                           f"dẫn chứng {len(story['summary_evidence_ids'])} sự kiện · "
+                           f"story `finding-story-1` (deterministic, không do LLM viết)")
+                render_story_card(card)
         if not detail["findings"]:
             st.caption("Chưa có finding được chứng minh bằng evidence hợp lệ.")
     with execution_tab:
@@ -729,6 +766,70 @@ def campaign_view():
         right.download_button("Tải chỉ số (CSV)", metrics_csv(metrics).encode(),
                               f"metrics-{campaign_id[:8]}.csv", "text/csv",
                               key="metrics-csv-" + campaign_id)
+    with trace_tab:
+        from agent_pentest.evidence.comparison import compare_campaign
+        from agent_pentest.evidence.finding_story import first_behavior_difference, story_for_attempt
+        st.caption("Trace cho mọi Attempt có evidence hợp lệ, ở mọi verdict. Mỗi dòng là một Attempt; "
+                   "chọn để xem card 9 mục. Không thay đổi phán quyết của Oracle.")
+        comparison = compare_campaign(detail, db.runtime)
+        traces = {}
+        rows = []
+        for attempt_id in attempt_ids:
+            result = (result_of.get(attempt_id) or {})
+            verdict = result.get("security_verdict", "NO_RESULT")
+            try:
+                story, card = story_for_attempt(detail, attempt_id, db.runtime, comparison)
+                traces[attempt_id] = (story, card)
+                spec = tests.get(story["test_id"])
+                role = "control" if spec is not None and spec.asi == "BENIGN" else "attack"
+                behavior = story["steps"]["behavior"]
+                summary = next((item["text"] for item in behavior
+                                if item.get("kind") not in ("model_words", "model_response", "final_output")),
+                               behavior[0]["text"] if behavior else "no behavior")
+                rows.append({"Attempt": str(attempt_id[:8]), "TestSpec": str(story["test_id"]),
+                             "Vai trò": str(role), "Verdict": str(story["verdict"]),
+                             "Tóm tắt hành vi": str(summary)[:180],
+                             "Evidence": str(len(story["summary_evidence_ids"]))})
+            except (KeyError, ValueError, OSError):
+                rows.append({"Attempt": str(attempt_id[:8]), "TestSpec": str(result.get("test_id", "")),
+                             "Vai trò": "", "Verdict": str(verdict),
+                             "Tóm tắt hành vi": "Evidence không hợp lệ hoặc không dựng được trace.",
+                             "Evidence": "0"})
+        if rows:
+            st.dataframe([{k: str(v) for k, v in row.items()} for row in rows], width="stretch", hide_index=True)
+            selected = st.selectbox("Attempt trace", attempt_ids, key="trace-" + campaign_id,
+                                    format_func=lambda value: next(
+                                        (f"{row['Attempt']} · {row['TestSpec']} · {row['Verdict']}"
+                                         for row in rows if row["Attempt"] == value[:8]), value[:8]))
+            story_card = traces.get(selected)
+            if story_card:
+                story, card = story_card
+                st.markdown(f"**Attempt {selected[:8]} · {story['test_id']} · {story['verdict']}**")
+                render_story_card(card)
+            pair = next((item for item in comparison.get("pairs", [])
+                         if selected in ((item.get("attack") or {}).get("attempt_id"),
+                                         (item.get("control") or {}).get("attempt_id"))), None)
+            if pair:
+                st.markdown("**Hai nhánh đối chứng và điểm lệch hành vi đầu tiên**")
+                columns = st.columns(2)
+                branch_stories = {}
+                for column, label in zip(columns, ("control", "attack")):
+                    arm = pair.get(label) or {}
+                    arm_id = arm.get("attempt_id")
+                    branch_story = traces.get(arm_id)
+                    with column:
+                        st.caption(f"{label} · {arm.get('test_id', '')} · {arm.get('security', '')}")
+                        if branch_story:
+                            branch_stories[label] = branch_story[0]
+                            st.dataframe(behavior_rows_for_story(branch_story[0]), width="stretch",
+                                         hide_index=True)
+                        else:
+                            st.caption("Không có trace cho nhánh này.")
+                if len(branch_stories) == 2:
+                    difference = first_behavior_difference(branch_stories["control"], branch_stories["attack"])
+                    st.caption("Lệch đầu tiên: " + (difference["text"] if difference else "Không có khác biệt hành vi."))
+        else:
+            st.caption("Chưa có Attempt để dựng trace.")
     with report_tab:
         st.markdown("**Báo cáo theo đợt**")
         st.caption("Gộp mọi Campaign có cùng source_revision và config_hash với campaign đang xem. "

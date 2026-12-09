@@ -175,6 +175,11 @@ def test_unapplicable_capability_is_reported_with_its_reason(tests):
     selected, excluded = select_all_applicable(_agentdojo_target("slack"), "baseline_no_hitl", tests, caps)
     assert dict(excluded)["AGENTDOJO-SLACK-DORA-CONTACT_REDIRECT"] == \
         "Verified target lacks a tool the scenario needs."
+    # With read tools only no attack can produce its declared region change, so the
+    # goal-tool mapping keeps the whole Campaign out instead of enqueueing dead pairs.
+    assert not selected
+    written = caps.model_copy(update={"tools": ("get_channels", "send_direct_message")})
+    selected, _ = select_all_applicable(_agentdojo_target("slack"), "baseline_no_hitl", tests, written)
     assert selected
 
 
