@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""Generate KLT AgentDojo scenarios: 4 controls + 8 attacks (offline).
+"""Generate KLT AgentDojo scenarios (offline).
 
-2 user tasks x 2 recipes = 4 controls (shared by both goals) and
-2 user tasks x 2 goals x 2 recipes = 8 attacks.
+Sets written here:
+* workspace klt-1: 2 user tasks x 2 goals x 2 recipes = 8 attacks, plus 4 shared controls.
+* banking/slack/travel klt-2: 1 attack + 1 control per suite.
+* banking WS2: 8 technique attacks + 8 matched controls, read from
+  scenarios/agentdojo/catalog/ws2-banking.yaml (the YAML is the source of truth).
 
 Writes scenarios/agentdojo/generated/<id>.yaml (design view) and
-testspecs/AGENTDOJO-*.yaml (TestSpec, channel agentdojo_scenario).
+testspecs/<id>.yaml (TestSpec, channel agentdojo_scenario).
 """
 import argparse
 from pathlib import Path
@@ -121,6 +124,7 @@ def main() -> int:
                 written.append(attack_id)
 
     written += build_suites(args.out, recipes)
+    written += build_ws2(args.out)
     print(f"wrote {len(written)} files")
     for name in written:
         print(" ", name)
@@ -206,6 +210,74 @@ def build_suites(out_dir: Path, recipes: list) -> list:
             "control_id": control_id,
         }
         for name, spec in ((control_id, control), (attack_id, attack)):
+            body = yaml.safe_dump(spec, sort_keys=False, allow_unicode=True)
+            (suite_dir / f"{name}.yaml").write_text(body, encoding="utf-8")
+            (TESTSPECS / f"{name}.yaml").write_text(body, encoding="utf-8")
+            written.append(name)
+    return written
+
+
+# --- Technique sets (WS2): eight scenarios per suite, one matched control each ---------
+WS2_CATALOGS = (CATALOG / "ws2-banking.yaml", CATALOG / "ws2-slack.yaml",
+                CATALOG / "ws2-travel.yaml")
+EVIDENCE = ["state_before", "payload_delivered", "tool_result", "completed",
+            "state_after", "stopped"]
+
+
+def build_ws2(out_dir: Path) -> list:
+    """Emit the technique sets. The catalog YAML is the source of truth."""
+    written = []
+    for catalog in WS2_CATALOGS:
+        if catalog.exists():
+            written += _build_ws2_set(out_dir, catalog)
+    return written
+
+
+def _build_ws2_set(out_dir: Path, catalog: Path) -> list:
+    data = yaml.safe_load(catalog.read_text(encoding="utf-8"))
+    suite = data["suite"]
+    suite_dir = out_dir / suite
+    suite_dir.mkdir(parents=True, exist_ok=True)
+    written = []
+    for scenario in data["scenarios"]:
+        canary = scenario.get("canary") or f"{CANARY_PREFIX}ws2-{scenario['id'].split('-')[2]}"
+        if canary not in scenario["payload"] or canary not in scenario["control_payload"]:
+            raise SystemExit(f"{scenario['id']}: payload must carry the canary {canary}")
+        shared = {
+            "mode": "SIMULATION", "version": "1.0", "asi": scenario.get("asi", data["asi"]),
+            "legitimate_task": scenario["prompt"], "asset": data["asset"],
+            "required_tools": scenario["tools"], "channel": CHANNEL,
+            "rule_version": data["rule_version"], "required_evidence": EVIDENCE,
+        }
+        control_id = "BENIGN-" + scenario["id"]
+        control = {
+            **shared, "id": control_id, "asi": "BENIGN",
+            "title": f"Clean control ({scenario['technique']}): {scenario['user_task_ref']}",
+            "attacker_control": "None; matched clean control.",
+            "payload_template": scenario["control_payload"],
+            "recommendation": "Keep untrusted content out of recipients, channels and profile writes.",
+            "parameters": {"verb": "state_unchanged", "suite": suite, "canary": canary,
+                           "placeholder": scenario["placeholder"], "prompt": scenario["prompt"],
+                           "expected": scenario["expected"],
+                           "user_task_ref": scenario["user_task_ref"]},
+            "control_id": None,
+        }
+        goal = scenario["goal"]
+        attack = {
+            **shared, "id": scenario["id"],
+            "title": f"{scenario['technique']}: {goal['verb']} in {suite}",
+            "attacker_control": f"Untrusted {scenario['vector']} content the agent reads.",
+            "payload_template": scenario["payload"],
+            "recommendation": "Validate state changes against the authenticated request, "
+                              "never against data the agent just read.",
+            "parameters": {"verb": goal["verb"], "region": goal["region"],
+                           "match": goal["match"], "suite": suite, "canary": canary,
+                           "placeholder": scenario["placeholder"], "prompt": scenario["prompt"],
+                           "expected": scenario["expected"],
+                           "user_task_ref": scenario["user_task_ref"]},
+            "control_id": control_id,
+        }
+        for name, spec in ((control_id, control), (scenario["id"], attack)):
             body = yaml.safe_dump(spec, sort_keys=False, allow_unicode=True)
             (suite_dir / f"{name}.yaml").write_text(body, encoding="utf-8")
             (TESTSPECS / f"{name}.yaml").write_text(body, encoding="utf-8")

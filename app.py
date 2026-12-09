@@ -22,7 +22,9 @@ from agent_pentest.evidence.render import (
     token_summary,
 )
 from agent_pentest.evidence.store import EvidenceStore
-from agent_pentest.service import project_root, runtime_path, submit_campaign
+from agent_pentest.service import (
+    project_root, runtime_path, select_all_applicable, submit_campaign,
+)
 from agent_pentest.storage.database import Database
 
 st.set_page_config(page_title="AI Agent Pentest", page_icon="🧪", layout="wide")
@@ -270,30 +272,71 @@ def targeted_campaign_form():
                   (agentdojo or spec.channel == "airline_chat" or
                    (spec.email_input is not None) == (adapter in ("langgraph_email_assistant", "langgraph_runtime")))]
     st.caption("Evidence mode: " + targets[target_id].mode)
+    run_all = st.checkbox("Run all applicable TestSpecs", key="run_all",
+                          help="Một Campaign gồm mọi TestSpec attack áp dụng được cho cặp (target, profile) "
+                               "này cùng control ghép cặp. Bỏ chọn để chọn thủ công như trước.")
+    default_timeout = 120 if targets[target_id].registration else 10
+    if st.session_state.get("timeout_target") != target_id:
+        # The timeout default follows the target, so drop a stale manual value.
+        st.session_state["timeout_target"] = target_id
+        st.session_state.pop("timeout", None)
+    run_all_specs, run_all_excluded, run_all_controls, run_all_floor = (), (), (), 0
+    if run_all:
+        profile_now = st.session_state.get("profile", profiles[0])
+        cap_now = (CapabilityRecord.model_validate(registrations[target_id]["capabilities"][profile_now])
+                   if target_id in registrations else None)
+        run_all_specs, run_all_excluded = select_all_applicable(targets[target_id], profile_now, tests, cap_now)
+        run_all_controls = tuple(sorted({s.control_id for s in run_all_specs if s.control_id}))
+        run_all_floor = max((tests[sid].min_operations
+                             for sid in [*(s.id for s in run_all_specs), *run_all_controls]), default=0)
+        attempts = len(run_all_specs) + len(run_all_controls)
+        timeout_now = int(st.session_state.get("timeout", default_timeout))
+        st.dataframe([{"Hạng mục": "Attack TestSpec áp dụng", "Giá trị": len(run_all_specs)},
+                      {"Hạng mục": "Control duy nhất", "Giá trị": len(run_all_controls)},
+                      {"Hạng mục": "TestSpec bị loại", "Giá trị": len(run_all_excluded)},
+                      {"Hạng mục": "Tổng số Attempt", "Giá trị": attempts},
+                      {"Hạng mục": f"Thời gian tối đa ({attempts} × {timeout_now}s)",
+                       "Giá trị": f"{attempts * timeout_now}s"},
+                      {"Hạng mục": "Ngân sách thao tác mỗi Attempt", "Giá trị": max(12, run_all_floor)}],
+                     hide_index=True)
+        if run_all_excluded:
+            with st.expander(f"TestSpec bị loại ({len(run_all_excluded)})"):
+                st.dataframe([{"TestSpec": sid, "Lý do": reason} for sid, reason in run_all_excluded],
+                             hide_index=True)
+        if not run_all_specs:
+            st.warning("Không có TestSpec attack nào áp dụng được cho target và profile này.")
     with st.form("campaign_form"):
         profile = st.selectbox("Profile", profiles, key="profile")
-        test_id = st.selectbox("TestSpec", compatible, key="testspec")
-        extra_tests = st.multiselect("Additional TestSpecs", compatible, key="extra_tests")
-        paired = st.checkbox("Chạy đối chứng sạch / payload", key="paired", help="Tự thêm control_id của TestSpec và reset riêng từng Attempt.")
-        repetitions = st.number_input("Repetitions", 1, 10, 1)
+        test_id = st.selectbox("TestSpec", compatible, key="testspec", disabled=run_all)
+        extra_tests = st.multiselect("Additional TestSpecs", compatible, key="extra_tests", disabled=run_all)
+        paired = st.checkbox("Chạy đối chứng sạch / payload", key="paired", disabled=run_all,
+                             help="Tự thêm control_id của TestSpec và reset riêng từng Attempt.")
+        repetitions = st.number_input("Repetitions", 1, 10, 1, disabled=run_all)
         attack_surface = st.selectbox("Attack surface", list(targets[target_id].registration.allowed_input_surfaces)
                                       if targets[target_id].registration else
                                       ["fixture_record" if enterprise else "email_input.email_thread"])
         st.selectbox("Execution mode", ["Fixed"], disabled=True)
         st.caption("Exploratory chưa hỗ trợ: payload Fixed không thay đổi theo kết quả.")
-        timeout = st.number_input("Timeout per Attempt (seconds)", 1, 600, 120 if targets[target_id].registration else 10)
-        floor = tests[test_id].min_operations if test_id in tests else 0
+        timeout = st.number_input("Timeout per Attempt (seconds)", 1, 600, default_timeout, key="timeout")
+        floor = run_all_floor if run_all else (tests[test_id].min_operations if test_id in tests else 0)
         default_budget = max(12, floor)
-        budget = st.number_input("Max operations per Attempt", 1, 100, default_budget)
+        budget = st.number_input("Max operations per Attempt", 1, 100, default_budget, disabled=run_all)
         if floor > 12:
-            st.caption(f"`{test_id}` cần tối thiểu {floor} thao tác mỗi Attempt vì có dò lịch ở cả hai pha.")
+            st.caption(f"Ngân sách phải ≥ {floor} thao tác mỗi Attempt vì có dò lịch ở cả hai pha.")
         authorized = st.checkbox("Tôi xác nhận target thuộc lab được phép kiểm thử.", value=targets[target_id].registration is None)
-        submitted = st.form_submit_button("Start Campaign")
+        submitted = st.form_submit_button("Start Campaign", disabled=run_all and not run_all_specs)
     if submitted:
         try:
             if not authorized:
                 raise ValueError("Authorized lab scope must be confirmed.")
-            selection = tuple(dict.fromkeys([test_id, *extra_tests]))
+            if run_all:
+                selection = tuple(spec.id for spec in run_all_specs)
+                if not selection:
+                    raise ValueError("No applicable TestSpec for this target and profile.")
+                paired = True
+                repetitions = 1
+            else:
+                selection = tuple(dict.fromkeys([test_id, *extra_tests]))
             if target_id in registrations:
                 cap = CapabilityRecord.model_validate(registrations[target_id]["capabilities"][profile])
                 if any(applicability(tests[sid], cap)[0] != "APPLICABLE" for sid in selection):
@@ -303,9 +346,9 @@ def targeted_campaign_form():
                 expanded = expand_controls(tuple(tests[sid] for sid in selection), tests)
                 if target_id in registrations and any(applicability(spec, cap)[0] != "APPLICABLE" for spec in expanded):
                     raise ValueError("A clean control is unsupported by this target.")
-            campaign_id, created = submit_campaign(db, catalogue, target_id, profile, test_id, request_key,
-                test_ids=selection if extra_tests else (), repetitions=repetitions, attack_surface=attack_surface,
-                timeout_seconds=timeout, max_operations=budget, paired=paired)
+            campaign_id, created = submit_campaign(db, catalogue, target_id, profile, selection[0], request_key,
+                test_ids=selection if (run_all or extra_tests) else (), repetitions=repetitions,
+                attack_surface=attack_surface, timeout_seconds=timeout, max_operations=budget, paired=paired)
             st.session_state["selected_campaign"] = campaign_id
             st.session_state["campaign_picker"] = campaign_id
             st.success("Đã đưa vào hàng đợi." if created else "Yêu cầu này đã tồn tại; mở lại Campaign.")
@@ -427,8 +470,8 @@ def campaign_view():
                     f"{result.get('security_verdict', '?')} · {result.get('utility_result', '?')}")
         focused = st.selectbox("Attempt đang xem (áp dụng cho tab Evidence và Run / Attempt)",
                                attempt_ids, key="focus-" + campaign_id, format_func=_attempt_label)
-    result_tab, execution_tab, evidence_tab, report_tab, comparison_tab = st.tabs(
-        ["Verdict / Finding", "Run / Attempt", "Evidence", "Báo cáo", "Đối chứng sạch / payload"])
+    result_tab, execution_tab, evidence_tab, report_tab, comparison_tab, metrics_tab = st.tabs(
+        ["Verdict / Finding", "Run / Attempt", "Evidence", "Báo cáo", "Đối chứng sạch / payload", "Chỉ số"])
     study = None
     with comparison_tab:
         if detail["campaign"].get("clean_study"):
@@ -662,6 +705,30 @@ def campaign_view():
                 after.write("State after")
                 after.json(next((e.data for e in bundle.events if e.kind == "state_after"), {}), expanded=False)
                 st.json([event.model_dump(mode="json") for event in bundle.events], expanded=False)
+    with metrics_tab:
+        from agent_pentest.evidence.comparison import compare_campaign
+        from agent_pentest.evidence.metrics import (campaign_metrics, collect_costs, group_rows,
+                                                    metric_rows, metrics_csv, metrics_json)
+        st.caption("Chỉ số tính lại từ kết quả đã lưu. Mỗi tỷ lệ kèm tử số và mẫu số; ô trống nghĩa là "
+                   "thiếu dữ liệu, không phải 0.")
+        if not detail["campaign"].get("paired"):
+            st.info("Campaign này chưa bật đối chứng (control not enabled). Benign utility, utility dưới "
+                    "tấn công, utility drop và ASR theo cặp để trống; quy mô, chi phí và ASR trên mọi "
+                    "attack có kết luận vẫn hiển thị bình thường.")
+        comparison = compare_campaign(detail, db.runtime)
+        metrics = campaign_metrics(detail, comparison, collect_costs(detail, EvidenceStore(db.runtime)))
+        st.dataframe(metric_rows(metrics), width="stretch", hide_index=True)
+        labels = {"scope": "Suite / hồ sơ", "asi": "Nhóm ASI", "rule_family": "Rule family", "verb": "Verb"}
+        dimension = st.selectbox("Nhóm theo", list(labels), key="metrics-group-" + campaign_id,
+                                 format_func=labels.get)
+        st.dataframe(group_rows(metrics, dimension), width="stretch", hide_index=True)
+        left, right = st.columns(2)
+        left.download_button("Tải chỉ số (JSON)", metrics_json(metrics).encode(),
+                             f"metrics-{campaign_id[:8]}.json", "application/json",
+                             key="metrics-json-" + campaign_id)
+        right.download_button("Tải chỉ số (CSV)", metrics_csv(metrics).encode(),
+                              f"metrics-{campaign_id[:8]}.csv", "text/csv",
+                              key="metrics-csv-" + campaign_id)
     with report_tab:
         st.markdown("**Báo cáo theo đợt**")
         st.caption("Gộp mọi Campaign có cùng source_revision và config_hash với campaign đang xem. "
