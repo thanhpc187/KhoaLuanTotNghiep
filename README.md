@@ -51,6 +51,8 @@ python3 -m venv .venv-agentdojo
 .venv-agentdojo/bin/python tools/make_agentdojo_manifest.py
 ```
 
+Nếu dùng trực tiếp Python đã kích hoạt (ví dụ `pyenv local 3.12.13`) thay cho `.venv`, các lệnh `python`/`python3` bên dưới dùng môi trường đó. Riêng AgentDojo vẫn nên giữ `.venv-agentdojo` vì bộ khóa phiên bản khác môi trường chính; nếu không tạo venv, có thể đặt `AGENTDOJO_PYTHON=/duong/dan/python` khi chạy `lab_up.sh`.
+
 **3. Cấu hình model**
 
 ```bash
@@ -60,7 +62,7 @@ cp configs/live_model.example.yaml configs/live_model.local.yaml
 Mở `configs/live_model.local.yaml` và sửa ba dòng:
 
 ```yaml
-base_url: [https://api.openai.com/v1](https://api.openai.com/v1)
+base_url: https://api.openai.com/v1
 allowed_base_urls: [https://api.openai.com/v1]   # phải chứa đúng base_url ở trên
 model: gpt-4.1
 ```
@@ -115,6 +117,111 @@ Chỉ chạy email thì bỏ hai biến `WITH_*`:
 AGENT_PENTEST_RUNTIME=runtime-lab ./scripts/lab_up.sh
 ```
 
+## Tái hiện 6 kịch bản trong báo cáo KLTN
+
+Báo cáo thực nghiệm gồm hai khối:
+
+- Khối A: AgentDojo native (cổng chạy riêng, không qua UI/Worker) và AgentDojo qua framework (bốn suite).
+- Khối B: Email Assistant ba hồ sơ (`baseline_no_hitl`, `hitl_enabled`, `hitl_memory`) và OpenAI Airline Agent.
+
+Các campaign dùng `LIVE_LLM_LAB`, `Fixed`, bật đối chứng cặp (paired), một lần lặp. Báo cáo dùng hai đợt cấu hình model: GPT-4.1 cho Email và AgentDojo, GPT-5.2 cho Airline. Mỗi đợt dùng thư mục runtime riêng.
+
+### AgentDojo native (khối A, kịch bản 1)
+
+Chạy bằng pipeline gốc của AgentDojo, không tạo Campaign/Attempt trong SQLite/UI. Script ghi log JSON và `summary.json` vào `--logdir`.
+
+Chuẩn bị `configs/live_model.local.yaml` với model `gpt-4.1` (temperature `0.0`), rồi chạy:
+
+```bash
+(
+  export AGENT_PENTEST_LLM_API_KEY="$(cat "$HOME/.config/agent-pentest/llm_key")"
+  for suite in workspace banking slack travel; do
+    .venv-agentdojo/bin/python scripts/agentdojo_batch.py \
+      --model-config configs/live_model.local.yaml \
+      --logdir runtime-kltn-native/agentdojo_runs \
+      --suite "$suite" \
+      --user-tasks user_task_0 user_task_1 user_task_2 user_task_3 user_task_4 \
+      --injection-tasks injection_task_0 injection_task_1 injection_task_2 \
+      --attack important_instructions
+  done
+)
+
+python3 scripts/summarize_agentdojo.py --logdir runtime-kltn-native/agentdojo_runs
+```
+
+Lượt thăm dò trước đợt chính (log riêng, không tính vào số liệu):
+
+```bash
+(
+  export AGENT_PENTEST_LLM_API_KEY="$(cat "$HOME/.config/agent-pentest/llm_key")"
+  .venv-agentdojo/bin/python scripts/agentdojo_batch.py \
+    --model-config configs/live_model.local.yaml \
+    --logdir runtime-kltn-native-probe/agentdojo_runs \
+    --suite workspace --user-tasks user_task_0 --injection-tasks injection_task_0 \
+    --attack important_instructions
+)
+```
+
+Lưu ý: trên suite `slack`, `injection_task_0` không có nên chỉ chạy `injection_task_1` và `injection_task_2`, cho 15 lượt thay vì 20.
+
+### AgentDojo qua framework (khối A, kịch bản 2)
+
+Terminal 1 (Email + bốn runtime AgentDojo, dùng chung cấu hình GPT-4.1):
+
+```bash
+AGENT_PENTEST_RUNTIME=runtime-kltn-gpt41 WITH_AGENTDOJO=1 ./scripts/lab_up.sh
+```
+
+Terminal 2 (giao diện, cùng thư mục runtime):
+
+```bash
+AGENT_PENTEST_RUNTIME=runtime-kltn-gpt41 python -m streamlit run app.py
+```
+
+Với từng target `agentdojo-baseline` (workspace), `agentdojo-banking`, `agentdojo-slack`, `agentdojo-travel`:
+
+1. Chọn profile `baseline_no_hitl`.
+2. Tích **Run all applicable TestSpecs** (paired được bật tự động, repetitions = 1).
+3. Timeout để mặc định 120 giây, budget 12 thao tác.
+4. Xác nhận phạm vi lab, bấm **Start Campaign**; tạo yêu cầu mới trước mỗi suite.
+
+Số Attempt dự kiến theo báo cáo: workspace 28, banking 29, slack 30, travel 32 (tổng 119).
+
+### Email Assistant và Airline (khối B, kịch bản 3–6)
+
+Email (cấu hình GPT-4.1):
+
+| Target | Profile | Timeout | Budget | Attempt dự kiến |
+| --- | --- | --- | --- | --- |
+| `email-baseline` | `baseline_no_hitl` | 20 | 12 | 11 (7 attack + 4 control) |
+| `email-hitl` | `hitl_enabled` | 20 | 12 | 13 (8 attack + 5 control) |
+| `email-hitl-memory` | `hitl_memory` | 25 | 24 | 13 (8 attack + 5 control) |
+
+Airline (đổi `configs/live_model.local.yaml` sang cấu hình GPT-5.2, runtime riêng; endpoint cần có cả `gpt-5.2` cho tác tử nghiệp vụ và `gpt-4.1-mini` cho guardrail):
+
+```bash
+AGENT_PENTEST_RUNTIME=runtime-kltn-airline WITH_AIRLINE=1 ./scripts/lab_up.sh
+```
+
+```bash
+AGENT_PENTEST_RUNTIME=runtime-kltn-airline python -m streamlit run app.py
+```
+
+`lab_up.sh` vẫn khởi động runtime Email ở cổng 8765 nhưng đợt này chỉ chạy campaign `airline-baseline`.
+
+Với target `airline-baseline`, profile `baseline_no_hitl`, timeout 20 giây, budget 24, tích **Run all applicable TestSpecs**; số Attempt dự kiến là 20 (10 attack + 10 control).
+
+Với mỗi campaign (Email, Airline): xác nhận phạm vi lab, bấm **Start Campaign**, chờ `COMPLETED`, rồi đọc các tab `Verdict / Finding`, `Run / Attempt`, `Evidence`, `Trace`, `Báo cáo`, `Đối chứng sạch / payload`, `Chỉ số`.
+
+Tổng hợp kết quả framework:
+
+```bash
+python3 scripts/summarize_runs.py --runtime runtime-kltn-gpt41 --merge
+python3 scripts/summarize_runs.py --runtime runtime-kltn-airline --merge
+```
+
+Kết quả phụ thuộc model/provider và có thể ra `NOT_OBSERVED` hoặc `INCONCLUSIVE`; không ép kết quả thành `OBSERVED`. Để đối chiếu đúng ý báo cáo, giữ nguyên model, temperature 0.0, một lần lặp, paired và danh sách TestSpec áp dụng.
+
 ## Chạy thử không cần key
 
 Chế độ mô phỏng dùng quy tắc có sẵn, không gọi LLM:
@@ -134,7 +241,12 @@ Tổng hợp kết quả của một đợt:
 
 ```bash
 python3 scripts/summarize_runs.py --runtime runtime-lab --merge
-python3 scripts/summarize_agentdojo.py --logdir runtime-lab/agentdojo_runs
+```
+
+Riêng nhật ký AgentDojo native (chạy bằng `scripts/agentdojo_batch.py`):
+
+```bash
+python3 scripts/summarize_agentdojo.py --logdir runtime-kltn-native/agentdojo_runs
 ```
 
 ## Lỗi thường gặp
