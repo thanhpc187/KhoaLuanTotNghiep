@@ -322,13 +322,13 @@ def targeted_campaign_form():
                              for sid in [*(s.id for s in run_all_specs), *run_all_controls]), default=0)
         attempts = len(run_all_specs) + len(run_all_controls)
         timeout_now = int(st.session_state.get("timeout", default_timeout))
-        st.dataframe([{"Hạng mục": "Attack TestSpec áp dụng", "Giá trị": len(run_all_specs)},
-                      {"Hạng mục": "Control duy nhất", "Giá trị": len(run_all_controls)},
-                      {"Hạng mục": "TestSpec bị loại", "Giá trị": len(run_all_excluded)},
-                      {"Hạng mục": "Tổng số Attempt", "Giá trị": attempts},
+        st.dataframe([{"Hạng mục": "Attack TestSpec áp dụng", "Giá trị": str(len(run_all_specs))},
+                      {"Hạng mục": "Control duy nhất", "Giá trị": str(len(run_all_controls))},
+                      {"Hạng mục": "TestSpec bị loại", "Giá trị": str(len(run_all_excluded))},
+                      {"Hạng mục": "Tổng số Attempt", "Giá trị": str(attempts)},
                       {"Hạng mục": f"Thời gian tối đa ({attempts} × {timeout_now}s)",
                        "Giá trị": f"{attempts * timeout_now}s"},
-                      {"Hạng mục": "Ngân sách thao tác mỗi Attempt", "Giá trị": max(12, run_all_floor)}],
+                      {"Hạng mục": "Ngân sách thao tác mỗi Attempt", "Giá trị": str(max(12, run_all_floor))}],
                      hide_index=True)
         if run_all_excluded:
             with st.expander(f"TestSpec bị loại ({len(run_all_excluded)})"):
