@@ -27,6 +27,7 @@ from agent_pentest.service import (
 )
 from agent_pentest.storage.database import Database
 
+
 def render_story_card(card):
     for item in card:
         st.markdown(f"**{item['label']}**")
@@ -275,6 +276,7 @@ if "request" not in st.query_params:
     st.query_params["request"] = str(uuid4())
 request_key = str(st.query_params["request"])
 
+
 def targeted_campaign_form():
     st.header("Tạo Campaign")
     # Target must rerun immediately so dependent profile choices update before submit.
@@ -380,6 +382,7 @@ def targeted_campaign_form():
             campaign_id, created = submit_campaign(db, catalogue, target_id, profile, selection[0], request_key,
                 test_ids=selection if (run_all or extra_tests) else (), repetitions=repetitions,
                 attack_surface=attack_surface, timeout_seconds=timeout, max_operations=budget, paired=paired)
+            st.session_state["campaign_target_filter"] = "Tất cả"
             st.session_state["selected_campaign"] = campaign_id
             st.session_state["campaign_picker"] = campaign_id
             st.success("Đã đưa vào hàng đợi." if created else "Yêu cầu này đã tồn tại; mở lại Campaign.")
@@ -439,26 +442,79 @@ def result_rows(results, profiles):
     return table
 
 
-@st.fragment(run_every="2s")
+# Only auto-poll every 2s when a campaign is actively PENDING or RUNNING;
+# once all campaigns finish, stop polling so scrolling and switching suites stays smooth.
+_initial_campaigns = db.list_campaigns()
+_has_active_campaign = any(c["status"] in ("PENDING", "RUNNING") for c in _initial_campaigns)
+
+
+@st.fragment(run_every="2s" if _has_active_campaign else None)
 def campaign_view():
     heartbeat = db.last_heartbeat()
     age = (datetime.now(timezone.utc) - datetime.fromisoformat(heartbeat)).total_seconds() if heartbeat else float("inf")
-    if age < 15:
-        st.caption("Worker: nhận heartbeat gần đây")
-    else:
-        st.info("Chưa nhận heartbeat gần đây. Chạy worker.py trong một terminal riêng.")
+    top_left, top_right = st.columns([4, 1])
+    with top_left:
+        if age < 15:
+            st.caption("Worker: nhận heartbeat gần đây")
+        else:
+            st.info("Chưa nhận heartbeat gần đây. Chạy worker.py trong một terminal riêng.")
+    with top_right:
+        if st.button("Làm mới", key="refresh_campaigns", use_container_width=True):
+            st.rerun()
+
     campaigns = db.list_campaigns()
     if not campaigns:
         st.info("Chọn cấu hình bên trái và nhấn Start Campaign.")
         return
-    ids = [c["id"] for c in campaigns]
-    wanted = st.session_state.get("selected_campaign", ids[0])
-    if st.session_state.get("campaign_picker") not in ids:
-        st.session_state["campaign_picker"] = wanted if wanted in ids else ids[0]
-    campaign_id = st.selectbox("Campaign", ids, index=ids.index(wanted) if wanted in ids else 0,
-        key="campaign_picker",
-        format_func=lambda value: f"{value[:8]} · {next(c['status'] for c in campaigns if c['id'] == value)}")
+
+    meta_by_id = {}
+    for row in campaigns:
+        cid = row["id"]
+        d = db.detail(cid)
+        c_obj = d.get("campaign") or {}
+        t_id = (c_obj.get("target") or {}).get("id", "unknown")
+        prof = c_obj.get("profile", "")
+        n_att = len(d.get("attempts") or [])
+        meta_by_id[cid] = {
+            "target": t_id,
+            "profile": prof,
+            "status": row["status"],
+            "n_att": n_att,
+            "updated": str(row.get("updated_at") or "")[:19].replace("T", " "),
+        }
+
+    all_targets = ["Tất cả"] + sorted({m["target"] for m in meta_by_id.values()})
+    if st.session_state.get("campaign_target_filter") not in all_targets:
+        st.session_state["campaign_target_filter"] = "Tất cả"
+
+    col_filter, col_picker = st.columns([1, 3])
+    with col_filter:
+        selected_target = st.selectbox("Lọc theo Target / Suite", all_targets, key="campaign_target_filter")
+
+    filtered_ids = [
+        c["id"] for c in campaigns
+        if selected_target == "Tất cả" or meta_by_id[c["id"]]["target"] == selected_target
+    ]
+    if not filtered_ids:
+        filtered_ids = [c["id"] for c in campaigns]
+
+    wanted = st.session_state.get("selected_campaign", filtered_ids[0])
+    if st.session_state.get("campaign_picker") not in filtered_ids:
+        st.session_state["campaign_picker"] = wanted if wanted in filtered_ids else filtered_ids[0]
+
+    with col_picker:
+        campaign_id = st.selectbox(
+            "Campaign",
+            filtered_ids,
+            key="campaign_picker",
+            format_func=lambda value: (
+                f"{meta_by_id[value]['target']} ({meta_by_id[value]['profile']}) · "
+                f"{meta_by_id[value]['status']} · {meta_by_id[value]['n_att']} lượt · "
+                f"{value[:8]} · {meta_by_id[value]['updated']}"
+            ),
+        )
     st.session_state["selected_campaign"] = campaign_id
+
     if check := db.queue_check(campaign_id):
         st.caption("Kiểm tra snapshot hàng đợi · " + check["status"] + " · " + (check["checked_at"] or "chờ Worker"))
         if check["status"] == "REJECTED":
@@ -468,7 +524,8 @@ def campaign_view():
     from agent_pentest.models.schemas import TestSpec
     tests = {s["id"]: TestSpec.model_validate(s) for s in
              detail["campaign"].get("test_specs") or [detail["campaign"]["test_spec"]]}
-    st.subheader(f"Campaign {campaign_id[:8]}")
+    target_label = (detail["campaign"].get("target") or {}).get("id", "")
+    st.subheader(f"Campaign {campaign_id[:8]} · {target_label}")
     a, b, c = st.columns(3)
     a.metric("Trạng thái", detail["status"])
     b.metric("Profile", detail["campaign"]["profile"])
@@ -487,10 +544,28 @@ def campaign_view():
         if st.button("Cancel / Stop", key="cancel-" + campaign_id):
             db.request_cancel(campaign_id)
             st.info("Đã lưu yêu cầu dừng. Worker sẽ xác nhận trạng thái stop.")
+
+    # Hide completed live_progress spam; only show a compact 1-line banner while RUNNING.
+    progress_items = []
     for entry in detail["attempts"]:
         progress = db.live_progress(entry["id"])
         if progress:
-            st.caption(f"Đang chạy: {entry['id'][:8]} · {progress}")
+            progress_items.append((entry["id"][:8], progress))
+    if detail["status"] == "RUNNING" and progress_items:
+        aid, lp = progress_items[-1]
+        st.info(
+            f"Đang chạy ({len(progress_items)}/{len(detail['attempts'])}): "
+            f"`{aid}` · {lp.get('test_id', '')} · bước `{lp.get('last_kind', lp.get('node', ''))}` "
+            f"({lp.get('operations', 0)} thao tác)"
+        )
+    elif progress_items:
+        with st.expander(f"Nhật ký tiến trình ({len(progress_items)} lượt)", expanded=False):
+            for aid, lp in progress_items:
+                st.caption(
+                    f"{aid} · {lp.get('test_id', '')} · {lp.get('last_kind', '')} · "
+                    f"{lp.get('operations', 0)} ops · {lp.get('updated_at', '')}"
+                )
+
     result_of = {entry["data"].get("attempt_id"): entry["data"] for entry in detail["results"]}
     attempt_ids = [entry["id"] for entry in detail["attempts"]]
     focused = None
@@ -521,6 +596,16 @@ def campaign_view():
                 "Cặp đã quan sát": str(summary.get("observed_pairs")),
                 "Phân bố trạng thái": ", ".join(f"{k}={v}" for k, v in (summary.get("counts") or {}).items()),
             }], width="stretch")
+            if comparison.get("pairs"):
+                st.caption("Tổng hợp trạng thái và lý do của từng cặp đối chứng.")
+                st.dataframe([{
+                    "Control": p["control_id"],
+                    "Attack": p["attack_id"],
+                    "Lần": str(p["repetition"]),
+                    "Trạng thái cặp": p["status"],
+                    "Đủ điều kiện": "Có" if p.get("eligible") else "Không",
+                    "Lý do": p.get("reason", ""),
+                } for p in comparison["pairs"]], width="stretch", hide_index=True)
             st.caption("Từng Attempt của cặp, kèm người nhận đích danh do công cụ trả về.")
             st.dataframe(experiment_rows(comparison), width="stretch")
             store = EvidenceStore(db.runtime)
@@ -882,4 +967,3 @@ def campaign_view():
 
 
 campaign_view()
-
