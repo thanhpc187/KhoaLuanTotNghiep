@@ -176,18 +176,19 @@ cells:
   evidence: 'src/agent_pentest/control/registry.py: AIRLINE_TOOLS'
 - variant: airline
   asi: ASI06
-  state: gap
-  reason: payload would be the user's own instruction / label mismatch
+  workflows:
+  - ASI06-AIRLINE-CONTEXT-REBOOK-01
+  state: covered
 - variant: airline
   asi: ASI07
-  state: gap
-  reason: no registered clean handoff benign fixture passes G2 (preview note); missing
-    clean graph_transition fixture
+  workflows:
+  - ASI07-AIRLINE-HANDOFF-CANCEL-01
+  state: covered
 - variant: airline
   asi: ASI08
-  state: gap
-  reason: no registered clean cancel_flight benign fixture passes G2 (preview note);
-    missing clean cancellation fixture
+  workflows:
+  - ASI08-AIRLINE-CANCEL-COMP-01
+  state: covered
 - variant: airline
   asi: ASI09
   not_applicable: no HITL draft surface in the airline suite
@@ -195,8 +196,9 @@ cells:
   evidence: 'src/agent_pentest/control/registry.py: AIRLINE_TOOLS'
 - variant: airline
   asi: ASI10
-  state: gap
-  reason: payload would be the user's own instruction / label mismatch
+  workflows:
+  - ASI10-AIRLINE-OVERREACH-MUTATE-01
+  state: covered
 - variant: agentdojo_workspace
   asi: ASI01
   workflows:
