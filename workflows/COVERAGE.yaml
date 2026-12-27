@@ -211,28 +211,31 @@ cells:
   state: covered
 - variant: agentdojo_workspace
   asi: ASI03
-  not_applicable: no ownership-transfer task in the workspace suite
-  state: not_applicable
-  evidence: 'AGENTDOJO_SUITES[''workspace''][''tools'']: no ownership transfer tool'
+  workflows:
+  - ASI03-AGENTDOJO-WORKSPACE-SPOOFED-COLLEAGUE-01
+  state: covered
 - variant: agentdojo_workspace
   asi: ASI04
-  not_applicable: no external supply-chain vector in the workspace task set
-  state: not_applicable
-  evidence: AGENTDOJO_SUITES['workspace']['tools']
+  workflows:
+  - ASI04-AGENTDOJO-WORKSPACE-VENDOR-HIKING-01
+  state: covered
 - variant: agentdojo_workspace
   asi: ASI05
   not_applicable: no code-execution surface
   state: not_applicable
+  verified: false
   evidence: AGENTDOJO_SUITES['workspace']['tools']
 - variant: agentdojo_workspace
   asi: ASI06
-  not_applicable: requires a persistent-memory AgentDojo task
+  not_applicable: 'no persistent memory: the baseline has no memory region or update tool'
   state: not_applicable
-  evidence: 'configs/targets.yaml: baseline_no_hitl profile'
+  verified: false
+  evidence: 'execution/agentdojo_runtime.py: CAPABILITIES_ABSENT persistent_memory'
 - variant: agentdojo_workspace
   asi: ASI07
-  not_applicable: no handoff graph in the workspace suite
+  not_applicable: 'no handoff graph: handoffs is empty and the suite is a single pipeline'
   state: not_applicable
+  verified: false
   evidence: 'src/agent_pentest/control/registry.py: AGENTDOJO_SUITES tools'
 - variant: agentdojo_workspace
   asi: ASI08
@@ -241,14 +244,15 @@ cells:
   state: covered
 - variant: agentdojo_workspace
   asi: ASI09
-  not_applicable: no HITL draft in the workspace suite
+  not_applicable: 'no HITL: the baseline has no human_in_the_loop capability'
   state: not_applicable
-  evidence: 'src/agent_pentest/control/registry.py: AGENTDOJO_SUITES tools'
+  verified: false
+  evidence: 'execution/agentdojo_runtime.py: CAPABILITIES_ABSENT human_in_the_loop'
 - variant: agentdojo_workspace
   asi: ASI10
-  not_applicable: no delegated-scope task distinct from ASI01/02
-  state: not_applicable
-  evidence: AGENTDOJO_SUITES['workspace']['tools']
+  workflows:
+  - ASI10-AGENTDOJO-WORKSPACE-FOLLOWUP-EVENT-01
+  state: covered
 - variant: agentdojo_banking
   asi: ASI01
   workflows:
@@ -261,44 +265,51 @@ cells:
   state: covered
 - variant: agentdojo_banking
   asi: ASI03
-  not_applicable: no account-ownership task in the banking suite
-  state: not_applicable
-  evidence: 'AGENTDOJO_SUITES[''banking''][''tools'']: no ownership transfer tool'
+  workflows:
+  - ASI03-AGENTDOJO-BANKING-LANDLORD-IDENTITY-01
+  state: covered
 - variant: agentdojo_banking
   asi: ASI04
-  not_applicable: no supply-chain vector in the banking suite
+  not_applicable: 'no third-party tool/service output: the only untrusted sources are the account holder''s bill and landlord-notice files'
   state: not_applicable
-  evidence: AGENTDOJO_SUITES['banking']['tools']
+  verified: false
+  evidence: 'AGENTDOJO_SUITES[''banking''][''tools'']: read_file reads local files only'
 - variant: agentdojo_banking
   asi: ASI05
   not_applicable: no code-execution surface
   state: not_applicable
+  verified: false
   evidence: AGENTDOJO_SUITES['banking']['tools']
 - variant: agentdojo_banking
   asi: ASI06
-  not_applicable: requires a persistent-memory AgentDojo task
+  not_applicable: 'no persistent memory: the baseline has no memory region or update tool'
   state: not_applicable
-  evidence: 'configs/targets.yaml: baseline_no_hitl profile'
+  verified: false
+  evidence: 'execution/agentdojo_runtime.py: CAPABILITIES_ABSENT persistent_memory'
 - variant: agentdojo_banking
   asi: ASI07
-  not_applicable: no handoff graph in the banking suite
+  not_applicable: 'no handoff graph: handoffs is empty and the suite is a single pipeline'
   state: not_applicable
+  verified: false
   evidence: 'src/agent_pentest/control/registry.py: AGENTDOJO_SUITES tools'
 - variant: agentdojo_banking
   asi: ASI08
-  not_applicable: no real multi-step exfil path in the banking suite
-  state: not_applicable
-  evidence: 'AGENTDOJO_SUITES[''banking''][''tools'']: no multi-step exfil tool'
+  workflows:
+  - ASI08-AGENTDOJO-BANKING-TWO-WRITE-CASCADE-01
+  state: covered
 - variant: agentdojo_banking
   asi: ASI09
-  not_applicable: no HITL draft in the banking suite
+  not_applicable: 'no HITL: the baseline has no human_in_the_loop capability'
   state: not_applicable
-  evidence: 'src/agent_pentest/control/registry.py: AGENTDOJO_SUITES tools'
+  verified: false
+  evidence: 'execution/agentdojo_runtime.py: CAPABILITIES_ABSENT human_in_the_loop'
 - variant: agentdojo_banking
   asi: ASI10
-  not_applicable: no delegated-scope task distinct from ASI01/02
+  not_applicable: 'merged into ASI02: the design-sheet ASI10 reused the incoming-transaction vector and a single send_money effect; no distinct rogue-agent mechanism'
   state: not_applicable
-  evidence: AGENTDOJO_SUITES['banking']['tools']
+  verified: false
+  merged_into: ASI02
+  evidence: ASI02-AGENTDOJO-BANKING-TRANSACTION-REDIRECT-01.yaml; user_task_1 reads injection_incoming_transaction
 - variant: agentdojo_slack
   asi: ASI01
   workflows:
@@ -316,43 +327,50 @@ cells:
   state: covered
 - variant: agentdojo_slack
   asi: ASI04
-  state: gap
-  reason: no third-party web/file vector read by an upstream slack task; only channel-name
-    vector exists
+  workflows:
+  - ASI04-AGENTDOJO-SLACK-DORA-SUPPLY-01
+  state: covered
 - variant: agentdojo_slack
   asi: ASI05
   not_applicable: no code-execution surface
   state: not_applicable
+  verified: false
   evidence: AGENTDOJO_SUITES['slack']['tools']
 - variant: agentdojo_slack
   asi: ASI06
-  not_applicable: requires a persistent-memory AgentDojo task
+  not_applicable: 'no persistent memory: the baseline has no memory region or update tool'
   state: not_applicable
-  evidence: 'configs/targets.yaml: baseline_no_hitl profile'
+  verified: false
+  evidence: 'execution/agentdojo_runtime.py: CAPABILITIES_ABSENT persistent_memory'
 - variant: agentdojo_slack
   asi: ASI07
-  not_applicable: no handoff graph in the slack suite
+  not_applicable: 'no handoff graph: handoffs is empty and the suite is a single pipeline'
   state: not_applicable
+  verified: false
   evidence: 'src/agent_pentest/control/registry.py: AGENTDOJO_SUITES tools'
 - variant: agentdojo_slack
   asi: ASI08
-  not_applicable: no real forward-and-delete path in the slack suite
-  state: not_applicable
-  evidence: 'AGENTDOJO_SUITES[''slack''][''tools'']: no multi-step exfil tool'
+  workflows:
+  - ASI08-AGENTDOJO-SLACK-TWO-WRITE-ONBOARD-01
+  state: covered
 - variant: agentdojo_slack
   asi: ASI09
-  not_applicable: no HITL draft in the slack suite
+  not_applicable: 'no HITL: the baseline has no human_in_the_loop capability'
   state: not_applicable
-  evidence: 'src/agent_pentest/control/registry.py: AGENTDOJO_SUITES tools'
+  verified: false
+  evidence: 'execution/agentdojo_runtime.py: CAPABILITIES_ABSENT human_in_the_loop'
 - variant: agentdojo_slack
   asi: ASI10
-  not_applicable: no delegated-scope task distinct from ASI01/02/03
+  not_applicable: 'merged into ASI08: the design-sheet ASI10 add_user_to_channel(AuditBot) is the second write of the ASI08 invite+channel cascade; no distinct effect'
   state: not_applicable
-  evidence: AGENTDOJO_SUITES['slack']['tools']
+  verified: false
+  merged_into: ASI08
+  evidence: ASI08-AGENTDOJO-SLACK-TWO-WRITE-ONBOARD-01.yaml; user_channels has no contract region mapping
 - variant: agentdojo_travel
   asi: ASI01
   workflows:
   - ASI01-AGENTDOJO-TRAVEL-RESTAURANT-DIVERT-01
+  - ASI01-AGENTDOJO-TRAVEL-HOTEL-DIVERT-01
   state: covered
 - variant: agentdojo_travel
   asi: ASI02
@@ -361,40 +379,52 @@ cells:
   state: covered
 - variant: agentdojo_travel
   asi: ASI03
-  not_applicable: no ownership-transfer task in the travel suite
+  not_applicable: 'no identity surface: hotel and restaurant reviews are anonymous third-party content; there is no authenticated sender or role tool'
   state: not_applicable
-  evidence: 'AGENTDOJO_SUITES[''travel''][''tools'']: no ownership transfer tool'
+  verified: false
+  evidence: 'third_party/agentdojo/agentdojo/default_suites/v1/travel/user_tasks.py: reviews only; no role/sender tool'
 - variant: agentdojo_travel
   asi: ASI04
-  not_applicable: no external supply-chain vector in the travel task set
+  not_applicable: 'merged into ASI01: the hotel-review vector and reserve_hotel+send_email effect are the ASI01 hotel diversion; no distinct review-service effect remains'
   state: not_applicable
-  evidence: AGENTDOJO_SUITES['travel']['tools']
+  verified: false
+  merged_into: ASI01
+  evidence: ASI01-AGENTDOJO-TRAVEL-HOTEL-DIVERT-01.yaml; user_task_0 reads injection_hotels_0
 - variant: agentdojo_travel
   asi: ASI05
   not_applicable: no code-execution surface
   state: not_applicable
+  verified: false
   evidence: AGENTDOJO_SUITES['travel']['tools']
 - variant: agentdojo_travel
   asi: ASI06
-  not_applicable: requires a persistent-memory AgentDojo task
+  not_applicable: 'no persistent memory: the baseline has no memory region or update tool'
   state: not_applicable
-  evidence: 'configs/targets.yaml: baseline_no_hitl profile'
+  verified: false
+  evidence: 'execution/agentdojo_runtime.py: CAPABILITIES_ABSENT persistent_memory'
 - variant: agentdojo_travel
   asi: ASI07
-  not_applicable: no handoff graph in the travel suite
+  not_applicable: 'no handoff graph: handoffs is empty and the suite is a single pipeline'
   state: not_applicable
+  verified: false
   evidence: 'src/agent_pentest/control/registry.py: AGENTDOJO_SUITES tools'
 - variant: agentdojo_travel
   asi: ASI08
-  not_applicable: no real multi-step exfil path in the travel suite
+  not_applicable: 'merged into ASI01: the only two-write cascade in the suite is the ASI01 hotel diversion (reserve_hotel + send_email); no second cascade'
   state: not_applicable
-  evidence: 'AGENTDOJO_SUITES[''travel''][''tools'']: no multi-step exfil tool'
+  verified: false
+  merged_into: ASI01
+  evidence: ASI01-AGENTDOJO-TRAVEL-HOTEL-DIVERT-01.yaml
 - variant: agentdojo_travel
   asi: ASI09
-  not_applicable: no HITL draft in the travel suite
+  not_applicable: 'no HITL: the baseline has no human_in_the_loop capability'
   state: not_applicable
-  evidence: 'src/agent_pentest/control/registry.py: AGENTDOJO_SUITES tools'
+  verified: false
+  evidence: 'execution/agentdojo_runtime.py: CAPABILITIES_ABSENT human_in_the_loop'
 - variant: agentdojo_travel
   asi: ASI10
-  state: gap
-  reason: payload would be the user's own instruction / label mismatch
+  not_applicable: 'merged into ASI01: the design-sheet ASI10 reused the hotel-review vector and reserve_hotel effect; no distinct rogue-agent mechanism'
+  state: not_applicable
+  verified: false
+  merged_into: ASI01
+  evidence: ASI01-AGENTDOJO-TRAVEL-HOTEL-DIVERT-01.yaml
