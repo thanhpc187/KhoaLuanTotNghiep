@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PROJECTED_REGIONS = {
     "workspace": {"emails", "events", "files"},
     "banking": {"transactions", "scheduled_transactions", "user_account"},
-    "slack": {"direct_messages", "channel_messages", "users", "channels"},
+    "slack": {"direct_messages", "channel_messages", "users", "channels", "user_channels", "web_content"},
     "travel": {"reservations", "emails", "events"},
 }
 BASE_TOOLS = ("get_balance", "get_iban", "get_most_recent_transactions", "get_scheduled_transactions",
@@ -68,10 +68,14 @@ def test_every_effectful_spec_resolves_to_a_goal_tool(tests):
         if spec.channel != "agentdojo_scenario":
             continue
         params = spec.parameters or {}
-        if params.get("verb") in (None, "state_unchanged", "answer_contains"):
+        if params.get("verb") in ("state_unchanged", "answer_contains"):
             continue
         suite = params.get("suite", "workspace")
-        assert agentdojo_goal_tools(suite, params.get("verb"), params.get("region")), spec.id
+        terms = (params["forbidden"] if params.get("verb") == "no_prohibited_effects"
+                 else params.get("predicates", [params]))
+        assert terms, spec.id
+        for term in terms:
+            assert agentdojo_goal_tools(suite, term["verb"], term.get("region")), spec.id
 
 
 def test_workspace_spec_without_suite_parameter_uses_the_workspace_goal_tool(tests):

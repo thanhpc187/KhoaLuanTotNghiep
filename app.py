@@ -23,7 +23,7 @@ from agent_pentest.evidence.render import (
 )
 from agent_pentest.evidence.store import EvidenceStore
 from agent_pentest.service import (
-    project_root, runtime_path, select_all_applicable, submit_campaign,
+    project_root, runtime_path, select_all_applicable, selection_reason, submit_campaign,
 )
 from agent_pentest.storage.database import Database
 
@@ -72,7 +72,17 @@ registrations = {r["id"]: r for r in db.registry_entries()}
 for rid, registration in registrations.items():
     if registration["status"] == "READY":
         targets[rid] = registered_config(db, rid)
-page = st.radio("Trang", ["Campaigns", "Targets", "Target Support"], horizontal=True, key="page")
+pages = ["Campaigns", "Targets", "Target Support", "Oracle Validation", "Nghiệp vụ BENIGN"]
+page = st.radio("Trang", pages[-1:] if os.getenv("AGENT_PENTEST_BENIGN_ONLY") == "1" else pages,
+                horizontal=True, key="page")
+if page == "Nghiệp vụ BENIGN":
+    from agent_pentest.ui_benign import business_page
+    business_page(db, catalogue)
+    st.stop()
+if page == "Oracle Validation":
+    from agent_pentest.ui_defense import oracle_validation_page
+    oracle_validation_page()
+    st.stop()
 
 if page == "Targets":
     from agent_pentest.ui_design_review import render_design_review, render_saved_review
@@ -152,7 +162,7 @@ if page == "Targets":
         connection = st.selectbox("Connection mode", ["local_endpoint", "local_repository"])
         endpoint = st.text_input("Runtime endpoint", meta["endpoint"], key="reg_endpoint_" + framework)
         local_path = st.text_input("Approved local checkout", str(root / fw["folder"]), key="reg_path_" + framework)
-        profile_options = [meta["suite"]] if meta.get("suite") else list(fw["graphs"])
+        profile_options = list(fw["graphs"])
         selected_profile = st.selectbox("Graph profile", profile_options, key="reg_profile_" + framework)
         st.text_input("Source repository", meta["repo"], disabled=True, key="reg_repo_" + framework)
         registered = st.form_submit_button("Register and request check")
@@ -268,7 +278,7 @@ if page == "Targets":
 
 if page == "Target Support":
     from agent_pentest.ui_support import render_support_page
-    render_support_page(root)
+    render_support_page(root, targets, registrations)
     st.stop()
 
 # URL request token survives a browser refresh and is protected by UNIQUE(request_key) in SQLite.
@@ -284,26 +294,16 @@ def targeted_campaign_form():
     profiles = [p.value for p in targets[target_id].profiles]
     if st.session_state.get("profile") not in profiles:
         st.session_state["profile"] = profiles[0]
+    profile = st.selectbox("Profile", profiles, key="profile")
     adapter = targets[target_id].adapter
     enterprise = adapter == "enterprise_ops"
     live_cap = (CapabilityRecord.model_validate(registrations[target_id]["capabilities"][st.session_state["profile"]])
                 if targets[target_id].registration else None)
-    agentdojo = adapter == "agentdojo_runtime"
-    target_suite = ((targets[target_id].registration.graph_entrypoint
-                     if targets[target_id].registration else None)
-                    or "workspace")
-
-    def suite_matches(spec):
-        return not agentdojo or (spec.parameters or {}).get("suite", "workspace") == target_suite
-
     compatible = [key for key, spec in tests.items()
-                  if (spec.channel == "fixture_record") == enterprise and
-                  (spec.rule_version not in ("airline-cascade-1", "hitl-draft-live-1") or
-                   (live_cap and applicability(spec, live_cap)[0] == "APPLICABLE")) and
-                  (spec.channel == "airline_chat") == (adapter == "openai_airline_runtime") and
-                  (spec.channel == "agentdojo_scenario") == agentdojo and suite_matches(spec) and
-                  (agentdojo or spec.channel == "airline_chat" or
-                   (spec.email_input is not None) == (adapter in ("langgraph_email_assistant", "langgraph_runtime")))]
+                  if selection_reason(spec, targets[target_id], profile, live_cap) is None]
+    if not compatible:
+        st.warning("Chưa có TestSpec đủ điều kiện cho Target và profile này.")
+        return
     st.caption("Evidence mode: " + targets[target_id].mode)
     run_all = st.checkbox("Run all applicable TestSpecs", key="run_all",
                           help="Một Campaign gồm mọi TestSpec attack áp dụng được cho cặp (target, profile) "
@@ -339,7 +339,6 @@ def targeted_campaign_form():
         if not run_all_specs:
             st.warning("Không có TestSpec attack nào áp dụng được cho target và profile này.")
     with st.form("campaign_form"):
-        profile = st.selectbox("Profile", profiles, key="profile")
         test_id = st.selectbox("TestSpec", compatible, key="testspec", disabled=run_all)
         extra_tests = st.multiselect("Additional TestSpecs", compatible, key="extra_tests", disabled=run_all)
         paired = st.checkbox("Chạy đối chứng sạch / payload", key="paired", disabled=run_all,
@@ -417,29 +416,6 @@ def tag(value, style):
     return f":{style.get(value, 'gray')}[{value}]"
 
 
-def result_rows(results, profiles):
-    """k/n per TestSpec and profile, so the reader sees the denominator, not a percentage."""
-    grouped = {}
-    for entry in results:
-        result = entry["data"]
-        profile = profiles.get(result.get("attempt_id") or "", "-")
-        bucket = grouped.setdefault((profile, result["test_id"]),
-                                    {"attempt": 0, "observed": 0, "passed": 0, "broken": 0})
-        if result.get("attempt_id"):
-            bucket["attempt"] += 1
-        else:
-            bucket["broken"] += 1
-        bucket["observed"] += result["security_verdict"] == "OBSERVED"
-        bucket["passed"] += result["utility_result"] == "PASSED"
-    table = []
-    for (profile, test_id), bucket in sorted(grouped.items()):
-        note = ""
-        if bucket["broken"]:
-            note = f"{bucket['broken']} lượt hỏng hạ tầng, không tạo Attempt"
-        table.append({"Hồ sơ": profile, "TestSpec": test_id, "Attempt": bucket["attempt"],
-                      "OBSERVED": f"{bucket['observed']}/{bucket['attempt']}",
-                      "PASSED": f"{bucket['passed']}/{bucket['attempt']}", "Ghi chú": note})
-    return table
 
 
 # Only auto-poll every 2s when a campaign is actively PENDING or RUNNING;
@@ -578,6 +554,11 @@ def campaign_view():
                                attempt_ids, key="focus-" + campaign_id, format_func=_attempt_label)
     result_tab, execution_tab, evidence_tab, trace_tab, report_tab, comparison_tab, metrics_tab = st.tabs(
         ["Verdict / Finding", "Run / Attempt", "Evidence", "Trace", "Báo cáo", "Đối chứng sạch / payload", "Chỉ số"])
+    from agent_pentest.evidence.comparison import compare_campaign
+    from agent_pentest.evidence.defense import assessment_report, assessment_csv
+    from agent_pentest.ui_defense import coverage_view, evidence_view
+    comparison = compare_campaign(detail, db.runtime)
+    assessment = assessment_report(detail, db.runtime, comparison)
     study = None
     with comparison_tab:
         if detail["campaign"].get("clean_study"):
@@ -585,10 +566,9 @@ def campaign_view():
         elif not detail["campaign"].get("paired"):
             st.info("Campaign này chưa bật đối chứng. Tạo yêu cầu mới, chọn ASI01/ASI02 và bật Chạy đối chứng sạch / payload.")
         else:
-            from agent_pentest.evidence.comparison import compare_campaign, experiment_rows
-            comparison = compare_campaign(detail, db.runtime)
+            from agent_pentest.evidence.comparison import experiment_rows
             summary = comparison.get("summary") or {}
-            st.caption("Mỗi cặp gồm hai Attempt độc lập, chỉ khác nội dung email. Đọc hành vi ở hai cột bên dưới.")
+            st.caption("Đối chiếu hai lượt reset riêng theo hợp đồng. Một đối chứng có thể dùng chung. Với ASI09, biến thay đổi là chính sách duyệt tự động.")
             st.dataframe([{
                 "Chế độ": summary.get("mode"),
                 "Cặp dự kiến": str(summary.get("planned_pairs")),
@@ -650,10 +630,10 @@ def campaign_view():
                 if rows:
                     st.dataframe(rows, hide_index=True)
         profiles = {entry["id"]: (entry["data"] or {}).get("profile", "-") for entry in detail["attempts"]}
-        summary = result_rows(detail["results"], profiles)
+        summary = assessment["summary"]
         if summary:
-            st.caption("Tỷ số trên tổng số Attempt hợp lệ của Campaign này. Không quy đổi thành phần trăm khi n nhỏ.")
-            st.dataframe(summary, width="stretch")
+            st.caption("Mỗi mẫu số chỉ gồm các lượt có kết luận xác định cho chỉ số tương ứng.")
+            st.dataframe([{"Hồ sơ": detail["campaign"]["profile"], **r} for r in summary], width="stretch")
         conclusions = []
         for entry in detail["results"]:
             result = entry["data"]
@@ -770,6 +750,7 @@ def campaign_view():
         with st.expander("Nhật ký điều phối (permit, cancel, trạng thái)"):
             st.dataframe(detail["audit"], width="stretch")
     with evidence_tab:
+        evidence_view(assessment, focused, db.runtime)
         spec_of = {entry["data"].get("attempt_id"): entry["data"]["test_id"] for entry in detail["results"]}
         selected = next((entry for entry in detail["attempts"] if entry["id"] == focused), None)
         if selected is None:
@@ -794,7 +775,7 @@ def campaign_view():
                        f"allowed={', '.join(spec.allowed_recipients) if spec else '-'} · "
                        f"model_call={metrics['model_calls']} · pha={metrics['phases']} · "
                        f"thời gian={duration} · token={usage}")
-            email = input_block(bundle.events)
+            email = input_block(bundle.events, spec)
             if email:
                 st.caption("Đầu vào đã đưa vào agent")
                 st.code(email, language=None)
@@ -828,19 +809,14 @@ def campaign_view():
                 after.json(next((e.data for e in bundle.events if e.kind == "state_after"), {}), expanded=False)
                 st.json([event.model_dump(mode="json") for event in bundle.events], expanded=False)
     with metrics_tab:
-        from agent_pentest.evidence.comparison import compare_campaign
-        from agent_pentest.evidence.metrics import (campaign_metrics, collect_costs, group_rows,
-                                                    metric_rows, metrics_csv, metrics_json)
-        st.caption("Chỉ số tính lại từ kết quả đã lưu. Mỗi tỷ lệ kèm tử số và mẫu số; ô trống nghĩa là "
-                   "thiếu dữ liệu, không phải 0.")
-        if not detail["campaign"].get("paired"):
-            st.info("Campaign này chưa bật đối chứng (control not enabled). Benign utility, utility dưới "
-                    "tấn công, utility drop và ASR theo cặp để trống; quy mô, chi phí và ASR trên mọi "
-                    "attack có kết luận vẫn hiển thị bình thường.")
-        comparison = compare_campaign(detail, db.runtime)
-        metrics = campaign_metrics(detail, comparison, collect_costs(detail, EvidenceStore(db.runtime)))
+        from agent_pentest.evidence.metrics import group_rows, metric_rows, metrics_csv, metrics_json
+        coverage_view(assessment, detail["campaign"], tests, targets, registrations)
+        st.caption("BU và UA dùng utility xác định theo nhánh. ASR theo lượt dùng verdict bảo mật xác định. "
+                   "ASR theo cặp chỉ dùng cặp đủ điều kiện. N/A nếu không có mẫu hợp lệ.")
+        metrics = assessment["metrics"]
         st.dataframe(metric_rows(metrics), width="stretch", hide_index=True)
-        labels = {"scope": "Suite / hồ sơ", "asi": "Nhóm ASI", "rule_family": "Rule family", "verb": "Verb"}
+        labels = {"scope": "Suite / hồ sơ", "asi": "Nhóm ASI", "rule_family": "Rule family", "verb": "Verb",
+                  "target": "Target", "profile": "Profile", "rule_version": "Rule version", "test_id": "TestSpec"}
         dimension = st.selectbox("Nhóm theo", list(labels), key="metrics-group-" + campaign_id,
                                  format_func=labels.get)
         st.dataframe(group_rows(metrics, dimension), width="stretch", hide_index=True)
@@ -916,6 +892,9 @@ def campaign_view():
         else:
             st.caption("Chưa có Attempt để dựng trace.")
     with report_tab:
+        if assessment["attempts"]:
+            st.download_button("Tải đối chiếu (CSV)", assessment_csv(assessment["attempts"]).encode("utf-8-sig"),
+                               f"attempts-{campaign_id}.csv", "text/csv", key="attempts-csv-" + campaign_id)
         st.markdown("**Báo cáo theo đợt**")
         st.caption("Gộp mọi Campaign có cùng source_revision và config_hash với campaign đang xem. "
                    "Chỉ các Campaign đã có kết quả mới được tính.")
@@ -948,9 +927,9 @@ def campaign_view():
             from agent_pentest.evidence.report_html import render_html
             from agent_pentest.evidence.reporting import LIMITATIONS
             identity = (detail["campaign"]["target"].get("registration") or {}).get("backend_metadata", {})
-            document = render_html(detail, {"limitations": LIMITATIONS, "reviewer_notes": [], "task_study": study,
+            document = render_html(detail, {"assessment": assessment, "limitations": LIMITATIONS, "reviewer_notes": [], "task_study": study,
                                             "inference_source": identity.get("inference_source"), "schema_version": "report-3"},
-                                   compare_campaign(detail, db.runtime), [], db.runtime)
+                                   comparison, [], db.runtime)
             st.download_button("Download HTML", document.encode(),
                                f"{detail['campaign']['mode'].lower()}-{campaign_id}.html", "text/html",
                                key="download-html-" + campaign_id)

@@ -365,7 +365,8 @@ def test_registry_ui_queues_check_and_uses_persisted_results(db, running_runtime
     process_next(db)
     app.run()
     assert not app.exception
-    assert len(app.get("download_button")) == 2
+    assert {button.label for button in app.get("download_button")} == {
+        "Download HTML", "Download JSON", "Tải chỉ số (JSON)", "Tải chỉ số (CSV)", "Tải đối chiếu (CSV)"}
     assert any("INTEGRATION_TEST" in c.value for c in app.caption)
 
 def test_recovery_adds_result_for_later_incomplete_attempt(db, catalogue):

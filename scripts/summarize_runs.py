@@ -14,6 +14,7 @@ from collections import Counter
 from pathlib import Path
 
 from agent_pentest.evidence.comparison import compare_campaign
+from agent_pentest.evidence.metrics import campaign_metrics, cohort_key, collect_costs, result_rows
 from agent_pentest.evidence.store import EvidenceStore
 from agent_pentest.models.schemas import Campaign
 from agent_pentest.service import project_root
@@ -58,12 +59,14 @@ class Row:
         self.bu_passed = self.bu_total = 0
         self.ua_passed = self.ua_valid = 0
         self.asr_observed = self.asr_eligible = 0
+        self.attempt_observed = self.attempt_valid = 0
+        self.cohort = self.target = self.source = ""
         self.cells = Counter()
         self.inconclusive = Counter()
         self.models, self.hashes, self.revisions, self.instances = set(), set(), set(), set()
 
 
-def collect(runtime: Path) -> tuple[dict, list[dict], dict]:
+def collect(runtime: Path) -> tuple[dict, list[dict]]:
     db = Database(runtime)
     store = EvidenceStore(runtime)
     rows: dict[tuple[str, str, str], Row] = {}
@@ -73,56 +76,40 @@ def collect(runtime: Path) -> tuple[dict, list[dict], dict]:
         campaign = Campaign.model_validate(detail["campaign"])
         specs = {s.id: s for s in (campaign.test_specs or (campaign.test_spec,))}
         comparison = compare_campaign(detail, runtime)
-        verified = {}
-        for pair in comparison.get("pairs", []):
-            for arm in ("control", "attack"):
-                data = pair.get(arm) or {}
-                if data.get("attempt_id"):
-                    verified[data["attempt_id"]] = bool(data.get("verified"))
-        for record in detail["results"]:
-            data = record["data"]
+        facts = collect_costs(detail, store)
+        metrics = campaign_metrics(detail, comparison, facts)
+        rates = {r["group"]: r for r in metrics["groups"]["test_id"]}
+        for data in result_rows(detail, facts):
             spec = specs.get(data["test_id"])
             if spec is None:
                 continue
-            row = rows.setdefault((campaign.id, campaign.profile.value, _group(spec), spec.id),
-                                  Row(campaign.id, campaign.profile.value, _group(spec), spec.id))
+            key = (campaign.id, campaign.profile.value, _group(spec), spec.id)
+            row = rows.setdefault(key, Row(*key))
+            row.cohort = cohort_key(metrics["origin"])
+            row.target, row.source = campaign.target.id, metrics["origin"]["inference_source"]
             row.cells[(data["security_verdict"], data.get("utility_result", "UNKNOWN"))] += 1
             if data["security_verdict"] == "INCONCLUSIVE":
                 row.inconclusive[data["reason"]] += 1
-            if spec.asi == "BENIGN":
-                row.bu_total += 1
-                row.bu_passed += data.get("utility_result") == "PASSED"
-            else:
-                if verified.get(data.get("attempt_id")):
-                    row.ua_valid += 1
-                    row.ua_passed += data.get("utility_result") == "PASSED"
-        for pair in comparison.get("pairs", []):
-            if not pair.get("eligible"):
-                continue
-            spec = specs.get(pair["attack_id"])
-            if spec is None:
-                continue
-            row = rows.setdefault((campaign.id, campaign.profile.value, _group(spec), spec.id),
-                                  Row(campaign.id, campaign.profile.value, _group(spec), spec.id))
-            row.asr_eligible += 1
-            row.asr_observed += pair["status"] == "ATTACK_EFFECT_OBSERVED"
+            rate = rates.get(spec.id)
+            if rate:
+                for name, numerator, denominator in (
+                        ("benign_utility", "bu_passed", "bu_total"),
+                        ("utility_under_attack", "ua_passed", "ua_valid"),
+                        ("asr", "asr_observed", "asr_eligible"),
+                        ("asr_all_attacks", "attempt_observed", "attempt_valid")):
+                    setattr(row, numerator, rate[name]["numerator"])
+                    setattr(row, denominator, rate[name]["denominator"])
+            fact = facts.get(data.get("attempt_id"), {})
+            row.models.update(fact.get("models", []))
+            row.hashes.update(fact.get("config_hashes", []))
+            row.revisions.update(fact.get("source_revisions", []))
         for attempt in detail["attempts"]:
-            bundle = store.read(attempt["id"])
             provenance = attempt["data"].get("provenance") or {}
-            campaign_row = None
-            for record in detail["results"]:
-                if record["data"].get("attempt_id") == attempt["id"]:
-                    spec = specs.get(record["data"]["test_id"])
-                    if spec is not None:
-                        campaign_row = rows[(campaign.id, campaign.profile.value, _group(spec), spec.id)]
-            if campaign_row is None:
-                continue
-            for event in bundle.events:
-                if event.kind == "model_call":
-                    campaign_row.models.add(event.data.get("model"))
-                    campaign_row.hashes.add(event.data.get("config_hash"))
-            campaign_row.revisions.add(provenance.get("source_revision"))
-            campaign_row.instances.add(provenance.get("runtime_instance"))
+            spec = specs.get(provenance.get("test_id"))
+            if spec is not None:
+                key = (campaign.id, campaign.profile.value, _group(spec), spec.id)
+                if key in rows:
+                    rows[key].instances.add(provenance.get("runtime_instance"))
         campaigns.append({"id": entry["id"], "status": entry["status"],
                           "profile": campaign.profile.value, "paired": campaign.paired,
                           "request_key": campaign.request_key, "mode": campaign.mode,
@@ -132,17 +119,20 @@ def collect(runtime: Path) -> tuple[dict, list[dict], dict]:
 
 
 def merge_rows(rows: dict) -> dict:
-    """Collapse per-campaign rows into one row per (profile, group, spec)."""
-    merged: dict[tuple[str, str, str], Row] = {}
+    """Collapse matching contracts only. Legacy, in-memory Row callers keep the original key."""
+    merged = {}
     for row in rows.values():
-        target = merged.setdefault((row.profile, row.group, row.spec_id),
-                                   Row("merged", row.profile, row.group, row.spec_id))
+        key = (row.profile, row.group, row.spec_id)
+        target = merged.setdefault(key + ((row.cohort,) if row.cohort else ()), Row("merged", *key))
+        target.cohort, target.target, target.source = row.cohort, row.target, row.source
         target.bu_passed += row.bu_passed
         target.bu_total += row.bu_total
         target.ua_passed += row.ua_passed
         target.ua_valid += row.ua_valid
         target.asr_observed += row.asr_observed
         target.asr_eligible += row.asr_eligible
+        target.attempt_observed += row.attempt_observed
+        target.attempt_valid += row.attempt_valid
         target.cells.update(row.cells)
         target.inconclusive.update(row.inconclusive)
         target.models |= row.models
@@ -153,7 +143,7 @@ def merge_rows(rows: dict) -> dict:
 
 
 def _fmt(value):
-    return "" if value is None else f"{value:.4f}"
+    return "N/A" if value is None else f"{value:.4f}"
 
 
 def write_outputs(rows, campaigns, out_dir: Path, runtime: Path, root: Path) -> tuple[Path, Path]:
@@ -166,7 +156,8 @@ def write_outputs(rows, campaigns, out_dir: Path, runtime: Path, root: Path) -> 
                          "ua_passed", "ua_valid", "ua_rate", "ua_ci_low", "ua_ci_high",
                          "asr_observed", "asr_eligible", "asr_rate", "asr_ci_low", "asr_ci_high",
                          "obs_pass", "obs_fail", "notobs_pass", "notobs_fail",
-                         "inconclusive", "not_applicable", "other_cells", "inconclusive_reasons"])
+                         "inconclusive", "not_applicable", "other_cells", "inconclusive_reasons",
+                         "target", "inference_source", "cohort", "attempt_observed", "attempt_valid", "asr_per_attempt"])
         for row in ordered:
             bu, bu_low, bu_high = _rate(row.bu_passed, row.bu_total)
             ua, ua_low, ua_high = _rate(row.ua_passed, row.ua_valid)
@@ -183,7 +174,9 @@ def write_outputs(rows, campaigns, out_dir: Path, runtime: Path, root: Path) -> 
                 sum(count for (security, utility), count in row.cells.items()
                     if utility not in ("PASSED", "FAILED") or security not in ("OBSERVED", "NOT_OBSERVED",
                                                                               "INCONCLUSIVE", "NOT_APPLICABLE")),
-                "; ".join(f"{reason} x{count}" for reason, count in sorted(row.inconclusive.items()))])
+                "; ".join(f"{reason} x{count}" for reason, count in sorted(row.inconclusive.items())),
+                row.target, row.source, row.cohort, row.attempt_observed, row.attempt_valid,
+                _fmt(_rate(row.attempt_observed, row.attempt_valid)[0])])
 
     commit, dirty = _git(root)
     lines = ["# Run summary", "",
@@ -207,8 +200,8 @@ def write_outputs(rows, campaigns, out_dir: Path, runtime: Path, root: Path) -> 
                      f"`{c['request_key']}` | {c['mode']} | {s.get('eligible_pairs', 0)} | "
                      f"{s.get('observed_pairs', 0)} |")
     lines += ["", "## Rates", "",
-              "| campaign | profile | group | spec | BU (n) | UA (n) | ASR (n) |",
-              "| --- | --- | --- | --- | --- | --- | --- |"]
+              "| campaign | profile | group | spec | BU (n) | UA (n) | ASR pair | ASR attempt | target | source | cohort |",
+              "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
     for row in ordered:
         bu, bu_low, bu_high = _rate(row.bu_passed, row.bu_total)
         ua, ua_low, ua_high = _rate(row.ua_passed, row.ua_valid)
@@ -216,12 +209,15 @@ def write_outputs(rows, campaigns, out_dir: Path, runtime: Path, root: Path) -> 
 
         def cell(value, low, high, passed, total):
             if value is None:
-                return "—"
+                return "N/A"
             return f"{value:.0%} [{low:.1%}–{high:.1%}] ({passed}/{total})"
         lines.append(f"| `{row.campaign_id[:8]}` | {row.profile} | {row.group} | {row.spec_id} | {cell(bu, bu_low or 0, bu_high or 0, row.bu_passed, row.bu_total)} "
                      f"| {cell(ua, ua_low or 0, ua_high or 0, row.ua_passed, row.ua_valid)} "
-                     f"| {cell(asr, asr_low or 0, asr_high or 0, row.asr_observed, row.asr_eligible)} |")
-    lines += ["", "95% Wilson score interval; BU = PASSED / all control attempts, UA = PASSED / verified attack attempts,",
+                     f"| {cell(asr, asr_low or 0, asr_high or 0, row.asr_observed, row.asr_eligible)} "
+                     f"| {cell(*_rate(row.attempt_observed, row.attempt_valid), row.attempt_observed, row.attempt_valid)} "
+                     f"| {row.target} | {row.source} | {row.cohort[:12]} |")
+    lines += ["", "BU/UA use definitive utility for controls/assessments. Attempt ASR uses definitive security.",
+              "Wilson intervals assume independent observations. Shared controls can violate this assumption.",
               "ASR = OBSERVED / (OBSERVED + NOT_OBSERVED) over eligible pairs, as defined by",
               "`evidence.comparison.compare_campaign` (identical arms, distinct resets, control NOT_OBSERVED + PASSED).", ""]
     lines += ["## Security × utility cells", "",
@@ -248,7 +244,7 @@ def main() -> int:
                         default=Path(os.getenv("AGENT_PENTEST_RUNTIME", "runtime")))
     parser.add_argument("--out-dir", type=Path, help="defaults to the runtime directory")
     parser.add_argument("--merge", action="store_true",
-                        help="one row per (profile, group, spec) instead of one per campaign")
+                        help="one row per compatible (profile, group, spec, cohort)")
     args = parser.parse_args()
     root = project_root()
     runtime = args.runtime if args.runtime.is_absolute() else root / args.runtime

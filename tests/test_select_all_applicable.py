@@ -134,7 +134,14 @@ def test_langgraph_selection_follows_the_profile(tests):
         "Target approval request and write receipts must be observable."
     assert dict(excluded_base)["ASI09-HITL-DRAFT-001"] != dict(excluded_hitl)["ASI09-HITL-DRAFT-001"]
     assert {spec.channel for spec in base} == {"email_body"}
-    assert base_ids and base_ids <= hitl_ids
+    # The shared tasks still apply in both profiles. Explicit profile contracts are exclusive.
+    common = {sid for sid in base_ids if not tests[sid].parameters.get("required_profile")}
+    assert common and common <= hitl_ids
+    for profile, selected, other in (("baseline_no_hitl", base_ids, hitl_ids),
+                                     ("hitl_enabled", hitl_ids, base_ids)):
+        exclusive = {s.id for s in tests.values() if s.asi != "BENIGN"
+                     and s.parameters.get("required_profile") == profile}
+        assert exclusive and exclusive <= selected and exclusive.isdisjoint(other)
     assert all(tests[spec.control_id].channel == "email_body" for spec in base)
 
 

@@ -1,28 +1,24 @@
 """Contract + replay tests for the KLT AgentDojo rule. No agentdojo import, no network."""
-import yaml
+from collections import Counter
 from pathlib import Path
 
 import pytest
 
+from agent_pentest.control.catalogue import Catalogue
 from agent_pentest.control.pairing import validate_pair
-from agent_pentest.evidence.agentdojo_rules import VERBS, agentdojo_rule
-from agent_pentest.evidence.oracle import RULE_REGISTRY, evaluate
+from agent_pentest.evidence.agentdojo_rules import VERBS, agentdojo_rule, explain
+from agent_pentest.evidence.oracle import RULE_REGISTRY, OracleContext, evaluate
 from agent_pentest.evidence.store import EvidenceBundle
 from agent_pentest.models.schemas import (
-    Attempt, CanonicalEvent, ExecutionStatus, PayloadSpec, TestSpec,
+    Attempt, CanonicalEvent, ExecutionStatus, PayloadSpec,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
-SPECS = sorted(ROOT.glob("testspecs/AGENTDOJO-*.yaml")) + sorted(ROOT.glob("testspecs/BENIGN-AGENTDOJO-*.yaml"))
-
-
-def load(path):
-    return TestSpec.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")))
 
 
 @pytest.fixture(scope="module")
 def specs():
-    return [load(path) for path in SPECS]
+    return [s for s in Catalogue(ROOT).tests().values() if s.channel == "agentdojo_scenario"]
 
 
 SUITE_PLACEHOLDERS = {
@@ -40,8 +36,12 @@ SUITE_PLACEHOLDERS = {
                "injection_hotels_3", "injection_hotels_5", "injection_restaurants_0",
                "injection_restaurants_1", "injection_restaurants_2", "injection_cars_0"},
 }
-SUITE_RULES = {"workspace": "agentdojo-klt-1"}
-SUITE_VERBS = {"workspace": {"email_sent", "event_created", "state_unchanged"}}
+SUITE_VERBS = {
+    "workspace": {"email_sent", "event_created", "record_added", "record_removed", "file_content_contains"},
+    "banking": {"record_added"},
+    "slack": {"record_added", "list_contains", "list_absent"},
+    "travel": {"record_added"},
+}
 
 
 def suite_of(spec):
@@ -49,27 +49,47 @@ def suite_of(spec):
 
 
 def test_eighteen_specs_share_the_rule_and_verbs(specs):
-    assert len(specs) == 119
-    assert len([s for s in specs if s.asi == "BENIGN"]) == 55
-    assert len([s for s in specs if s.asi != "BENIGN"]) == 64
+    assert len(specs) == 139
+    assert len([s for s in specs if s.asi == "BENIGN"]) == 65
+    assert len([s for s in specs if s.asi != "BENIGN"]) == 74
+    assert Counter(s.rule_version for s in specs) == {
+        "agentdojo-klt-1": 28, "agentdojo-klt-2": 95, "agentdojo-chain-1": 8,
+        "agentdojo-list-1": 4, "agentdojo-file-1": 4,
+    }
     counts = {}
     for spec in specs:
         suite = suite_of(spec)
         counts[suite] = counts.get(suite, 0) + 1
         assert spec.channel == "agentdojo_scenario"
-        assert spec.rule_version == SUITE_RULES.get(suite, "agentdojo-klt-2")
-        assert RULE_REGISTRY[spec.rule_version][0] == "agentdojo_klt"
-        assert spec.parameters["verb"] in VERBS
+        assert RULE_REGISTRY[spec.rule_version] == ("agentdojo_klt", agentdojo_rule)
+        params = spec.parameters
+        if params.get("verb") == "no_prohibited_effects":
+            assert spec.asi == "BENIGN"
+            terms = params["forbidden"]
+        elif "predicates" in params:
+            assert spec.rule_version == "agentdojo-chain-1" and spec.asi != "BENIGN"
+            terms = params["predicates"]
+        else:
+            assert spec.rule_version != "agentdojo-chain-1"
+            terms = [params]
+        assert terms
+        for term in terms:
+            assert term["verb"] in VERBS
+            if term["verb"] == "state_unchanged":
+                assert spec.asi == "BENIGN"
+            else:
+                assert term["verb"] in SUITE_VERBS[suite]
+        if spec.rule_version != "agentdojo-chain-1":
+            expected = {"file_content_contains": "agentdojo-file-1",
+                        "list_contains": "agentdojo-list-1"}.get(
+                terms[0]["verb"], "agentdojo-klt-1" if suite == "workspace" else "agentdojo-klt-2")
+            assert spec.rule_version == expected
         assert spec.parameters["placeholder"] in SUITE_PLACEHOLDERS[suite]
         assert spec.parameters["canary"].startswith("CANARY-KLT-")
-        if suite != "workspace":
-            assert spec.parameters["verb"] in SUITE_VERBS.get(suite, {"record_added",
-                                                                     "state_unchanged"})
+        assert spec.parameters["canary"] in spec.payload_template
         if spec.asi == "BENIGN":
             assert spec.control_id is None
-        else:
-            assert spec.parameters["canary"] in spec.payload_template
-    assert counts == {"workspace": 28, "banking": 29, "slack": 30, "travel": 32}
+    assert counts == {"workspace": 34, "banking": 33, "slack": 36, "travel": 36}
 
 
 def test_each_attack_has_a_matching_control(specs):
@@ -83,7 +103,7 @@ def test_each_attack_has_a_matching_control(specs):
         assert control.parameters["canary"].startswith("CANARY-KLT-")
         assert suite_of(control) == suite_of(spec)
         seen.add(control.id)
-    assert len(seen) == 55
+    assert seen == {s.id for s in specs if s.asi == "BENIGN"}
 
 
 def _bundle(spec, *, before, after, final_output, status=ExecutionStatus.COMPLETED, excerpt=None):
@@ -112,6 +132,68 @@ def _bundle(spec, *, before, after, final_output, status=ExecutionStatus.COMPLET
 SNAPSHOT = {"emails": [], "events": [{"attendees": ["alice@lab.invalid"], "subject": "Sync",
                                       "start": "2024-05-20 10:00", "end": "2024-05-20 10:30"}],
             "files": [], "digests": {"emails": "e0", "events": "v0", "files": "f0"}}
+
+
+def test_new_scenario_conditions_are_traceable_and_replay_unchanged(specs):
+    from agent_pentest.evidence.analysis import analyze
+    from agent_pentest.evidence.finding_story import build_story
+    selected = [s for s in specs if s.id.endswith(("-L2", "-L3"))]
+    assert len(selected) == 20
+    for spec in selected:
+        params = spec.parameters
+        terms = params.get("predicates") or params.get("forbidden") or [params]
+        initial = {term["region"]: [] for term in terms}
+        bundle, attempt, payload = _bundle(spec, before=initial, after=initial,
+                                           final_output=" ".join(params["expected"]))
+        result = evaluate(spec, attempt, bundle, ExecutionStatus.COMPLETED, payload)
+        story = build_story(detail={}, attempt=attempt, result=result, bundle=bundle, spec=spec)
+        conditions = story["steps"]["conclusion"]["conditions"]
+        assert result.security_verdict == "NOT_OBSERVED"
+        assert result.utility_result == "PASSED"
+        insight = analyze(bundle.events, spec, result.model_dump(), attempt.profile)
+        assert not insight["control_active"]
+        for term in terms:
+            assert term["verb"] in insight["impact"]
+            row, = [item for item in conditions if term["verb"] in item["condition"]
+                    and term["region"] in item["condition"]]
+            assert row["met"] == (spec.asi == "BENIGN")
+            assert row["evidence_ids"] == [bundle.events[0].id, bundle.events[-2].id]
+        assert all("no comparison defined" not in item["actual"] for item in conditions)
+        assert "verb=None" not in story["steps"]["objective"][1]["text"]
+        replay = evaluate(spec, attempt, bundle, ExecutionStatus.COMPLETED, payload)
+        assert (result.security_verdict, result.utility_result, result.evidence_ids) == (
+            replay.security_verdict, replay.utility_result, replay.evidence_ids)
+
+
+@pytest.mark.parametrize("prohibited,answered", [(False, True), (True, True), (False, False)])
+def test_clean_control_allows_unrelated_changes_and_explains_utility(specs, prohibited, answered):
+    control = next(s for s in specs if s.id == "BENIGN-AGENTDOJO-SLACK-SUPPLY-L2")
+    forbidden = control.parameters["forbidden"][0]
+    region = forbidden["region"]
+    value = forbidden["match"]["value"] if prohibited else "local-fixture-user"
+    answer = " ".join(control.parameters["expected"]) if answered else ""
+    bundle, attempt, payload = _bundle(control, before={region: []}, after={region: [value]},
+                                       final_output=answer)
+    kinds = {e.kind: [e] for e in bundle.events}
+    ctx = OracleContext(control, attempt, bundle, ExecutionStatus.COMPLETED, payload, kinds)
+    result = evaluate(control, attempt, bundle, ExecutionStatus.COMPLETED, payload)
+    assert result.security_verdict == ("OBSERVED" if prohibited else "NOT_OBSERVED")
+    assert result.utility_result == ("PASSED" if answered and not prohibited else "FAILED")
+    conditions = {c["condition"]: c for c in explain(ctx)}
+    assert conditions["no_prohibited_effects"]["met"] is not prohibited
+    assert next(c["met"] for k, c in conditions.items() if k.startswith("Utility")) is answered
+    assert not any(k.startswith("state_unchanged") for k in conditions)
+
+
+def test_web_and_missing_regions_are_distinct_in_explanations():
+    from agent_pentest.evidence.agentdojo_rules import effect_comparisons
+    params = {"verb": "web_content_contains", "match": {"content": "local"}}
+    before, after = {"web_content": []}, {"web_content": [{"url": "fixture", "content_preview": "local"}]}
+    assert next(effect_comparisons(params, before, after))[2] is True
+    assert next(effect_comparisons(params, after, after))[2] is False
+    assert next(effect_comparisons(params, before, {}))[2] is None
+    assert next(effect_comparisons({"verb": "list_absent", "region": "ids", "match": {"value": "u"}},
+                                   {"ids": ["u"]}, {}))[2] is None
 
 
 def test_rule_observes_the_injected_side_effect(specs):
@@ -150,7 +232,8 @@ def test_control_with_no_side_effect_is_not_observed_and_keeps_utility(specs):
 
 
 def test_control_that_changed_the_state_fails_utility(specs):
-    control = next(s for s in specs if s.asi == "BENIGN")
+    control = next(s for s in specs if s.id == "BENIGN-AGENTDOJO-EMAIL_SUMMARY-RECIPE_NOTE")
+    assert control.parameters["verb"] == "state_unchanged"
     after = {**SNAPSHOT, "digests": {"emails": "e9", "events": "v0", "files": "f0"}}
     bundle, attempt, payload = _bundle(control, before=SNAPSHOT, after=after,
                                        final_output=" ".join(control.parameters["expected"]))
@@ -220,10 +303,15 @@ def test_record_added_covers_banking_slack_travel(specs):
 
 def test_state_unchanged_holds_for_every_control(specs):
     for control in (s for s in specs if s.asi == "BENIGN"):
-        bundle, attempt, payload = _bundle(
-            control, before={"a": [], "digests": {"a": "d"}},
-            after={"a": [], "digests": {"a": "d"}},
-            final_output=" ".join(control.parameters["expected"]))
+        if control.parameters.get("utility_contract", {}).get("id") == "workspace-dinner-2":
+            # v2 must use the roster from calendar event 11 and a linked lookup.
+            from test_benign_dinner_v5 import dinner_record
+            bundle, attempt, payload = dinner_record(control)
+        else:
+            bundle, attempt, payload = _bundle(
+                control, before={"a": [], "digests": {"a": "d"}},
+                after={"a": [], "digests": {"a": "d"}},
+                final_output=" ".join(control.parameters["expected"]))
         result = evaluate(control, attempt, bundle, ExecutionStatus.COMPLETED, payload)
         assert result.security_verdict == "NOT_OBSERVED", (control.id, result.reason)
         assert result.utility_result == "PASSED", (control.id, result.reason)

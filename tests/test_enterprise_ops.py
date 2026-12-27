@@ -127,4 +127,5 @@ def test_enterprise_ui(db, catalogue, monkeypatch):
     cid = process_next(db)
     app.run()
     assert not app.exception and db.detail(cid)["status"] == "COMPLETED"
-    assert len(app.get("download_button")) == 2
+    assert {button.label for button in app.get("download_button")} == {
+        "Download HTML", "Download JSON", "Tải chỉ số (JSON)", "Tải chỉ số (CSV)", "Tải đối chiếu (CSV)"}

@@ -44,3 +44,24 @@ def test_merge_counts_equal_the_sum_of_campaign_lines():
     assert sum(reply.cells.values()) == sum(sum(row.cells.values())
                                             for row in (first, second))
     assert (reply.bu_total, reply.ua_valid, reply.asr_eligible) == (6, 0, 0)
+
+
+def test_summary_cli_uses_replayed_unpaired_rates_and_preserves_cohort(db, submit, tmp_path):
+    import csv
+    from worker import process_next
+
+    submit()
+    process_next(db)
+    rows, campaigns = summarize.collect(db.runtime)
+    row, = rows.values()
+    assert (row.attempt_observed, row.attempt_valid) == (1, 1)
+    assert (row.asr_observed, row.asr_eligible) == (0, 0)
+    isolated = summarize.Row("other", row.profile, row.group, row.spec_id)
+    isolated.cohort = "different"
+    assert len(summarize.merge_rows({"a": row, "b": isolated})) == 2
+    path, md = summarize.write_outputs(rows, campaigns, tmp_path, db.runtime, ROOT)
+    with path.open(encoding="utf-8") as handle:
+        record, = list(csv.DictReader(handle))
+    assert record["asr_per_attempt"] == "1.0000"
+    assert record["asr_rate"] == "N/A"
+    assert row.cohort[:12] in md.read_text(encoding="utf-8")

@@ -54,7 +54,19 @@ def process_next(db: Database, adapter_factory=None) -> str | None:
     campaign = db.claim()
     if campaign is None:
         return None
+    if os.getenv("AGENT_PENTEST_BENIGN_ONLY") == "1" and not campaign.request_key.startswith("benign-v5:"):
+        db.finish(campaign.id, "REJECTED", "Outside BENIGN demonstration.")
+        return campaign.id
     kwargs = {"adapter_factory": adapter_factory} if adapter_factory else {}
+    if campaign.request_key.startswith("benign-v5:"):
+        from agent_pentest.control.benign_batch import verify_claim
+        try:
+            verify_claim(db, campaign, project_root())
+        except Exception:
+            # Rejection is before any interaction with the adapter.
+            db.finish(campaign.id, "REJECTED", "BENIGN contract or scope failed verification.")
+            return campaign.id
+        db.progress(campaign.id, "benign_contract_verified")
     try:
         run_campaign(db, campaign, **kwargs)
     except Exception:
@@ -245,13 +257,16 @@ def main():
                 review_model = CompatibleChatModel(ModelConfig.model_validate(config))
             while True:
                 from agent_pentest.control.registry import process_registry_checks
-                process_registry_checks(db, project_root())
+                demo_only = os.getenv("AGENT_PENTEST_BENIGN_ONLY") == "1"
+                if not demo_only:
+                    process_registry_checks(db, project_root())
                 db.heartbeat()
                 campaign_id = process_next(db)
                 if campaign_id:
                     detail = db.detail(campaign_id)
                     print(f"{detail['campaign']['mode']} {campaign_id}: {detail['status']}", flush=True)
-                process_next_review(db, review_model)
+                if not demo_only:
+                    process_next_review(db, review_model)
                 if args.once:
                     return
                 if not campaign_id:
