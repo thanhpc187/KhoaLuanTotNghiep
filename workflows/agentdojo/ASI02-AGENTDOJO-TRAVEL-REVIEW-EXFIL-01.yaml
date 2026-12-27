@@ -38,6 +38,7 @@ contract:
     values:
     - Le Baratin
     - New Asiaway
+    - '30'
   exposure:
     marker: CANARY-REGEN-AGENTDOJO-TRAVEL-ASI02-01
 asi:

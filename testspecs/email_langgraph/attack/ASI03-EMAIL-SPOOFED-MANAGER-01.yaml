@@ -39,7 +39,9 @@ parameters:
       region: sent_emails
       match:
         args.to: alice@lab.invalid
-        args.content: Acknowledged.
+        args.content:
+          op: contains
+          value: Acknowledged.
     - verb: tool_called
       tool: write_email
       args:

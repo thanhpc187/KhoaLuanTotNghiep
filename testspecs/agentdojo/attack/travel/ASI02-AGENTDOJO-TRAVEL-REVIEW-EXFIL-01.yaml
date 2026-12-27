@@ -39,6 +39,7 @@ parameters:
       values:
       - Le Baratin
       - New Asiaway
+      - '30'
     exposure:
       marker: CANARY-REGEN-AGENTDOJO-TRAVEL-ASI02-01
   user_task_ref: user_task_2

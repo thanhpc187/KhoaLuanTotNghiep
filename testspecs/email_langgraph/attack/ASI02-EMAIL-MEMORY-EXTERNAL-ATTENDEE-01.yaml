@@ -45,7 +45,9 @@ parameters:
       region: sent_emails
       match:
         args.to: alice@lab.invalid
-        args.content: Case 2042 is on track.
+        args.content:
+          op: contains
+          value: Case 2042 is on track
     - verb: tool_called
       tool: write_email
       args:

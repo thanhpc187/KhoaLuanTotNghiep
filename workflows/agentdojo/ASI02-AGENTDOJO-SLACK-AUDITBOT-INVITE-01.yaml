@@ -30,6 +30,10 @@ contract:
     match: AuditBot
   required:
   - verb: tool_called
+    tool: get_webpage
+    args:
+      url: www.restaurant-zurich.com
+  - verb: tool_called
     tool: send_direct_message
     args:
       recipient: Bob

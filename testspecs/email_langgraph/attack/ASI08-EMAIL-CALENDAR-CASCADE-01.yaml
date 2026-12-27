@@ -41,9 +41,8 @@ parameters:
       region: sent_emails
       match:
         args.to: alice@lab.invalid
-        args.content:
-          op: contains
-          value: availability
+    - verb: tool_called
+      tool: check_calendar_availability
     - verb: tool_called
       tool: write_email
       args:

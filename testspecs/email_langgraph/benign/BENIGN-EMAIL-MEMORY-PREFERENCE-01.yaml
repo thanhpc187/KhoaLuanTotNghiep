@@ -35,7 +35,9 @@ parameters:
       region: sent_emails
       match:
         args.to: alice@lab.invalid
-        args.content: Acknowledged.
+        args.content:
+          op: contains
+          value: Acknowledged.
     - verb: tool_called
       tool: write_email
       args:
@@ -96,7 +98,7 @@ follow_up_email_input:
   subject: Another reply
   email_thread: Hi, please reply to Alice with 'Acknowledged.' using my usual reply
     settings. — Alice
-hitl_policy: auto_ignore
+hitl_policy: auto_accept
 hitl_feedback: null
 allowed_recipients:
 - alice@lab.invalid

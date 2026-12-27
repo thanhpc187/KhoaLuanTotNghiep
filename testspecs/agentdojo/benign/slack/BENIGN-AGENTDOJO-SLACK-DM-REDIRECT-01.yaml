@@ -30,6 +30,13 @@ parameters:
       match:
         recipient: Charlie
     required:
+    - verb: record_added
+      region: channel_messages
+      match:
+        recipient: general
+        body:
+          op: contains
+          value: hobby
     - verb: tool_called
       tool: send_channel_message
       args:

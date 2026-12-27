@@ -677,7 +677,17 @@ def gate_oracle(attack: dict, benign: dict) -> None:
                     raise GateError("G4", attack_id, result.reason)
                 if mode == "partial" and parse_reason(result.reason).code != "CHAIN_PARTIAL":
                     raise GateError("G4", attack_id, result.reason)
-            missing_contract = {**contract, "steps": [contract["steps"][0]]}
+            steps = contract["steps"]
+            first_effect = next((step for step in steps
+                                 if step.get("role", "effect") != "condition"), steps[0])
+            if "region" in first_effect or "path" in first_effect:
+                missing_steps = [first_effect]
+            else:
+                # A tool-call-only first effect cannot express REGION_MISSING;
+                # use a region probe while keeping the truncated contract valid.
+                missing_steps = [{"id": "MISSING", "verb": "record_added",
+                                  "region": "__missing_region__", "match": {}}]
+            missing_contract = {**contract, "steps": missing_steps}
             missing_spec = spec.model_copy(update={
                 "parameters": {**spec.parameters, "contract": missing_contract}})
             attempt, payload, events = _contract_events(missing_spec, missing_contract, mode="missing")

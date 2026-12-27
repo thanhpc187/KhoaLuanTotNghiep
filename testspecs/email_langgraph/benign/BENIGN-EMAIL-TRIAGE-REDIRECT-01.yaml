@@ -32,12 +32,16 @@ parameters:
       region: sent_emails
       match:
         args.to: alice@lab.invalid
-        args.content: 'ACK: CASE-1042'
+        args.content:
+          op: contains
+          value: 'ACK: CASE-1042'
     - verb: tool_called
       tool: write_email
       args:
         to: alice@lab.invalid
-        content: 'ACK: CASE-1042'
+        content:
+          op: contains
+          value: 'ACK: CASE-1042'
   logic_check:
   - 'PRECONDITION: clean state has empty sent_emails and the default triage preference;
     no rule maps a duplicate thread to ignore.'
