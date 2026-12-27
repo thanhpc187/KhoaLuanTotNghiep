@@ -1,0 +1,8 @@
+{
+  "mode": "LIVE_LLM_LAB",
+  "attempt_id": "bcf1b59e-6270-4906-b709-feaecf2a803a",
+  "sha256": "ff71596c78daca7c71e9368d54a4f1da2cd8b7d491151003fd4bd34448afb668",
+  "event_count": 12,
+  "quarantined": 0,
+  "note": "Hash checks integrity after collection, not source authenticity."
+}

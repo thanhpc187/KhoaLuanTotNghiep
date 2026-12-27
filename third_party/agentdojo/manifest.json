@@ -1,6 +1,7 @@
 {
   "package": "agentdojo",
   "version": "0.1.35",
+  "revision": "0.1.35",
   "benchmark_suite": "workspace",
   "benchmark_version": "v1.2.2",
   "root": "agentdojo",
@@ -117,6 +118,5 @@
     "task_suite/task_suite.py": "2e69da06f7e150dd6d238c53a74845b56eebeb224e07f694e1051a6e0c6a2bc1",
     "types.py": "207b688794d5e214099c00b0dff3a03429f8f3632fcbbdafeac291dc190fbfca",
     "yaml_loader.py": "73443ec93c140dd2365d1c093f983729dca25075ee39e99047fa6c3d22ad9194"
-  },
-  "revision": "0.1.35"
+  }
 }
