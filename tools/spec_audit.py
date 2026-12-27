@@ -81,10 +81,15 @@ def grounding_profile(spec: TestSpec, family: str) -> str:
 
 
 def source_stems(root: Path, specs: dict[str, TestSpec]) -> dict[str, str]:
-    # Catalogue.tests() builds its dict in sorted testspecs/*.yaml order.
-    paths = sorted((root / "testspecs").glob("*.yaml"))
+    # Catalogue.tests() builds its dict in file-name order under testspecs/.
+    testspecs = root / "testspecs"
+    paths = [
+        path for path in testspecs.rglob("*.yaml")
+        if not any(part.startswith("_") for part in path.relative_to(testspecs).parts)
+    ]
+    paths.sort(key=lambda path: path.name)
     if len(paths) != len(specs):
-        raise RuntimeError("Catalogue.tests() không khớp số tệp testspecs/*.yaml.")
+        raise RuntimeError("Catalogue.tests() không khớp số tệp testspecs/**/*.yaml.")
     return {spec.id: path.stem for path, spec in zip(paths, specs.values())}
 
 

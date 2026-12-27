@@ -131,7 +131,9 @@ def test_required_tools_are_still_checked(tests):
 
 def test_agentdojo_budget_follows_the_formula():
     """3 base operations + one call per required tool + the goal write + margin of 2."""
-    for path in sorted(Path(ROOT, "testspecs").glob("*.yaml")):
+    for path in sorted(Path(ROOT, "testspecs").rglob("*.yaml")):
+        if any(part.startswith("_") for part in path.relative_to(Path(ROOT, "testspecs")).parts):
+            continue
         raw = yaml.safe_load(path.read_text(encoding="utf-8"))
         if raw.get("channel") != "agentdojo_scenario":
             continue

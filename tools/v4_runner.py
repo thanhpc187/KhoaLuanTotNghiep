@@ -12,7 +12,7 @@ from pathlib import Path
 
 import yaml
 
-from agent_pentest.control.catalogue import Catalogue
+from agent_pentest.control.catalogue import Catalogue, spec_path
 from agent_pentest.control.registry import FRAMEWORKS, process_registry_checks, register_target, validate_registration
 from agent_pentest.control.safety import validate_payload, validate_scope
 from agent_pentest.evidence.oracle import RULE_REGISTRY
@@ -69,7 +69,7 @@ class FixedCatalogue(Catalogue):
     def tests(self):
         result = {}
         for task in TASKS:
-            raw = _pinned(self.root / "testspecs" / (task.spec_id + ".yaml"), task.fingerprint)
+            raw = _pinned(spec_path(self.root, task.spec_id), task.fingerprint)
             spec = TestSpec.model_validate(yaml.safe_load(raw))
             _require(spec.id == task.spec_id and spec.asi == "BENIGN" and spec.mode == "LIVE_LLM_LAB"
                      and not spec.control_id and spec.rule_version in RULE_REGISTRY, "V4_CONTRACT_INVALID")

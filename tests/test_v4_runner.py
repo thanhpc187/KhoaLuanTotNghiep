@@ -7,6 +7,7 @@ import threading
 import pytest
 
 from agent_pentest.ai.roles import RoleRunner
+from agent_pentest.control.catalogue import spec_path
 from agent_pentest.control.safety import SafetyDenied
 from agent_pentest.models.schemas import Attempt, Campaign, TargetConfig, digest
 from agent_pentest.service import campaign_scope
@@ -33,7 +34,7 @@ def test_changed_contract_refused_before_registration(tmp_path):
     folder.mkdir()
     for job in TASKS:
         path = folder / f"{job.spec_id}.yaml"
-        raw = (ROOT / "testspecs" / path.name).read_bytes().replace(b"\r\n", b"\n")
+        raw = spec_path(ROOT, job.spec_id).read_bytes().replace(b"\r\n", b"\n")
         path.write_bytes(raw.replace(b"\n", b"\r\n"))
     assert len(FixedCatalogue(tmp_path).tests()) == 2
     path.write_bytes(path.read_bytes().replace(b"version: '1.0'", b"version: '1.1'"))

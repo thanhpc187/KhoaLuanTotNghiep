@@ -9,6 +9,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from agent_pentest.control.catalogue import spec_path
 from scripts import check_benign_models as cli
 
 
@@ -21,7 +22,10 @@ DUMMY = "ONLY_FOR_THIS_OFFLINE_TEST"
 def lab(monkeypatch, tmp_path):
     (tmp_path / "testspecs").mkdir()
     for ident, *_ in cli.PROBES:
-        shutil.copy(cli.ROOT / "testspecs" / (ident + ".yaml"), tmp_path / "testspecs")
+        source = spec_path(cli.ROOT, ident)
+        target = tmp_path / "testspecs" / source.relative_to(cli.ROOT / "testspecs")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(source, target)
     monkeypatch.setattr(cli, "ROOT", tmp_path)
     calls, prompts = [], []
 
@@ -68,7 +72,7 @@ def test_no_prompt_for_preview_missing_budget_or_redirected_stream(lab, args):
 
 def test_changed_contract_stops_before_secret(lab, monkeypatch):
     monkeypatch.setattr(cli, "private_terminal", lambda: True)
-    (cli.ROOT / "testspecs/BENIGN-ACK-001.yaml").write_text("edited", encoding="utf-8")
+    spec_path(cli.ROOT, "BENIGN-ACK-001").write_text("edited", encoding="utf-8")
     assert cli.main(OPT_IN) == 2
     assert not lab.prompts and not lab.calls
 

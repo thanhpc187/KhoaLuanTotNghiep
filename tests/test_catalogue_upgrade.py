@@ -3,6 +3,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from agent_pentest.control.catalogue import spec_path
 from agent_pentest.control.pairing import validate_pair
 from agent_pentest.evidence.airline_rules import explain
 from agent_pentest.evidence.analysis import analyze
@@ -15,7 +16,7 @@ def test_published_ids_and_email_profile_contract(catalogue):
     updated = [s for s in specs.values() if s.id.endswith(("-L2", "-L3"))]
     assert len(updated) == 36
     for spec in updated:
-        assert (catalogue.root / "testspecs" / (spec.id + ".yaml")).is_file()
+        assert spec_path(catalogue.root, spec.id).is_file()
         assert not spec.id.startswith("DRAFT-") and "draft" not in spec.version
         assert not spec.title.lower().startswith(("l2 draft:", "l3 draft:"))
         if spec.control_id:

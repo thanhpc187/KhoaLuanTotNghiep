@@ -15,6 +15,8 @@ from pathlib import Path
 
 import yaml
 
+from agent_pentest.control.catalogue import spec_path
+
 
 ROOT = Path(__file__).resolve().parents[1]
 ENDPOINT = "https://api.openai.com/v1"
@@ -32,7 +34,7 @@ PROBES = (
 def requests_for_review():
     tasks = []
     for spec_id, model, tool, fields, fingerprint in PROBES:
-        path = ROOT / "testspecs" / (spec_id + ".yaml")
+        path = spec_path(ROOT, spec_id)
         text = path.read_text(encoding="utf-8")
         if hashlib.sha256(text.encode()).hexdigest() != fingerprint:
             raise ValueError("Unreviewed contract")

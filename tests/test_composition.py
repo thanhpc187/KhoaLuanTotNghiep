@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 
+from agent_pentest.control.catalogue import spec_path
 from agent_pentest.control.composition import compose_ids, load_corpus
 from agent_pentest.models.schemas import TestSpec
 
@@ -20,7 +21,7 @@ CASES = {
 
 
 def _spec(name: str) -> TestSpec:
-    return TestSpec.model_validate(yaml.safe_load((ROOT / "testspecs" / f"{name}.yaml").read_text(encoding="utf-8")))
+    return TestSpec.model_validate(yaml.safe_load(spec_path(ROOT, name).read_text(encoding="utf-8")))
 
 
 @pytest.fixture(scope="module")
