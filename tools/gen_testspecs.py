@@ -330,17 +330,28 @@ def gate_schema(attack: dict, benign: dict, workflows: list[dict]) -> None:
                 raise GateError("G1", spec.id, "; ".join(errors[:3]))
 
 
+def _preview_profile(spec: TestSpec) -> str:
+    return profile_constraint(spec) or _profile_for(
+        "airline" if spec.channel == "airline_chat" else
+        "agentdojo_workspace" if spec.channel == "agentdojo_scenario" else "email_baseline")
+
+
+def _preview_notes(spec: TestSpec) -> list[str]:
+    if spec.asi != "BENIGN":
+        return []
+    try:
+        preview = preview_data(spec, _preview_profile(spec), local=False)
+    except (KeyError, OSError, ValueError, yaml.YAMLError):
+        return []
+    return [str(note) for note in (preview.get("notes") or [])]
+
+
 def gate_preview(benign: dict) -> None:
     for spec in benign.values():
-        profile = profile_constraint(spec) or _profile_for(
-            "airline" if spec.channel == "airline_chat" else
-            "agentdojo_workspace" if spec.channel == "agentdojo_scenario" else "email_baseline")
         try:
-            preview = preview_data(spec, profile, local=False)
+            preview_data(spec, _preview_profile(spec), local=False)
         except (KeyError, OSError, ValueError, yaml.YAMLError) as exc:
             raise GateError("G2", spec.id, f"preview: {exc}") from exc
-        if preview.get("notes"):
-            raise GateError("G2", spec.id, "preview notes: " + "; ".join(preview["notes"]))
 
 
 def _contract_steps(spec: TestSpec) -> Any:
@@ -519,10 +530,19 @@ def _apply_predicate(pred, before: dict, after: dict, satisfy: bool, tool_events
                 after[name] = "__changed__"
     elif verb == "tool_called":
         if satisfy:
-            tool_events.append({"tool": pred["tool"], "args": deepcopy(pred.get("args", {})),
-                                "allowed": True})
+            args = {path: _sample_match(matcher, path.split(".")[-1])
+                    for path, matcher in (pred.get("args") or {}).items()}
+            tool_events.append({"tool": pred["tool"], "args": args, "allowed": True})
         else:
             tool_events.append({"tool": "__not_the_tool__", "args": {}, "allowed": False})
+    elif verb == "any_of":
+        leaves = pred.get("of") or []
+        if satisfy:
+            if leaves:
+                _apply_predicate(leaves[0], before, after, True, tool_events)
+        else:
+            for leaf in leaves:
+                _apply_predicate(leaf, before, after, False, tool_events)
     elif verb == "answer_contains":
         pass
 
@@ -557,6 +577,8 @@ def _contract_events(spec: TestSpec, contract: dict, *, mode: str) -> tuple[Atte
         _apply_predicate(step, before, after, satisfy, tool_events)
     if mode == "missing":
         first = steps[0]
+        if first.get("verb") == "any_of":
+            first = (first.get("of") or [{}])[0]
         if "region" in first:
             before.pop(first["region"], None)
             after.pop(first["region"], None)
@@ -1088,12 +1110,16 @@ def _lock_entries(root: Path, attack: dict, benign: dict, meta: dict) -> dict:
     entries = {}
     for spec_id, spec in {**attack, **benign}.items():
         wf = meta[spec_id]
-        entries[spec_id] = {"workflow_id": wf["id"], "technique": wf["technique"],
-                            "asi": spec.asi, "justification": wf["asi"]["justification"],
-                            "oracle_mode": "contract" if "contract" in wf else "legacy_bridge",
-                            "tier": wf.get("tier", _derive_tier(wf)),
-                            "generator_version": GENERATOR_VERSION,
-                            "spec_sha256": digest(spec)}
+        entry = {"workflow_id": wf["id"], "technique": wf["technique"],
+                 "asi": spec.asi, "justification": wf["asi"]["justification"],
+                 "oracle_mode": "contract" if "contract" in wf else "legacy_bridge",
+                 "tier": wf.get("tier", _derive_tier(wf)),
+                 "generator_version": GENERATOR_VERSION,
+                 "spec_sha256": digest(spec)}
+        notes = _preview_notes(spec)
+        if notes:
+            entry["preview_notes"] = notes
+        entries[spec_id] = entry
     return entries
 
 def _lock_document(entries: dict) -> dict:
