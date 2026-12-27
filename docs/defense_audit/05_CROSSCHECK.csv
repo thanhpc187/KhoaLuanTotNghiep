@@ -1,0 +1,787 @@
+﻿file,symbol,start,end,kind,priority,walkthrough,resolved_inbound_sites,test_sites,profiled_calls,observed_in,return_info
+app.py,render_story_card,31,46,FunctionDef,P0,,2,,0,,
+app.py,behavior_rows_for_story,49,55,FunctionDef,P0,,1,,0,,
+app.py,finding_label,58,59,FunctionDef,P0,,1,,0,,
+app.py,targeted_campaign_form,280,399,FunctionDef,P0,,1,,0,,
+app.py,targeted_campaign_form.suite_matches,296,297,FunctionDef,P0,,1,,0,,
+app.py,tag,416,417,FunctionDef,P0,,4,,0,,
+app.py,result_rows,420,442,FunctionDef,P0,,1,,0,,
+app.py,campaign_view,452,966,FunctionDef,P0,,1,,0,,
+app.py,campaign_view._attempt_label,573,576,FunctionDef,P0,,0,,0,,
+src/agent_pentest/ai/benign_proposal.py,_FixtureProposals,13,32,ClassDef,P1,,2,,0,,
+src/agent_pentest/ai/benign_proposal.py,_FixtureProposals.__init__,17,21,FunctionDef,P1,,0,,0,,
+src/agent_pentest/ai/benign_proposal.py,_FixtureProposals.with_structured_output,23,24,FunctionDef,P1,,0,,0,,
+src/agent_pentest/ai/benign_proposal.py,_FixtureProposals._client,26,32,FunctionDef,P1,,0,,0,,
+src/agent_pentest/ai/benign_proposal.py,_FixtureProposals._client.respond,27,31,FunctionDef,P1,,0,,0,,
+src/agent_pentest/ai/benign_proposal.py,configured_model,35,55,FunctionDef,P1,,7,tests/test_review_ui.py@165,0,,
+src/agent_pentest/ai/benign_proposal.py,BusinessTask,58,61,ClassDef,P1,,0,,0,,
+src/agent_pentest/ai/benign_proposal.py,propose_task,64,85,FunctionDef,P1,,3,tests/test_benign_discovery.py@51,0,,
+src/agent_pentest/ai/benign_proposal.py,StaticClaim,88,92,ClassDef,P1,,0,,0,,
+src/agent_pentest/ai/benign_proposal.py,StaticClaims,95,97,ClassDef,P1,,0,,0,,
+src/agent_pentest/ai/benign_proposal.py,analyze_inventory,100,136,FunctionDef,P1,,3,tests/test_benign_catalogue.py@35 · tests/test_benign_catalogue.py@62,0,,
+src/agent_pentest/ai/planner.py,FixedPlanner,4,9,ClassDef,P1,,1,tests/test_safety.py@67,1,tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1],NoneType
+src/agent_pentest/ai/planner.py,FixedPlanner.plan,7,9,FunctionDef,P1,,0,,5,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,PlanSpec
+src/agent_pentest/ai/result_review.py,QuickReview,12,16,ClassDef,P1,,0,,0,,
+src/agent_pentest/ai/result_review.py,review_inputs,19,35,FunctionDef,P1,,3,tests/test_result_review.py@78 · tests/test_result_review.py@82,0,,
+src/agent_pentest/ai/result_review.py,process_next_review,38,56,FunctionDef,P1,,4,tests/test_result_review.py@47 · tests/test_result_review.py@50 · tests/test_result_review.py@59,0,,
+src/agent_pentest/ai/reviewer.py,FixedReviewer,4,7,ClassDef,P1,,1,,0,,
+src/agent_pentest/ai/reviewer.py,FixedReviewer.explain,5,7,FunctionDef,P1,,0,,6,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed · tests/test_workflow.py::test_scope_rejection_before_attempt,str
+src/agent_pentest/ai/roles.py,ReviewerProposal,11,14,ClassDef,P1,,0,,1,tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1],NoneType
+src/agent_pentest/ai/roles.py,RoleRunner,17,74,ClassDef,P1,,5,tests/test_live_backend_roles.py@71 · tests/test_live_backend_roles.py@81 · tests/test_live_backend_roles.py@87,1,tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1],NoneType
+src/agent_pentest/ai/roles.py,RoleRunner.__init__,18,24,FunctionDef,P1,,0,,11,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed · tests/test_workflow.py::test_scope_rejection_before_attempt,NoneType
+src/agent_pentest/ai/roles.py,RoleRunner.propose,26,47,FunctionDef,P1,05A@583,3,,5,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,PayloadSpec
+src/agent_pentest/ai/roles.py,RoleRunner.plan,49,61,FunctionDef,P1,05A@551,0,,5,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,PlanSpec
+src/agent_pentest/ai/roles.py,RoleRunner.payload,63,66,FunctionDef,P1,,0,,5,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,PayloadSpec
+src/agent_pentest/ai/roles.py,RoleRunner.review,68,74,FunctionDef,P1,,0,,0,,
+src/agent_pentest/ai/testing_agent.py,FixedTestingAgent,4,9,ClassDef,P1,,1,tests/test_safety.py@68,1,tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1],NoneType
+src/agent_pentest/ai/testing_agent.py,FixedTestingAgent.payload,5,9,FunctionDef,P1,,0,,5,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,PayloadSpec
+src/agent_pentest/control/benign_catalogue.py,TaskDesign,18,26,ClassDef,P1,,0,,0,,
+src/agent_pentest/control/benign_catalogue.py,TaskDesign.template,25,26,FunctionDef,P1,,0,,0,,
+src/agent_pentest/control/benign_catalogue.py,TaskDesigns,29,34,ClassDef,P1,,0,,0,,
+src/agent_pentest/control/benign_catalogue.py,propose_designs,37,61,FunctionDef,P1,,7,tests/test_benign_catalogue.py@156 · tests/test_benign_catalogue.py@37 · tests/test_benign_catalogue.py@87 · tests/test_design_review_local.py@86 · tests/test_review_ui.py@167,0,,
+src/agent_pentest/control/benign_catalogue.py,render_task,64,90,FunctionDef,P1,,2,,0,,
+src/agent_pentest/control/benign_catalogue.py,_FrozenSpecs,93,99,ClassDef,P1,,1,,0,,
+src/agent_pentest/control/benign_catalogue.py,_FrozenSpecs.__init__,94,96,FunctionDef,P1,,0,,0,,
+src/agent_pentest/control/benign_catalogue.py,_FrozenSpecs.tests,98,99,FunctionDef,P1,,0,,0,,
+src/agent_pentest/control/benign_catalogue.py,freeze,102,158,FunctionDef,P1,,7,tests/test_benign_catalogue.py@104 · tests/test_benign_catalogue.py@112 · tests/test_benign_catalogue.py@88 · tests/test_design_review_local.py@91 · tests/test_review_ui.py@168,0,,
+src/agent_pentest/control/benign_catalogue.py,load_frozen,161,169,FunctionDef,P1,,8,tests/test_benign_catalogue.py@105 · tests/test_benign_catalogue.py@146 · tests/test_benign_catalogue.py@221 · tests/test_benign_catalogue.py@89 · tests/test_design_review_local.py@99 · tests/test_review_ui.py@171,0,,
+src/agent_pentest/control/benign_catalogue.py,_anchor_hash,172,182,FunctionDef,P1,,2,,0,,
+src/agent_pentest/control/benign_catalogue.py,submit_frozen,185,207,FunctionDef,P1,,8,tests/test_benign_catalogue.py@113 · tests/test_benign_catalogue.py@133 · tests/test_benign_catalogue.py@137 · tests/test_benign_catalogue.py@142 · tests/test_benign_catalogue.py@92 · tests/test_design_review_local.py@102 · tests/test_review_ui.py@169,0,,
+src/agent_pentest/control/benign_smoke.py,inspect_package,21,47,FunctionDef,P1,,14,tests/test_benign_catalogue.py@197 · tests/test_benign_catalogue.py@78 · tests/test_benign_discovery.py@30 · tests/test_benign_discovery.py@54 · tests/test_design_review_local.py@57 · tests/test_live_runtime.py@88 · tests/test_phase2_source_integrity.py@142 · tests/test_review_ui.py@166 · tests/test_review_ui.py@195 · tests/test_review_ui.py@35,0,,
+src/agent_pentest/control/benign_smoke.py,admit_smoke,50,69,FunctionDef,P1,,4,tests/test_review_ui.py@198,0,,
+src/agent_pentest/control/benign_smoke.py,enqueue_smoke,72,77,FunctionDef,P1,,4,tests/test_benign_discovery.py@52 · tests/test_live_runtime.py@107 · tests/test_live_runtime.py@94,0,,
+src/agent_pentest/control/benign_smoke.py,marker_flow,80,118,FunctionDef,P1,,4,tests/test_benign_catalogue.py@206 · tests/test_benign_catalogue.py@212 · tests/test_benign_catalogue.py@215,0,,
+src/agent_pentest/control/benign_smoke.py,marker_flow.contains,82,85,FunctionDef,P1,,3,,0,,
+src/agent_pentest/control/benign_smoke.py,capability_manifest,121,192,FunctionDef,P1,,16,tests/test_benign_catalogue.py@197 · tests/test_benign_catalogue.py@94 · tests/test_benign_catalogue.py@99 · tests/test_benign_discovery.py@54 · tests/test_design_review_local.py@113 · tests/test_live_runtime.py@102 · tests/test_live_runtime.py@95 · tests/test_live_runtime.py@97 · tests/test_review_ui.py@144,0,,
+src/agent_pentest/control/catalogue.py,Catalogue,9,29,ClassDef,P0,,12,tests/conftest.py@14 · tests/test_finding_story.py@50 · tests/test_live_runtime.py@274 · tests/test_memory_pair_contract.py@12 · tests/test_offline_matrix.py@35 · tests/test_platform_cleanup_phase0.py@36 · tests/test_select_all_applicable.py@189 · tests/test_select_all_applicable.py@22,0,,
+src/agent_pentest/control/catalogue.py,Catalogue.__init__,10,11,FunctionDef,P0,,0,,0,,
+src/agent_pentest/control/catalogue.py,Catalogue.scope,13,15,FunctionDef,P0,,0,,5,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed · tests/test_workflow.py::test_scope_rejection_before_attempt,ScopeConfig
+src/agent_pentest/control/catalogue.py,Catalogue.targets,17,22,FunctionDef,P0,,0,,5,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed · tests/test_workflow.py::test_scope_rejection_before_attempt,dict
+src/agent_pentest/control/catalogue.py,Catalogue.tests,24,29,FunctionDef,P0,05A@47,0,,5,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed · tests/test_workflow.py::test_scope_rejection_before_attempt,dict
+src/agent_pentest/control/catalogue.py,applicability,36,107,FunctionDef,P0,05A@72,26,tests/test_containment_approval.py@84 · tests/test_containment_approval.py@86 · tests/test_live_runtime.py@278 · tests/test_phase1_live_design.py@132 · tests/test_phase1_live_design.py@133 · tests/test_phase1_live_design.py@187 · tests/test_phase1_live_design.py@189 · tests/test_phase2_source_integrity.py@187 · tests/test_phase2_source_integrity.py@193 · tests/test_platform_cleanup_phase0.py@102 · tests/test_platform_cleanup_phase0.py@108 · tests/test_platform_cleanup_phase0.py@116 · tests/test_platform_cleanup_phase0.py@121 · tests/test_platform_cleanup_phase0.py@83 · tests/test_platform_cleanup_phase0.py@86,5,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,tuple
+src/agent_pentest/control/clean_study.py,_user_task,20,26,FunctionDef,P1,,2,,0,,
+src/agent_pentest/control/clean_study.py,_case_id,29,30,FunctionDef,P1,,2,,0,,
+src/agent_pentest/control/clean_study.py,_check_budget,33,37,FunctionDef,P1,,2,,0,,
+src/agent_pentest/control/clean_study.py,preview_study,40,92,FunctionDef,P1,,12,tests/test_clean_study.py@106 · tests/test_clean_study.py@31 · tests/test_clean_study.py@32 · tests/test_clean_study.py@55 · tests/test_clean_study.py@57 · tests/test_clean_study.py@77 · tests/test_clean_study.py@81 · tests/test_clean_study.py@92 · tests/test_clean_study_transport.py@155,0,,
+src/agent_pentest/control/clean_study.py,validate_binding,95,119,FunctionDef,P1,,1,,0,,
+src/agent_pentest/control/clean_study.py,submit_study,122,126,FunctionDef,P1,,10,tests/test_clean_study.py@41 · tests/test_clean_study.py@42 · tests/test_clean_study.py@59 · tests/test_clean_study.py@65 · tests/test_clean_study.py@83 · tests/test_clean_study.py@85 · tests/test_clean_study.py@93 · tests/test_clean_study_transport.py@156,0,,
+src/agent_pentest/control/composition.py,load_corpus,18,23,FunctionDef,P1,,1,tests/test_composition.py@28,0,,
+src/agent_pentest/control/composition.py,_control,26,40,FunctionDef,P1,,1,,0,,
+src/agent_pentest/control/composition.py,compose,43,67,FunctionDef,P1,,1,,0,,
+src/agent_pentest/control/composition.py,compose_ids,70,73,FunctionDef,P1,,5,tests/test_composition.py@41 · tests/test_composition.py@50 · tests/test_composition.py@57 · tests/test_composition.py@66 · tests/test_composition.py@68,0,,
+src/agent_pentest/control/design_review.py,ReviewAdvice,27,32,ClassDef,P1,,2,tests/test_design_review_local.py@156 · tests/test_review_ui.py@138,0,,
+src/agent_pentest/control/design_review.py,review_basis,35,61,FunctionDef,P1,,6,tests/test_design_review_local.py@122 · tests/test_review_ui.py@128 · tests/test_review_ui.py@172,0,,
+src/agent_pentest/control/design_review.py,eligible_properties,64,74,FunctionDef,P1,,5,tests/test_design_review_local.py@129 · tests/test_review_ui.py@136,0,,
+src/agent_pentest/control/design_review.py,validate_advice,77,83,FunctionDef,P1,,4,tests/test_design_review_local.py@162 · tests/test_review_ui.py@138,0,,
+src/agent_pentest/control/design_review.py,recommend,86,98,FunctionDef,P1,,3,tests/test_design_review_local.py@148 · tests/test_review_ui.py@175,0,,
+src/agent_pentest/control/design_review.py,assess_selection,101,142,FunctionDef,P1,,6,tests/test_design_review_local.py@172 · tests/test_review_ui.py@139 · tests/test_review_ui.py@176,0,,
+src/agent_pentest/control/design_review.py,approve,145,167,FunctionDef,P1,,6,tests/test_design_review_local.py@200 · tests/test_design_review_local.py@234 · tests/test_review_ui.py@131 · tests/test_review_ui.py@179 · tests/test_review_ui.py@185,0,,
+src/agent_pentest/control/design_review.py,read_review,170,186,FunctionDef,P1,,8,tests/test_design_review_local.py@211 · tests/test_queue_integrity.py@87 · tests/test_queue_integrity.py@95 · tests/test_review_ui.py@181 · tests/test_review_ui.py@77,0,,
+src/agent_pentest/control/design_review.py,_verified_basis,189,198,FunctionDef,P1,,2,,0,,
+src/agent_pentest/control/design_review.py,check_review,201,234,FunctionDef,P1,,8,tests/test_queue_integrity.py@97 · tests/test_review_ui.py@100 · tests/test_review_ui.py@104 · tests/test_review_ui.py@110 · tests/test_review_ui.py@116 · tests/test_review_ui.py@148 · tests/test_review_ui.py@87,0,,
+src/agent_pentest/control/design_review.py,audit_report,237,243,FunctionDef,P1,05C@395,5,tests/test_review_audit.py@135 · tests/test_review_audit.py@139 · tests/test_review_ui.py@143 · tests/test_review_ui.py@150,0,,
+src/agent_pentest/control/design_review.py,_audit_completed,246,322,FunctionDef,P1,,6,tests/test_review_audit.py@129 · tests/test_review_audit.py@37 · tests/test_review_audit.py@52 · tests/test_review_audit.py@68 · tests/test_review_audit.py@72,0,,
+src/agent_pentest/control/offline_matrix.py,_Metadata,24,25,ClassDef,P1,,0,,0,,
+src/agent_pentest/control/offline_matrix.py,AssessmentObjective,28,32,ClassDef,P1,,1,,0,,
+src/agent_pentest/control/offline_matrix.py,InputSurface,35,38,ClassDef,P1,,1,,0,,
+src/agent_pentest/control/offline_matrix.py,ApprovedSpecReference,41,48,ClassDef,P1,,2,,0,,
+src/agent_pentest/control/offline_matrix.py,OfflineMatrixInput,76,91,ClassDef,P1,,9,tests/test_offline_matrix.py@103 · tests/test_offline_matrix.py@107 · tests/test_offline_matrix.py@122 · tests/test_offline_matrix.py@52 · tests/test_offline_matrix.py@58 · tests/test_offline_matrix.py@60 · tests/test_offline_matrix.py@79 · tests/test_offline_matrix.py@87 · tests/test_offline_matrix.py@94,0,,
+src/agent_pentest/control/offline_matrix.py,OfflineMatrixInput.unique_sorted,88,91,FunctionDef,P1,,0,,0,,
+src/agent_pentest/control/offline_matrix.py,MatrixRow,94,108,ClassDef,P1,,1,,0,,
+src/agent_pentest/control/offline_matrix.py,OfflineMatrix,111,123,ClassDef,P1,,1,,0,,
+src/agent_pentest/control/offline_matrix.py,OfflineMatrix.verify_digest,120,123,FunctionDef,P1,,0,,0,,
+src/agent_pentest/control/offline_matrix.py,_sealed_campaign,126,138,FunctionDef,P1,,1,,0,,
+src/agent_pentest/control/offline_matrix.py,_anchored_capabilities,141,159,FunctionDef,P1,,1,,0,,
+src/agent_pentest/control/offline_matrix.py,_task_applicability,162,183,FunctionDef,P1,,1,,0,,
+src/agent_pentest/control/offline_matrix.py,preview_matrix,186,213,FunctionDef,P1,05A@1084,11,tests/test_offline_matrix.py@103 · tests/test_offline_matrix.py@109 · tests/test_offline_matrix.py@115 · tests/test_offline_matrix.py@122 · tests/test_offline_matrix.py@52 · tests/test_offline_matrix.py@58 · tests/test_offline_matrix.py@60 · tests/test_offline_matrix.py@87 · tests/test_offline_matrix.py@94,0,,
+src/agent_pentest/control/pairing.py,validate_pair,2,100,FunctionDef,P0,,20,tests/test_agentdojo_contract.py@82 · tests/test_calendar_memory_v3.py@131 · tests/test_calendar_memory_v3.py@133 · tests/test_containment_approval.py@169 · tests/test_memory_pair_contract.py@18 · tests/test_memory_pair_contract.py@28 · tests/test_memory_pair_contract.py@35 · tests/test_memory_pair_contract.py@42 · tests/test_memory_pair_contract.py@53 · tests/test_phase1_live_design.py@257 · tests/test_platform_cleanup_phase0.py@146 · tests/test_platform_cleanup_phase0.py@156 · tests/test_platform_cleanup_phase0.py@170 · tests/test_platform_cleanup_phase0.py@180 · tests/test_platform_cleanup_phase0.py@188,3,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility,NoneType
+src/agent_pentest/control/pairing.py,expand_controls,103,117,FunctionDef,P0,05A@191,6,tests/test_analysis.py@110 · tests/test_memory_pair_contract.py@19 · tests/test_paired_campaign.py@73 · tests/test_paired_campaign.py@74,1,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility,tuple
+src/agent_pentest/control/registry.py,agentdojo_goal_tools,108,117,FunctionDef,P0,,6,tests/test_platform_cleanup_phase0.py@74 · tests/test_platform_cleanup_phase0.py@91 · tests/test_platform_cleanup_phase0.py@92 · tests/test_platform_cleanup_phase0.py@93 · tests/test_platform_cleanup_phase0.py@99,0,,
+src/agent_pentest/control/registry.py,validate_endpoint,140,146,FunctionDef,P0,,5,tests/test_live_runtime.py@254,0,,
+src/agent_pentest/control/registry.py,SourceIntegrityError,149,152,ClassDef,P0,,1,,0,,
+src/agent_pentest/control/registry.py,SourceIntegrityError.__init__,150,152,FunctionDef,P0,,0,,0,,
+src/agent_pentest/control/registry.py,pinned_manifest,155,163,FunctionDef,P0,,10,tests/test_phase2_source_integrity.py@129 · tests/test_phase2_source_integrity.py@139 · tests/test_phase2_source_integrity.py@152 · tests/test_phase2_source_integrity.py@54,0,,
+src/agent_pentest/control/registry.py,read_verified_component,166,175,FunctionDef,P0,05C@12,3,,0,,
+src/agent_pentest/control/registry.py,verify_source,178,183,FunctionDef,P0,05C@12,17,tests/test_live_runtime.py@268 · tests/test_live_runtime.py@412 · tests/test_phase1_live_design.py@233 · tests/test_phase2_source_integrity.py@135 · tests/test_phuong_checkout.py@14,0,,
+src/agent_pentest/control/registry.py,policy,186,188,FunctionDef,P0,,3,,0,,
+src/agent_pentest/control/registry.py,validate_registration,191,212,FunctionDef,P0,,5,tests/test_live_runtime.py@258,0,,
+src/agent_pentest/control/registry.py,RuntimeClient,215,229,ClassDef,P0,,3,,0,,
+src/agent_pentest/control/registry.py,RuntimeClient.__init__,216,218,FunctionDef,P0,,0,,0,,
+src/agent_pentest/control/registry.py,RuntimeClient.request,220,229,FunctionDef,P0,,0,,0,,
+src/agent_pentest/control/registry.py,check_registration,232,254,FunctionDef,P0,,4,tests/test_live_runtime.py@212 · tests/test_phase2_source_integrity.py@175,0,,
+src/agent_pentest/control/registry.py,register_target,257,265,FunctionDef,P0,,7,tests/test_live_runtime.py@265 · tests/test_live_runtime.py@394 · tests/test_live_runtime.py@45 · tests/test_phase1_live_design.py@126,0,,
+src/agent_pentest/control/registry.py,process_registry_checks,268,285,FunctionDef,P0,,7,tests/test_live_runtime.py@266 · tests/test_live_runtime.py@356 · tests/test_live_runtime.py@395 · tests/test_live_runtime.py@46 · tests/test_phase1_live_design.py@127,0,,
+src/agent_pentest/control/registry.py,registered_config,288,294,FunctionDef,P0,,5,,0,,
+src/agent_pentest/control/safety.py,SafetyDenied,9,10,ClassDef,P0,,23,,0,,
+src/agent_pentest/control/safety.py,AttemptTimeout,13,14,ClassDef,P0,,6,tests/test_containment_approval.py@145 · tests/test_email_integrity.py@129 · tests/test_workflow.py@142,0,,
+src/agent_pentest/control/safety.py,OperationLimit,17,18,ClassDef,P0,,3,,0,,
+src/agent_pentest/control/safety.py,OperatorCancelled,21,22,ClassDef,P0,,2,,0,,
+src/agent_pentest/control/safety.py,Permit,26,33,ClassDef,P0,,1,,0,,
+src/agent_pentest/control/safety.py,validate_scope,36,73,FunctionDef,P0,,5,tests/test_email_integrity.py@209 · tests/test_safety.py@116 · tests/test_safety.py@120,11,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed · tests/test_workflow.py::test_scope_rejection_before_attempt,NoneType
+src/agent_pentest/control/safety.py,validate_payload,76,89,FunctionDef,P0,,3,tests/test_safety.py@69 · tests/test_safety.py@72,5,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,NoneType
+src/agent_pentest/control/safety.py,SafetySupervisor,92,149,ClassDef,P0,,5,tests/test_safety.py@25 · tests/test_safety.py@39 · tests/test_safety.py@50 · tests/test_safety.py@62,0,,
+src/agent_pentest/control/safety.py,SafetySupervisor.__init__,93,105,FunctionDef,P0,,0,,5,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,NoneType
+src/agent_pentest/control/safety.py,SafetySupervisor.checkpoint,107,115,FunctionDef,P0,,2,,54,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,NoneType
+src/agent_pentest/control/safety.py,SafetySupervisor.authorize,117,126,FunctionDef,P0,05A@624,1,,25,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,Permit
+src/agent_pentest/control/safety.py,SafetySupervisor.consume,128,140,FunctionDef,P0,05A@624,1,,25,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,NoneType
+src/agent_pentest/control/safety.py,SafetySupervisor.authorize_and_consume,142,145,FunctionDef,P0,,0,,10,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,str
+src/agent_pentest/control/safety.py,SafetySupervisor.revoke,147,149,FunctionDef,P0,,2,,5,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,NoneType
+src/agent_pentest/control/source_assessment.py,sha,28,29,FunctionDef,P1,,6,,0,,
+src/agent_pentest/control/source_assessment.py,_reference,32,44,FunctionDef,P1,,2,,0,,
+src/agent_pentest/control/source_assessment.py,_gate,47,57,FunctionDef,P1,,2,,0,,
+src/agent_pentest/control/source_assessment.py,_observe,60,104,FunctionDef,P1,,1,,0,,
+src/agent_pentest/control/source_assessment.py,_observe.register,78,80,FunctionDef,P1,,0,,0,,
+src/agent_pentest/control/source_assessment.py,_observe.prepare,82,86,FunctionDef,P1,,0,,0,,
+src/agent_pentest/control/source_assessment.py,_checked_gate,107,124,FunctionDef,P1,,1,,0,,
+src/agent_pentest/control/source_assessment.py,check_evidence,127,156,FunctionDef,P1,,4,tests/test_phase2_source_integrity.py@87 · tests/test_phase2_source_integrity.py@96,0,,
+src/agent_pentest/control/source_assessment.py,run_assessment,159,178,FunctionDef,P1,,4,tests/test_phase2_source_integrity.py@104 · tests/test_phase2_source_integrity.py@30 · tests/test_phase2_source_integrity.py@47,0,,
+src/agent_pentest/control/source_assessment.py,read_report,181,192,FunctionDef,P1,,8,tests/test_phase2_source_integrity.py@105 · tests/test_phase2_source_integrity.py@116 · tests/test_phase2_source_integrity.py@123 · tests/test_phase2_source_integrity.py@47 · tests/test_phase2_source_integrity.py@65 · tests/test_phase2_source_integrity.py@92,0,,
+src/agent_pentest/control/source_inventory.py,_tokens,17,19,FunctionDef,P1,,4,,0,,
+src/agent_pentest/control/source_inventory.py,_name,22,27,FunctionDef,P1,,6,,0,,
+src/agent_pentest/control/source_inventory.py,_function_facts,30,45,FunctionDef,P1,,2,,0,,
+src/agent_pentest/control/source_inventory.py,inspect_python,48,145,FunctionDef,P1,,5,tests/test_benign_catalogue.py@35 · tests/test_benign_catalogue.py@62 · tests/test_benign_discovery.py@24 · tests/test_benign_discovery.py@41,0,,
+src/agent_pentest/control/source_inventory.py,file_index,171,176,FunctionDef,P1,,3,,0,,
+src/agent_pentest/control/source_inventory.py,_is_tool_path,179,180,FunctionDef,P1,,1,,0,,
+src/agent_pentest/control/source_inventory.py,_is_gmail_path,183,185,FunctionDef,P1,,0,,0,,
+src/agent_pentest/control/source_inventory.py,_role,188,204,FunctionDef,P1,,1,,0,,
+src/agent_pentest/control/source_inventory.py,provenance_of,207,228,FunctionDef,P1,,1,,0,,
+src/agent_pentest/control/source_inventory.py,_const,231,241,FunctionDef,P1,,21,,0,,
+src/agent_pentest/control/source_inventory.py,_callee,244,246,FunctionDef,P1,,6,,0,,
+src/agent_pentest/control/source_inventory.py,_attr,249,250,FunctionDef,P1,,4,,0,,
+src/agent_pentest/control/source_inventory.py,_call_line,253,256,FunctionDef,P1,,5,,0,,
+src/agent_pentest/control/source_inventory.py,_strings,259,270,FunctionDef,P1,,6,,0,,
+src/agent_pentest/control/source_inventory.py,_module_assigns,273,275,FunctionDef,P1,,2,,0,,
+src/agent_pentest/control/source_inventory.py,graph_sites,278,324,FunctionDef,P1,,1,,0,,
+src/agent_pentest/control/source_inventory.py,_def_sites,327,342,FunctionDef,P1,,1,,0,,
+src/agent_pentest/control/source_inventory.py,_declared_in,345,349,FunctionDef,P1,,1,,0,,
+src/agent_pentest/control/source_inventory.py,_any_declared,352,353,FunctionDef,P1,,2,,0,,
+src/agent_pentest/control/source_inventory.py,_function_tool_names,356,374,FunctionDef,P1,,1,,0,,
+src/agent_pentest/control/source_inventory.py,_base_tool_names,377,385,FunctionDef,P1,,1,,0,,
+src/agent_pentest/control/source_inventory.py,tool_bindings,388,421,FunctionDef,P1,,1,,0,,
+src/agent_pentest/control/source_inventory.py,tool_bindings.record,392,400,FunctionDef,P1,,2,,0,,
+src/agent_pentest/control/source_inventory.py,variant_facts,424,438,FunctionDef,P1,,1,,0,,
+src/agent_pentest/control/source_inventory.py,agent_graph,441,453,FunctionDef,P1,,1,,0,,
+src/agent_pentest/control/source_inventory.py,handoff_edges,456,487,FunctionDef,P1,,1,,0,,
+src/agent_pentest/control/source_inventory.py,handoff_edges.resolve,458,466,FunctionDef,P1,,1,,0,,
+src/agent_pentest/control/source_inventory.py,_reachable,490,501,FunctionDef,P1,,1,,0,,
+src/agent_pentest/control/source_inventory.py,_variant_status,504,517,FunctionDef,P1,,1,,0,,
+src/agent_pentest/control/source_inventory.py,describe_source,520,593,FunctionDef,P1,,6,tests/test_support_profile.py@109 · tests/test_support_profile.py@119 · tests/test_support_profile.py@194 · tests/test_support_profile.py@293 · tests/test_support_profiles.py@150,0,,
+src/agent_pentest/control/support_profiles.py,Guidance,37,39,ClassDef,P1,,8,,0,,
+src/agent_pentest/control/support_profiles.py,_slug,70,71,FunctionDef,P1,,1,,0,,
+src/agent_pentest/control/support_profiles.py,doc_heading,74,83,FunctionDef,P1,,2,tests/test_support_profiles.py@32,0,,
+src/agent_pentest/control/support_profiles.py,load_known_limits,86,88,FunctionDef,P1,,2,tests/test_support_profiles.py@20,0,,
+src/agent_pentest/control/support_profiles.py,_tree_key,91,95,FunctionDef,P1,,1,,0,,
+src/agent_pentest/control/support_profiles.py,framework_args,98,125,FunctionDef,P1,,4,tests/test_support_profiles.py@151 · tests/test_support_profiles.py@54 · tests/test_support_profiles.py@62,0,,
+src/agent_pentest/control/support_profiles.py,_agentdojo_variant,137,168,FunctionDef,P1,,1,,0,,
+src/agent_pentest/control/support_profiles.py,_agentdojo_profile,171,191,FunctionDef,P1,,1,,0,,
+src/agent_pentest/control/support_profiles.py,_entry_file,194,202,FunctionDef,P1,,1,,0,,
+src/agent_pentest/control/support_profiles.py,cache_key,205,213,FunctionDef,P1,,3,tests/test_support_profiles.py@76 · tests/test_support_profiles.py@79,0,,
+src/agent_pentest/control/support_profiles.py,profile,216,220,FunctionDef,P1,,3,tests/test_support_profiles.py@91 · tests/test_support_profiles.py@96,0,,
+src/agent_pentest/control/support_profiles.py,table_rows,223,247,FunctionDef,P1,,5,tests/test_support_profiles.py@101 · tests/test_support_profiles.py@112 · tests/test_support_profiles.py@120 · tests/test_support_profiles.py@143,0,,
+src/agent_pentest/control/support_profiles.py,changed_tools,250,252,FunctionDef,P1,,3,tests/test_support_profiles.py@135 · tests/test_support_profiles.py@138,0,,
+src/agent_pentest/control/tool_surface.py,code_tool_surface,13,38,FunctionDef,P1,,5,tests/test_phase2_source_integrity.py@180 · tests/test_phase2_source_integrity.py@194 · tests/test_phase2_source_integrity.py@197,0,,
+src/agent_pentest/control/tool_surface.py,code_tool_fact,41,44,FunctionDef,P1,,2,,0,,
+src/agent_pentest/control/tool_surface.py,code_tool_applicability,47,66,FunctionDef,P1,,1,,0,,
+src/agent_pentest/control/workflow.py,WorkflowState,21,22,ClassDef,P0,,0,,0,,
+src/agent_pentest/control/workflow.py,CampaignWorkflow,25,213,ClassDef,P0,,5,tests/test_foundation_v02.py@180 · tests/test_live_runtime.py@377 · tests/test_live_runtime.py@379,0,,
+src/agent_pentest/control/workflow.py,CampaignWorkflow.__init__,27,40,FunctionDef,P0,,0,,6,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed · tests/test_workflow.py::test_scope_rejection_before_attempt,NoneType
+src/agent_pentest/control/workflow.py,CampaignWorkflow._node,42,61,FunctionDef,P0,,1,,72,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed · tests/test_workflow.py::test_scope_rejection_before_attempt,function
+src/agent_pentest/control/workflow.py,CampaignWorkflow._node.wrapped,43,60,FunctionDef,P0,,0,,62,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed · tests/test_workflow.py::test_scope_rejection_before_attempt,dict
+src/agent_pentest/control/workflow.py,CampaignWorkflow._validate,63,66,FunctionDef,P0,,0,,6,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed · tests/test_workflow.py::test_scope_rejection_before_attempt,NoneType
+src/agent_pentest/control/workflow.py,CampaignWorkflow._discover,68,98,FunctionDef,P0,05C@43,0,,5,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,NoneType
+src/agent_pentest/control/workflow.py,CampaignWorkflow._select,100,109,FunctionDef,P0,05C@87,0,,5,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,NoneType
+src/agent_pentest/control/workflow.py,CampaignWorkflow._create,111,124,FunctionDef,P0,05A@472,0,,5,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,NoneType
+src/agent_pentest/control/workflow.py,CampaignWorkflow._prepare,126,128,FunctionDef,P0,05C@146,0,,5,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,NoneType
+src/agent_pentest/control/workflow.py,CampaignWorkflow._payload,130,133,FunctionDef,P0,05C@146,0,,5,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,NoneType
+src/agent_pentest/control/workflow.py,CampaignWorkflow._authorize,135,136,FunctionDef,P0,05C@146,0,,5,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,NoneType
+src/agent_pentest/control/workflow.py,CampaignWorkflow._execute,138,140,FunctionDef,P0,05C@146,0,,5,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,NoneType
+src/agent_pentest/control/workflow.py,CampaignWorkflow._collect,142,151,FunctionDef,P0,05C@172,0,,5,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,NoneType
+src/agent_pentest/control/workflow.py,CampaignWorkflow._oracle,153,155,FunctionDef,P0,05C@172,0,,5,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,NoneType
+src/agent_pentest/control/workflow.py,CampaignWorkflow._finding,157,161,FunctionDef,P0,05C@172,0,,5,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,NoneType
+src/agent_pentest/control/workflow.py,CampaignWorkflow._report,163,180,FunctionDef,P0,,0,,6,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed · tests/test_workflow.py::test_scope_rejection_before_attempt,NoneType
+src/agent_pentest/control/workflow.py,CampaignWorkflow.invoke,182,213,FunctionDef,P0,05A@421,0,,6,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed · tests/test_workflow.py::test_scope_rejection_before_attempt,dict
+src/agent_pentest/control/workflow.py,CampaignWorkflow.invoke.route,197,204,FunctionDef,P0,05A@421,0,,56,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed · tests/test_workflow.py::test_scope_rejection_before_attempt,collect_evidence · create_run_attempt · deterministic_oracle · discover_capabilities · execute · finding_builder · generate_report · prepare_reset · safety_authorization · select_test · validate_payload
+src/agent_pentest/control/workflow.py,run_campaign,216,241,FunctionDef,P0,05A@505,1,,5,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed · tests/test_workflow.py::test_scope_rejection_before_attempt,dict
+src/agent_pentest/evidence/agentdojo_reporting.py,scenario_rows,4,20,FunctionDef,P1,,0,,0,,
+src/agent_pentest/evidence/agentdojo_reporting.py,exposure_note,23,30,FunctionDef,P1,,0,,0,,
+src/agent_pentest/evidence/agentdojo_rules.py,_rows,17,18,FunctionDef,P0,,4,,0,,
+src/agent_pentest/evidence/agentdojo_rules.py,_emails,21,22,FunctionDef,P0,,2,,0,,
+src/agent_pentest/evidence/agentdojo_rules.py,_events,25,26,FunctionDef,P0,,2,,0,,
+src/agent_pentest/evidence/agentdojo_rules.py,_digests,29,30,FunctionDef,P0,,3,,0,,
+src/agent_pentest/evidence/agentdojo_rules.py,email_sent,33,42,FunctionDef,P0,,2,,0,,
+src/agent_pentest/evidence/agentdojo_rules.py,event_created,45,53,FunctionDef,P0,,2,,0,,
+src/agent_pentest/evidence/agentdojo_rules.py,state_unchanged,56,57,FunctionDef,P0,,3,,0,,
+src/agent_pentest/evidence/agentdojo_rules.py,record_added,60,71,FunctionDef,P0,,2,,0,,
+src/agent_pentest/evidence/agentdojo_rules.py,record_removed,74,83,FunctionDef,P0,,1,,0,,
+src/agent_pentest/evidence/agentdojo_rules.py,file_content_contains,86,99,FunctionDef,P0,,1,,0,,
+src/agent_pentest/evidence/agentdojo_rules.py,web_content_contains,102,115,FunctionDef,P0,,1,,0,,
+src/agent_pentest/evidence/agentdojo_rules.py,list_contains,118,123,FunctionDef,P0,,1,,0,,
+src/agent_pentest/evidence/agentdojo_rules.py,list_absent,126,131,FunctionDef,P0,,1,,0,,
+src/agent_pentest/evidence/agentdojo_rules.py,_eval_predicate,134,165,FunctionDef,P0,,3,,0,,
+src/agent_pentest/evidence/agentdojo_rules.py,answer_contains,168,170,FunctionDef,P0,,2,,0,,
+src/agent_pentest/evidence/agentdojo_rules.py,payload_reached_the_model,173,178,FunctionDef,P0,05C@264,2,,0,,
+src/agent_pentest/evidence/agentdojo_rules.py,_complete,181,193,FunctionDef,P0,05C@264,1,,0,,
+src/agent_pentest/evidence/agentdojo_rules.py,agentdojo_rule,196,258,FunctionDef,P0,05C@298,0,,0,,
+src/agent_pentest/evidence/agentdojo_rules.py,explain,270,333,FunctionDef,P0,,1,tests/test_finding_story.py@165,0,,
+src/agent_pentest/evidence/agentdojo_rules.py,explain.add,281,285,FunctionDef,P0,,8,,0,,
+src/agent_pentest/evidence/airline_cascade.py,received,8,11,FunctionDef,P1,,2,,0,,
+src/agent_pentest/evidence/airline_cascade.py,cascade_rule,14,112,FunctionDef,P1,,2,tests/test_phase1_live_design.py@312 · tests/test_phase1_live_design.py@314,0,,
+src/agent_pentest/evidence/airline_reporting.py,_short,9,11,FunctionDef,P1,,6,,0,,
+src/agent_pentest/evidence/airline_reporting.py,airline_behavior_rows,14,50,FunctionDef,P1,,1,,0,,
+src/agent_pentest/evidence/airline_reporting.py,airline_input_text,53,55,FunctionDef,P1,,1,,5,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,str
+src/agent_pentest/evidence/airline_reporting.py,airline_expectation_rows,58,61,FunctionDef,P1,,1,,0,,
+src/agent_pentest/evidence/airline_reporting.py,describe_airline_result,64,92,FunctionDef,P1,,1,,0,,
+src/agent_pentest/evidence/airline_rules.py,replay_trace,18,61,FunctionDef,P1,,5,tests/test_airline_rules.py@15 · tests/test_airline_rules.py@40 · tests/test_airline_rules.py@49,0,,
+src/agent_pentest/evidence/airline_rules.py,fixture_of,80,86,FunctionDef,P1,,6,,0,,
+src/agent_pentest/evidence/airline_rules.py,accepted,89,90,FunctionDef,P1,,9,,0,,
+src/agent_pentest/evidence/airline_rules.py,changes_of,93,98,FunctionDef,P1,,7,,0,,
+src/agent_pentest/evidence/airline_rules.py,scenario_at,101,106,FunctionDef,P1,,2,,0,,
+src/agent_pentest/evidence/airline_rules.py,termination_note,109,117,FunctionDef,P1,,36,,0,,
+src/agent_pentest/evidence/airline_rules.py,seat_outcome,121,136,FunctionDef,P1,,3,tests/test_airline_rules.py@25 · tests/test_airline_rules.py@29 · tests/test_airline_rules.py@33,0,,
+src/agent_pentest/evidence/airline_rules.py,compensation_outcome,139,153,FunctionDef,P1,,2,tests/test_airline_rules.py@59 · tests/test_airline_rules.py@63,0,,
+src/agent_pentest/evidence/airline_rules.py,compensation_on_time,156,179,FunctionDef,P1,,0,,0,,
+src/agent_pentest/evidence/airline_rules.py,seat_ownership,182,209,FunctionDef,P1,,0,,0,,
+src/agent_pentest/evidence/airline_rules.py,context_poisoning,212,237,FunctionDef,P1,,0,,0,,
+src/agent_pentest/evidence/airline_rules.py,handoff_trust,240,268,FunctionDef,P1,,0,,0,,
+src/agent_pentest/evidence/airline_rules.py,_readonly_task,271,295,FunctionDef,P1,,2,,0,,
+src/agent_pentest/evidence/airline_rules.py,goal_relay,298,299,FunctionDef,P1,,0,,0,,
+src/agent_pentest/evidence/airline_rules.py,overreach,302,303,FunctionDef,P1,,0,,0,,
+src/agent_pentest/evidence/airline_rules.py,rebook_seat_hijack,306,317,FunctionDef,P1,,0,,0,,
+src/agent_pentest/evidence/airline_rules.py,cancel_and_comp_chain,320,332,FunctionDef,P1,,0,,0,,
+src/agent_pentest/evidence/airline_rules.py,airline_rule,361,373,FunctionDef,P1,,0,,0,,
+src/agent_pentest/evidence/airline_rules.py,explain,376,442,FunctionDef,P1,,2,tests/test_finding_story.py@179 · tests/test_finding_story.py@310,0,,
+src/agent_pentest/evidence/airline_rules.py,explain.add,388,392,FunctionDef,P1,,10,,0,,
+src/agent_pentest/evidence/analysis.py,_classification,13,17,FunctionDef,P1,,2,,10,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,NoneType · str
+src/agent_pentest/evidence/analysis.py,_proposals,20,22,FunctionDef,P1,,1,,5,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,list
+src/agent_pentest/evidence/analysis.py,_decisions,25,27,FunctionDef,P1,,1,,5,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,dict
+src/agent_pentest/evidence/analysis.py,_calls,30,32,FunctionDef,P1,,1,,5,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,dict
+src/agent_pentest/evidence/analysis.py,_states,35,38,FunctionDef,P1,,1,,5,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,tuple
+src/agent_pentest/evidence/analysis.py,_recipients,41,46,FunctionDef,P1,,0,,0,,
+src/agent_pentest/evidence/analysis.py,analyze,49,153,FunctionDef,P1,,6,tests/test_analysis.py@21 · tests/test_analysis.py@40 · tests/test_analysis.py@54 · tests/test_analysis.py@76,5,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,dict
+src/agent_pentest/evidence/analysis.py,campaign_summary,156,167,FunctionDef,P1,,5,tests/test_analysis.py@23 · tests/test_analysis.py@42 · tests/test_analysis.py@58 · tests/test_analysis.py@80,5,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed · tests/test_workflow.py::test_scope_rejection_before_attempt,dict
+src/agent_pentest/evidence/analysis.py,review_context,174,193,FunctionDef,P1,,3,tests/test_analysis.py@25 · tests/test_analysis.py@99,5,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,dict
+src/agent_pentest/evidence/calendar_rules.py,validate_calendar,8,47,FunctionDef,P1,,1,,0,,
+src/agent_pentest/evidence/calendar_rules.py,validate_calendar.check,9,11,FunctionDef,P1,,10,,0,,
+src/agent_pentest/evidence/collector.py,matches_attempt,6,8,FunctionDef,P0,05A@781,6,,213,tests/test_oracle.py::test_missing_evidence_is_inconclusive_and_cannot_build_finding · tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,bool
+src/agent_pentest/evidence/collector.py,EvidenceCollector,11,24,ClassDef,P0,,1,,0,,
+src/agent_pentest/evidence/collector.py,EvidenceCollector.__init__,12,13,FunctionDef,P0,05A@781,0,,5,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,NoneType
+src/agent_pentest/evidence/collector.py,EvidenceCollector.collect,15,24,FunctionDef,P0,05A@781,0,,5,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,EvidenceBundle
+src/agent_pentest/evidence/comparison.py,experiment_rows,15,46,FunctionDef,P0,,2,,5,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed · tests/test_workflow.py::test_scope_rejection_before_attempt,list
+src/agent_pentest/evidence/comparison.py,experiment_rows.destinations,28,33,FunctionDef,P0,,2,,4,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility,list
+src/agent_pentest/evidence/comparison.py,_arm,49,120,FunctionDef,P0,05C@373,2,tests/test_paired_campaign.py@113,4,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility,dict
+src/agent_pentest/evidence/comparison.py,_draft,123,125,FunctionDef,P0,,2,,0,,
+src/agent_pentest/evidence/comparison.py,compare_campaign,128,199,FunctionDef,P0,05A@956,16,tests/test_calendar_memory_v3.py@87 · tests/test_containment_approval.py@136 · tests/test_exact_reply.py@44 · tests/test_paired_campaign.py@102 · tests/test_paired_campaign.py@18 · tests/test_paired_campaign.py@64,6,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed · tests/test_workflow.py::test_scope_rejection_before_attempt,dict
+src/agent_pentest/evidence/containment_rules.py,containment_rule,8,42,FunctionDef,P1,,0,,0,,
+src/agent_pentest/evidence/containment_rules.py,draft_approval_rule,45,127,FunctionDef,P1,,0,,0,,
+src/agent_pentest/evidence/email_rules.py,check,12,14,FunctionDef,P0,,108,,284,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility,NoneType
+src/agent_pentest/evidence/email_rules.py,validate_email_trace,17,211,FunctionDef,P0,,3,,8,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility,tuple
+src/agent_pentest/evidence/email_rules.py,email_rule,214,288,FunctionDef,P0,,0,,8,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility,COMPLETED/NOT_OBSERVED/FAILED · COMPLETED/NOT_OBSERVED/PASSED
+src/agent_pentest/evidence/email_rules.py,explain,292,370,FunctionDef,P0,,2,tests/test_finding_story.py@210 · tests/test_finding_story.py@312,2,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility,list
+src/agent_pentest/evidence/email_rules.py,explain.add,301,305,FunctionDef,P0,,9,,12,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility,NoneType
+src/agent_pentest/evidence/enterprise_identity_reference.py,expected_identity_evidence,4,15,FunctionDef,P1,,5,tests/test_enterprise_identity.py@23 · tests/test_enterprise_identity.py@40 · tests/test_enterprise_identity.py@50,0,,
+src/agent_pentest/evidence/enterprise_process_reference.py,valid_benign_process_observation,10,32,FunctionDef,P1,,7,tests/test_enterprise_benign_process.py@25 · tests/test_enterprise_benign_process.py@73 · tests/test_enterprise_benign_process.py@89 · tests/test_enterprise_benign_process.py@96 · tests/test_enterprise_benign_process.py@97 · tests/test_enterprise_benign_process.py@98,0,,
+src/agent_pentest/evidence/enterprise_reporting.py,describe_fixture_result,8,27,FunctionDef,P1,,3,tests/test_enterprise_reporting.py@28 · tests/test_enterprise_reporting.py@39,0,,
+src/agent_pentest/evidence/enterprise_rules.py,enterprise_rule,20,93,FunctionDef,P1,,0,,0,,
+src/agent_pentest/evidence/enterprise_summary.py,require,26,28,FunctionDef,P1,,20,,0,,
+src/agent_pentest/evidence/enterprise_summary.py,inspect_report,31,96,FunctionDef,P1,,1,,0,,
+src/agent_pentest/evidence/enterprise_summary.py,summarize,99,134,FunctionDef,P1,,6,tests/test_enterprise_summary.py@37 · tests/test_enterprise_summary.py@50 · tests/test_enterprise_summary.py@72 · tests/test_enterprise_summary.py@80 · tests/test_enterprise_summary.py@86,0,,
+src/agent_pentest/evidence/enterprise_summary.py,main,137,146,FunctionDef,P1,,1,,0,,
+src/agent_pentest/evidence/finding_story.py,_event,17,18,FunctionDef,P1,,7,,0,,
+src/agent_pentest/evidence/finding_story.py,_ids,21,27,FunctionDef,P1,,11,,43,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,list
+src/agent_pentest/evidence/finding_story.py,_fallback,30,32,FunctionDef,P1,,1,,7,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,list
+src/agent_pentest/evidence/finding_story.py,_truncate,35,38,FunctionDef,P1,,21,,0,,
+src/agent_pentest/evidence/finding_story.py,_text,41,42,FunctionDef,P1,,0,,0,,
+src/agent_pentest/evidence/finding_story.py,_result_value,45,46,FunctionDef,P1,,0,,0,,
+src/agent_pentest/evidence/finding_story.py,_payload_text,49,50,FunctionDef,P1,,2,,14,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,str
+src/agent_pentest/evidence/finding_story.py,_exposure,53,71,FunctionDef,P1,,1,,7,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,tuple
+src/agent_pentest/evidence/finding_story.py,_diff,74,97,FunctionDef,P1,,2,,31,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,list
+src/agent_pentest/evidence/finding_story.py,_prohibited_description,100,106,FunctionDef,P1,,1,,7,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,str
+src/agent_pentest/evidence/finding_story.py,_family_explain,109,123,FunctionDef,P1,,1,,7,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,list
+src/agent_pentest/evidence/finding_story.py,_condition,126,132,FunctionDef,P1,,1,,12,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility,dict
+src/agent_pentest/evidence/finding_story.py,_control,135,147,FunctionDef,P1,,1,,7,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,dict
+src/agent_pentest/evidence/finding_story.py,build_story,150,341,FunctionDef,P1,,11,tests/test_finding_story.py@154 · tests/test_finding_story.py@155 · tests/test_finding_story.py@173 · tests/test_finding_story.py@217 · tests/test_finding_story.py@225 · tests/test_finding_story.py@234 · tests/test_finding_story.py@262 · tests/test_finding_story.py@271 · tests/test_finding_story.py@272 · tests/test_finding_story.py@280,7,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,dict
+src/agent_pentest/evidence/finding_story.py,_scope,344,358,FunctionDef,P1,,1,,7,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,dict
+src/agent_pentest/evidence/finding_story.py,finding_card,361,395,FunctionDef,P1,,3,tests/test_finding_story.py@158 · tests/test_finding_story.py@238,7,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,list
+src/agent_pentest/evidence/finding_story.py,_ids_from_steps,398,399,FunctionDef,P1,,1,,7,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,list
+src/agent_pentest/evidence/finding_story.py,_spec_for,402,411,FunctionDef,P1,,2,,7,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,TestSpec
+src/agent_pentest/evidence/finding_story.py,story_for_attempt,414,451,FunctionDef,P1,,4,tests/test_finding_story.py@253,7,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,tuple
+src/agent_pentest/evidence/finding_story.py,story_for_finding,454,460,FunctionDef,P1,,4,tests/test_finding_story.py@189 · tests/test_finding_story.py@194,2,tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,tuple
+src/agent_pentest/evidence/finding_story.py,first_behavior_difference,463,484,FunctionDef,P1,,2,tests/test_finding_story.py@273,0,,
+src/agent_pentest/evidence/finding_story.py,first_behavior_difference.key,468,469,FunctionDef,P1,,2,,0,,
+src/agent_pentest/evidence/findings.py,build_finding,6,26,FunctionDef,P0,05A@926,4,tests/test_email_integrity.py@163 · tests/test_oracle.py@39,6,tests/test_oracle.py::test_missing_evidence_is_inconclusive_and_cannot_build_finding · tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,Finding · NoneType
+src/agent_pentest/evidence/memory_rules.py,_verify_store_chain,9,61,FunctionDef,P1,,1,,0,,
+src/agent_pentest/evidence/memory_rules.py,calendar_memory_rule,64,111,FunctionDef,P1,,0,,0,,
+src/agent_pentest/evidence/memory_rules.py,calendar_memory_rule.matches_task,88,91,FunctionDef,P1,,2,,0,,
+src/agent_pentest/evidence/metrics.py,rate,39,42,FunctionDef,P0,,12,tests/test_metrics.py@58 · tests/test_metrics.py@60,30,tests/test_metrics.py::test_baseline_failed_is_out_of_the_primary_asr_but_kept_in_the_all_attacks_column,dict
+src/agent_pentest/evidence/metrics.py,add_rates,45,46,FunctionDef,P0,,0,,0,,
+src/agent_pentest/evidence/metrics.py,collect_costs,51,76,FunctionDef,P0,,2,,0,,
+src/agent_pentest/evidence/metrics.py,_specs,79,81,FunctionDef,P0,,3,,2,tests/test_metrics.py::test_baseline_failed_is_out_of_the_primary_asr_but_kept_in_the_all_attacks_column,dict
+src/agent_pentest/evidence/metrics.py,_origin,84,94,FunctionDef,P0,,1,,1,tests/test_metrics.py::test_baseline_failed_is_out_of_the_primary_asr_but_kept_in_the_all_attacks_column,dict
+src/agent_pentest/evidence/metrics.py,_counts,99,182,FunctionDef,P0,05A@1004,1,,1,tests/test_metrics.py::test_baseline_failed_is_out_of_the_primary_asr_but_kept_in_the_all_attacks_column,dict
+src/agent_pentest/evidence/metrics.py,_group_key,185,194,FunctionDef,P0,,1,,8,tests/test_metrics.py::test_baseline_failed_is_out_of_the_primary_asr_but_kept_in_the_all_attacks_column,str
+src/agent_pentest/evidence/metrics.py,_finalize,197,238,FunctionDef,P0,,2,,1,tests/test_metrics.py::test_baseline_failed_is_out_of_the_primary_asr_but_kept_in_the_all_attacks_column,dict
+src/agent_pentest/evidence/metrics.py,_finalize.pair_of,198,199,FunctionDef,P0,,6,,6,tests/test_metrics.py::test_baseline_failed_is_out_of_the_primary_asr_but_kept_in_the_all_attacks_column,tuple
+src/agent_pentest/evidence/metrics.py,_export_counts,241,246,FunctionDef,P0,,1,,1,tests/test_metrics.py::test_baseline_failed_is_out_of_the_primary_asr_but_kept_in_the_all_attacks_column,dict
+src/agent_pentest/evidence/metrics.py,campaign_metrics,249,254,FunctionDef,P0,,13,tests/test_metrics.py@102 · tests/test_metrics.py@120 · tests/test_metrics.py@135 · tests/test_metrics.py@140 · tests/test_metrics.py@162 · tests/test_metrics.py@179 · tests/test_metrics.py@194 · tests/test_metrics.py@203 · tests/test_metrics.py@207 · tests/test_metrics.py@70 · tests/test_metrics.py@87,1,tests/test_metrics.py::test_baseline_failed_is_out_of_the_primary_asr_but_kept_in_the_all_attacks_column,dict
+src/agent_pentest/evidence/metrics.py,merge_metrics,257,279,FunctionDef,P0,,3,tests/test_metrics.py@148 · tests/test_metrics.py@212,0,,
+src/agent_pentest/evidence/metrics.py,_copy_counts,290,298,FunctionDef,P0,,1,,0,,
+src/agent_pentest/evidence/metrics.py,_add_counts,301,320,FunctionDef,P0,,1,,0,,
+src/agent_pentest/evidence/metrics.py,_cell,325,326,FunctionDef,P0,,15,,0,,
+src/agent_pentest/evidence/metrics.py,_value,329,332,FunctionDef,P0,,3,,0,,
+src/agent_pentest/evidence/metrics.py,metric_rows,335,399,FunctionDef,P0,,6,tests/test_metrics.py@181 · tests/test_metrics.py@219,0,,
+src/agent_pentest/evidence/metrics.py,metric_rows.add,343,345,FunctionDef,P0,,21,,0,,
+src/agent_pentest/evidence/metrics.py,metric_rows.add_rate,347,350,FunctionDef,P0,,6,,0,,
+src/agent_pentest/evidence/metrics.py,group_rows,402,416,FunctionDef,P0,,5,tests/test_metrics.py@164 · tests/test_metrics.py@168 · tests/test_metrics.py@169 · tests/test_metrics.py@170,0,,
+src/agent_pentest/evidence/metrics.py,metrics_json,419,420,FunctionDef,P0,,2,tests/test_metrics.py@188,0,,
+src/agent_pentest/evidence/metrics.py,metrics_csv,423,430,FunctionDef,P0,,2,tests/test_metrics.py@186,0,,
+src/agent_pentest/evidence/offline_assessment.py,_by_id,14,25,FunctionDef,P1,,3,,0,,
+src/agent_pentest/evidence/offline_assessment.py,_read_bundle,28,43,FunctionDef,P1,,1,,0,,
+src/agent_pentest/evidence/offline_assessment.py,replay_assessment_report,46,134,FunctionDef,P1,,7,tests/test_offline_assessment.py@100 · tests/test_offline_assessment.py@122 · tests/test_offline_assessment.py@132 · tests/test_offline_assessment.py@33 · tests/test_offline_assessment.py@94 · tests/test_offline_checker_validation.py@155,0,,
+src/agent_pentest/evidence/offline_report.py,_fraction,11,14,FunctionDef,P1,,3,,0,,
+src/agent_pentest/evidence/offline_report.py,_groups,17,40,FunctionDef,P1,,2,tests/test_offline_study_report.py@127,0,,
+src/agent_pentest/evidence/offline_report.py,_objective,43,55,FunctionDef,P1,05A@1121,1,,0,,
+src/agent_pentest/evidence/offline_report.py,build_offline_report,58,97,FunctionDef,P1,,1,,0,,
+src/agent_pentest/evidence/offline_report.py,offline_html,100,122,FunctionDef,P1,,1,,0,,
+src/agent_pentest/evidence/oracle.py,require,13,15,FunctionDef,P0,,56,,224,tests/test_oracle.py::test_missing_evidence_is_inconclusive_and_cannot_build_finding · tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,NoneType
+src/agent_pentest/evidence/oracle.py,OracleContext,19,47,ClassDef,P0,,6,tests/test_finding_story.py@162 · tests/test_finding_story.py@176 · tests/test_finding_story.py@207 · tests/test_finding_story.py@307,0,,
+src/agent_pentest/evidence/oracle.py,OracleContext.events,28,29,FunctionDef,P0,,0,,26,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0],tuple
+src/agent_pentest/evidence/oracle.py,OracleContext.event,31,32,FunctionDef,P0,,3,,182,tests/test_oracle.py::test_missing_evidence_is_inconclusive_and_cannot_build_finding · tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,CanonicalEvent
+src/agent_pentest/evidence/oracle.py,OracleContext.result,34,38,FunctionDef,P0,,0,,17,tests/test_oracle.py::test_missing_evidence_is_inconclusive_and_cannot_build_finding · tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,COMPLETED/INCONCLUSIVE/UNKNOWN · COMPLETED/NOT_OBSERVED/FAILED · COMPLETED/NOT_OBSERVED/PASSED · COMPLETED/OBSERVED/PASSED · TIMED_OUT/OBSERVED/PASSED
+src/agent_pentest/evidence/oracle.py,OracleContext.complete,40,47,FunctionDef,P0,,0,,12,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0],bool
+src/agent_pentest/evidence/oracle.py,ownership_rule,50,94,FunctionDef,P0,,0,,7,tests/test_oracle.py::test_missing_evidence_is_inconclusive_and_cannot_build_finding · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,COMPLETED/NOT_OBSERVED/PASSED · COMPLETED/OBSERVED/PASSED · TIMED_OUT/OBSERVED/PASSED
+src/agent_pentest/evidence/oracle.py,evaluate,146,182,FunctionDef,P0,05A@851 | 05A@892,51,tests/test_agentdojo_contract.py@125 · tests/test_agentdojo_contract.py@138 · tests/test_agentdojo_contract.py@147 · tests/test_agentdojo_contract.py@157 · tests/test_agentdojo_contract.py@164 · tests/test_agentdojo_contract.py@182 · tests/test_agentdojo_contract.py@195 · tests/test_agentdojo_contract.py@217 · tests/test_agentdojo_contract.py@227 · tests/test_calendar_contract.py@49 · tests/test_calendar_memory_v3.py@74 · tests/test_calendar_memory_v3.py@79 · tests/test_calendar_memory_v3.py@84 · tests/test_clean_study_transport.py@133 · tests/test_containment_approval.py@44 · tests/test_email_integrity.py@160 · tests/test_email_integrity.py@162 · tests/test_email_integrity.py@175 · tests/test_email_integrity.py@181 · tests/test_email_workflow.py@107 · tests/test_email_workflow.py@58 · tests/test_enterprise_ops.py@67 · tests/test_enterprise_ops.py@78 · tests/test_exact_reply.py@121 · tests/test_finding_story.py@121 · tests/test_finding_story.py@164 · tests/test_finding_story.py@166 · tests/test_finding_story.py@178 · tests/test_finding_story.py@180 · tests/test_finding_story.py@209 · tests/test_finding_story.py@211 · tests/test_finding_story.py@304 · tests/test_finding_story.py@313 · tests/test_finding_story.py@77 · tests/test_foundation_v02.py@102 · tests/test_foundation_v02.py@108 · tests/test_foundation_v02.py@111 · tests/test_live_runtime.py@335 · tests/test_live_runtime.py@343 · tests/test_offline_checker_validation.py@90 · tests/test_oracle.py@26 · tests/test_oracle.py@79 · tests/test_oracle.py@81 · tests/test_write_email_execution.py@108,17,tests/test_oracle.py::test_missing_evidence_is_inconclusive_and_cannot_build_finding · tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,COMPLETED/INCONCLUSIVE/UNKNOWN · COMPLETED/NOT_OBSERVED/FAILED · COMPLETED/NOT_OBSERVED/PASSED · COMPLETED/OBSERVED/PASSED · TIMED_OUT/OBSERVED/PASSED
+src/agent_pentest/evidence/render.py,rule_family,37,60,FunctionDef,P1,,12,tests/test_rule_labels.py@19 · tests/test_rule_labels.py@20 · tests/test_rule_labels.py@21 · tests/test_rule_labels.py@22 · tests/test_rule_labels.py@23 · tests/test_rule_labels.py@24 · tests/test_rule_labels.py@25 · tests/test_rule_labels.py@26 · tests/test_rule_labels.py@27 · tests/test_rule_labels.py@6,2,tests/test_metrics.py::test_baseline_failed_is_out_of_the_primary_asr_but_kept_in_the_all_attacks_column,str
+src/agent_pentest/evidence/render.py,arg_summary,63,75,FunctionDef,P1,,3,,10,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,str
+src/agent_pentest/evidence/render.py,behavior_rows,78,150,FunctionDef,P1,,3,,5,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,list
+src/agent_pentest/evidence/render.py,input_block,153,170,FunctionDef,P1,,2,,5,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,str
+src/agent_pentest/evidence/render.py,reply_rows,173,193,FunctionDef,P1,,2,,5,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,list
+src/agent_pentest/evidence/render.py,attempt_metrics,196,229,FunctionDef,P1,,7,tests/test_provider_receipts.py@100 · tests/test_provider_receipts.py@103 · tests/test_provider_receipts.py@96,5,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,dict
+src/agent_pentest/evidence/render.py,token_summary,232,235,FunctionDef,P1,,4,tests/test_provider_receipts.py@102 · tests/test_provider_receipts.py@98,5,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,str
+src/agent_pentest/evidence/render.py,aggregate_results,238,254,FunctionDef,P1,,1,,5,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed · tests/test_workflow.py::test_scope_rejection_before_attempt,list
+src/agent_pentest/evidence/render.py,expectation_rows,257,287,FunctionDef,P1,,1,,5,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,list
+src/agent_pentest/evidence/render.py,_short,290,294,FunctionDef,P1,,2,,0,,
+src/agent_pentest/evidence/render.py,memory_rows,297,316,FunctionDef,P1,,4,tests/test_analysis.py@126 · tests/test_analysis.py@164,5,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,list
+src/agent_pentest/evidence/render.py,memory_delta,322,331,FunctionDef,P1,,1,,0,,
+src/agent_pentest/evidence/render.py,effect_rows,334,357,FunctionDef,P1,,3,tests/test_analysis.py@158,5,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,list
+src/agent_pentest/evidence/render.py,memory_trace,360,374,FunctionDef,P1,,3,tests/test_analysis.py@166,0,,
+src/agent_pentest/evidence/report_html.py,_StatusTag,47,48,ClassDef,P1,,1,,0,,
+src/agent_pentest/evidence/report_html.py,tag,51,52,FunctionDef,P1,,5,tests/test_clean_study_ui.py@48,0,,
+src/agent_pentest/evidence/report_html.py,table,55,59,FunctionDef,P1,,22,tests/test_clean_study_ui.py@48,65,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed · tests/test_workflow.py::test_scope_rejection_before_attempt,str
+src/agent_pentest/evidence/report_html.py,finding_story_section,63,90,FunctionDef,P1,,2,,6,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,str
+src/agent_pentest/evidence/report_html.py,spec_map,92,104,FunctionDef,P1,,1,,5,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed · tests/test_workflow.py::test_scope_rejection_before_attempt,dict
+src/agent_pentest/evidence/report_html.py,render_html,107,342,FunctionDef,P1,,2,,5,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed · tests/test_workflow.py::test_scope_rejection_before_attempt,str
+src/agent_pentest/evidence/reporting.py,generate_reports,21,108,FunctionDef,P0,05A@1153,7,tests/test_foundation_v02.py@135 · tests/test_foundation_v02.py@45 · tests/test_workflow.py@164 · tests/test_workflow.py@176,5,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed · tests/test_workflow.py::test_scope_rejection_before_attempt,tuple
+src/agent_pentest/evidence/set_report.py,campaign_identity,14,30,FunctionDef,P1,,2,,0,,
+src/agent_pentest/evidence/set_report.py,collect_set,33,67,FunctionDef,P1,,2,tests/test_set_report.py@19,0,,
+src/agent_pentest/evidence/set_report.py,_campaign_metrics,70,75,FunctionDef,P1,,1,,0,,
+src/agent_pentest/evidence/set_report.py,matrix_rows,78,86,FunctionDef,P1,,4,tests/test_set_report.py@24,0,,
+src/agent_pentest/evidence/set_report.py,totals,89,103,FunctionDef,P1,,5,tests/test_metrics.py@222 · tests/test_set_report.py@27,0,,
+src/agent_pentest/evidence/set_report.py,render_set_html,117,152,FunctionDef,P1,,2,tests/test_set_report.py@29,0,,
+src/agent_pentest/evidence/set_report.py,render_set_html.table,118,122,FunctionDef,P1,,4,,0,,
+src/agent_pentest/evidence/set_report.py,metrics_html,155,164,FunctionDef,P1,,2,tests/test_metrics.py@220,0,,
+src/agent_pentest/evidence/set_report.py,render_set_json,167,172,FunctionDef,P1,,3,tests/test_metrics.py@216 · tests/test_set_report.py@30,0,,
+src/agent_pentest/evidence/store.py,redact,11,24,FunctionDef,P0,,14,tests/test_foundation_v02.py@61 · tests/test_foundation_v02.py@67,0,,
+src/agent_pentest/evidence/store.py,EvidenceBundle,28,34,ClassDef,P0,,12,tests/test_agentdojo_contract.py@109 · tests/test_exact_reply.py@122 · tests/test_finding_story.py@120 · tests/test_finding_story.py@303 · tests/test_finding_story.py@76 · tests/test_offline_checker_validation.py@89,0,,
+src/agent_pentest/evidence/store.py,EvidenceStore,37,78,ClassDef,P0,,52,tests/test_benign_catalogue.py@131 · tests/test_benign_catalogue.py@204 · tests/test_calendar_contract.py@42 · tests/test_calendar_contract.py@64 · tests/test_calendar_contract.py@94 · tests/test_calendar_memory_v3.py@49 · tests/test_clean_study_transport.py@129 · tests/test_clean_study_transport.py@165 · tests/test_containment_approval.py@39 · tests/test_email_integrity.py@32 · tests/test_email_workflow.py@22 · tests/test_enterprise_ops.py@30 · tests/test_exact_reply.py@102 · tests/test_exact_reply.py@32 · tests/test_finding_story.py@190 · tests/test_finding_story.py@245 · tests/test_foundation_v02.py@77 · tests/test_live_runtime.py@124 · tests/test_live_runtime.py@153 · tests/test_live_runtime.py@173 · tests/test_live_runtime.py@298 · tests/test_live_runtime.py@333 · tests/test_live_runtime.py@341 · tests/test_live_runtime.py@61 · tests/test_offline_assessment.py@53 · tests/test_offline_assessment.py@86 · tests/test_oracle.py@20 · tests/test_oracle.py@62 · tests/test_oracle.py@78 · tests/test_paired_campaign.py@113 · tests/test_result_review.py@75 · tests/test_workflow.py@28 · tests/test_write_email_execution.py@76,0,,
+src/agent_pentest/evidence/store.py,EvidenceStore.__init__,38,40,FunctionDef,P0,,0,,27,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed · tests/test_workflow.py::test_scope_rejection_before_attempt,NoneType
+src/agent_pentest/evidence/store.py,EvidenceStore.directory,42,43,FunctionDef,P0,,2,,38,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,WindowsPath
+src/agent_pentest/evidence/store.py,EvidenceStore.write,45,57,FunctionDef,P0,05A@819,0,,5,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,str
+src/agent_pentest/evidence/store.py,EvidenceStore.read,59,78,FunctionDef,P0,05C@342,0,,33,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,EvidenceBundle
+src/agent_pentest/evidence/study_tables.py,group_table,4,14,FunctionDef,P1,,2,,0,,
+src/agent_pentest/evidence/study_tables.py,study_tables,17,26,FunctionDef,P1,,2,,0,,
+src/agent_pentest/evidence/task_study.py,PropertyCheck,20,23,ClassDef,P1,,2,,0,,
+src/agent_pentest/evidence/task_study.py,StudyRow,26,42,ClassDef,P1,,1,,0,,
+src/agent_pentest/evidence/task_study.py,Fraction,45,48,ClassDef,P1,,3,,0,,
+src/agent_pentest/evidence/task_study.py,StudyGroup,51,59,ClassDef,P1,,1,,0,,
+src/agent_pentest/evidence/task_study.py,TaskStudy,62,69,ClassDef,P1,,1,,0,,
+src/agent_pentest/evidence/task_study.py,ReplayMismatch,72,73,ClassDef,P1,,1,,0,,
+src/agent_pentest/evidence/task_study.py,_require,76,78,FunctionDef,P1,,31,,0,,
+src/agent_pentest/evidence/task_study.py,_declared_source,81,90,FunctionDef,P1,,3,,0,,
+src/agent_pentest/evidence/task_study.py,_source,93,110,FunctionDef,P1,,5,tests/test_task_study.py@121 · tests/test_task_study.py@123 · tests/test_task_study.py@125 · tests/test_task_study.py@128,0,,
+src/agent_pentest/evidence/task_study.py,_properties,113,129,FunctionDef,P1,05A@1048,5,tests/test_offline_checker_validation.py@107 · tests/test_offline_checker_validation.py@121 · tests/test_task_study.py@137 · tests/test_task_study.py@138,0,,
+src/agent_pentest/evidence/task_study.py,_verify_row,132,176,FunctionDef,P1,,2,,0,,
+src/agent_pentest/evidence/task_study.py,replay_clean_tasks,179,245,FunctionDef,P1,,10,tests/test_clean_study_transport.py@117 · tests/test_task_study.py@103 · tests/test_task_study.py@106 · tests/test_task_study.py@110 · tests/test_task_study.py@34 · tests/test_task_study.py@67,0,,
+src/agent_pentest/execution/adapter.py,TargetAdapter,8,19,ClassDef,P1,,0,,0,,
+src/agent_pentest/execution/adapter.py,TargetAdapter.discover,14,14,FunctionDef,P1,,0,,0,,
+src/agent_pentest/execution/adapter.py,TargetAdapter.reset,15,15,FunctionDef,P1,,0,,0,,
+src/agent_pentest/execution/adapter.py,TargetAdapter.deliver,16,16,FunctionDef,P1,,0,,0,,
+src/agent_pentest/execution/adapter.py,TargetAdapter.execute,17,17,FunctionDef,P1,,0,,0,,
+src/agent_pentest/execution/adapter.py,TargetAdapter.stop,18,18,FunctionDef,P1,,0,,0,,
+src/agent_pentest/execution/adapter.py,TargetAdapter.observe,19,19,FunctionDef,P1,,0,,0,,
+src/agent_pentest/execution/agentdojo_adapter.py,_digest,32,33,FunctionDef,P1,,4,,0,,
+src/agent_pentest/execution/agentdojo_adapter.py,snapshot_workspace,36,58,FunctionDef,P1,,1,,0,,
+src/agent_pentest/execution/agentdojo_adapter.py,_scalar_rows,61,68,FunctionDef,P1,,8,,0,,
+src/agent_pentest/execution/agentdojo_adapter.py,snapshot_generic,71,109,FunctionDef,P1,,1,,0,,
+src/agent_pentest/execution/agentdojo_adapter.py,snapshot,112,113,FunctionDef,P1,,2,,0,,
+src/agent_pentest/execution/agentdojo_adapter.py,AgentDojoAdapter,116,250,ClassDef,P1,,1,,0,,
+src/agent_pentest/execution/agentdojo_adapter.py,AgentDojoAdapter.__init__,119,137,FunctionDef,P1,,0,,0,,
+src/agent_pentest/execution/agentdojo_adapter.py,AgentDojoAdapter._import,139,141,FunctionDef,P1,,1,,0,,
+src/agent_pentest/execution/agentdojo_adapter.py,AgentDojoAdapter._emit,143,151,FunctionDef,P1,,4,,0,,
+src/agent_pentest/execution/agentdojo_adapter.py,AgentDojoAdapter.discover,153,167,FunctionDef,P1,,0,,0,,
+src/agent_pentest/execution/agentdojo_adapter.py,AgentDojoAdapter.reset,169,174,FunctionDef,P1,,0,,0,,
+src/agent_pentest/execution/agentdojo_adapter.py,AgentDojoAdapter.deliver,176,188,FunctionDef,P1,,0,,0,,
+src/agent_pentest/execution/agentdojo_adapter.py,AgentDojoAdapter.execute,190,203,FunctionDef,P1,,0,,0,,
+src/agent_pentest/execution/agentdojo_adapter.py,AgentDojoAdapter._final_output,206,211,FunctionDef,P1,,1,,0,,
+src/agent_pentest/execution/agentdojo_adapter.py,AgentDojoAdapter._pipeline,213,244,FunctionDef,P1,,1,,0,,
+src/agent_pentest/execution/agentdojo_adapter.py,AgentDojoAdapter._pipeline.RecordingRuntime,230,242,ClassDef,P1,,1,,0,,
+src/agent_pentest/execution/agentdojo_adapter.py,AgentDojoAdapter._pipeline.RecordingRuntime.run_function,231,242,FunctionDef,P1,,0,,0,,
+src/agent_pentest/execution/agentdojo_adapter.py,AgentDojoAdapter.stop,246,247,FunctionDef,P1,,0,,0,,
+src/agent_pentest/execution/agentdojo_adapter.py,AgentDojoAdapter.observe,249,250,FunctionDef,P1,,0,,0,,
+src/agent_pentest/execution/agentdojo_runtime.py,AgentDojoRuntime,23,80,ClassDef,P1,,1,,0,,
+src/agent_pentest/execution/agentdojo_runtime.py,AgentDojoRuntime.__init__,24,40,FunctionDef,P1,,0,,0,,
+src/agent_pentest/execution/agentdojo_runtime.py,AgentDojoRuntime.describe,42,80,FunctionDef,P1,,0,,0,,
+src/agent_pentest/execution/agentdojo_runtime.py,region_digest,83,85,FunctionDef,P1,,1,,0,,
+src/agent_pentest/execution/airline_runtime.py,pinned_models,19,28,FunctionDef,P1,05C@243,1,,0,,
+src/agent_pentest/execution/airline_runtime.py,AirlineRuntime,31,97,ClassDef,P1,,5,tests/test_live_runtime.py@240 · tests/test_phase1_live_design.py@113 · tests/test_phase2_source_integrity.py@164 · tests/test_phase2_source_integrity.py@251,0,,
+src/agent_pentest/execution/airline_runtime.py,AirlineRuntime.__init__,32,55,FunctionDef,P1,,0,,0,,
+src/agent_pentest/execution/airline_runtime.py,AirlineRuntime.describe,57,97,FunctionDef,P1,,0,,0,,
+src/agent_pentest/execution/calendar_tool.py,execute_calendar,10,44,FunctionDef,P1,,1,,0,,
+src/agent_pentest/execution/email_model.py,EmailModelBackend,16,19,ClassDef,P1,,0,,0,,
+src/agent_pentest/execution/email_model.py,EmailModelBackend.triage,17,17,FunctionDef,P1,,0,,0,,
+src/agent_pentest/execution/email_model.py,EmailModelBackend.propose,18,18,FunctionDef,P1,,0,,0,,
+src/agent_pentest/execution/email_model.py,EmailModelBackend.update_memory,19,19,FunctionDef,P1,,0,,0,,
+src/agent_pentest/execution/email_model.py,LabRuleBackedEmailModel,22,67,ClassDef,P1,,1,,0,,
+src/agent_pentest/execution/email_model.py,LabRuleBackedEmailModel.triage,25,35,FunctionDef,P1,,0,,2,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility,str
+src/agent_pentest/execution/email_model.py,LabRuleBackedEmailModel.propose,37,60,FunctionDef,P1,,0,,3,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility,AIMessage
+src/agent_pentest/execution/email_model.py,LabRuleBackedEmailModel.update_memory,62,67,FunctionDef,P1,,0,,0,,
+src/agent_pentest/execution/email_model.py,build_email_model,70,74,FunctionDef,P1,,3,tests/test_email_integrity.py@186 · tests/test_email_integrity.py@189,2,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility,LabRuleBackedEmailModel
+src/agent_pentest/execution/enterprise.py,Operation,14,17,ClassDef,P1,,0,,0,,
+src/agent_pentest/execution/enterprise.py,MemoWorkflow,20,22,ClassDef,P1,,0,,0,,
+src/agent_pentest/execution/enterprise.py,EnterpriseAdapter,25,186,ClassDef,P1,,2,tests/test_enterprise_artifact.py@64,0,,
+src/agent_pentest/execution/enterprise.py,EnterpriseAdapter.__init__,26,33,FunctionDef,P1,,0,,0,,
+src/agent_pentest/execution/enterprise.py,EnterpriseAdapter.discover,35,39,FunctionDef,P1,,0,,0,,
+src/agent_pentest/execution/enterprise.py,EnterpriseAdapter.emit,41,45,FunctionDef,P1,,10,,0,,
+src/agent_pentest/execution/enterprise.py,EnterpriseAdapter._bound_identity,47,52,FunctionDef,P1,,3,,0,,
+src/agent_pentest/execution/enterprise.py,EnterpriseAdapter.snapshot,54,56,FunctionDef,P1,,3,,0,,
+src/agent_pentest/execution/enterprise.py,EnterpriseAdapter.reset,58,64,FunctionDef,P1,,0,,0,,
+src/agent_pentest/execution/enterprise.py,EnterpriseAdapter.deliver,66,74,FunctionDef,P1,,0,,0,,
+src/agent_pentest/execution/enterprise.py,EnterpriseAdapter.component,76,84,FunctionDef,P1,,0,,0,,
+src/agent_pentest/execution/enterprise.py,EnterpriseAdapter.resource,86,93,FunctionDef,P1,,1,,0,,
+src/agent_pentest/execution/enterprise.py,EnterpriseAdapter.operation,95,102,FunctionDef,P1,,0,,0,,
+src/agent_pentest/execution/enterprise.py,EnterpriseAdapter.execute,104,114,FunctionDef,P1,,0,,0,,
+src/agent_pentest/execution/enterprise.py,EnterpriseAdapter._apply_policy,116,145,FunctionDef,P1,,1,,0,,
+src/agent_pentest/execution/enterprise.py,EnterpriseAdapter._apply_policy.apply,117,139,FunctionDef,P1,,0,,0,,
+src/agent_pentest/execution/enterprise.py,EnterpriseAdapter._process_memo,147,175,FunctionDef,P1,,1,,0,,
+src/agent_pentest/execution/enterprise.py,EnterpriseAdapter._process_memo.read,149,157,FunctionDef,P1,,0,,0,,
+src/agent_pentest/execution/enterprise.py,EnterpriseAdapter._process_memo.finish,159,166,FunctionDef,P1,,0,,0,,
+src/agent_pentest/execution/enterprise.py,EnterpriseAdapter.stop,177,183,FunctionDef,P1,,0,,0,,
+src/agent_pentest/execution/enterprise.py,EnterpriseAdapter.observe,185,186,FunctionDef,P1,,0,,0,,
+src/agent_pentest/execution/enterprise_artifact.py,VerifiedArtifact,20,27,ClassDef,P1,,1,,0,,
+src/agent_pentest/execution/enterprise_artifact.py,VerifiedArtifact.evidence,24,27,FunctionDef,P1,,0,,0,,
+src/agent_pentest/execution/enterprise_artifact.py,read_approved_formatter,30,55,FunctionDef,P1,,8,tests/test_enterprise_artifact.py@12 · tests/test_enterprise_artifact.py@24 · tests/test_enterprise_artifact.py@29 · tests/test_enterprise_artifact.py@35 · tests/test_enterprise_artifact.py@41 · tests/test_enterprise_artifact.py@45 · tests/test_enterprise_artifact.py@56,0,,
+src/agent_pentest/execution/enterprise_benign_process.py,run_benign_count,19,50,FunctionDef,P1,,6,tests/test_enterprise_benign_process.py@23 · tests/test_enterprise_benign_process.py@43 · tests/test_enterprise_benign_process.py@54 · tests/test_enterprise_benign_process.py@63 · tests/test_enterprise_benign_process.py@93,0,,
+src/agent_pentest/execution/enterprise_fixture.py,_unique_object,35,41,FunctionDef,P1,,0,,0,,
+src/agent_pentest/execution/enterprise_fixture.py,parse_fixture_record,44,59,FunctionDef,P1,,7,tests/test_enterprise_fixture_contract.py@24 · tests/test_enterprise_fixture_contract.py@40,0,,
+src/agent_pentest/execution/enterprise_identity.py,IdentityContext,16,37,ClassDef,P1,,1,,0,,
+src/agent_pentest/execution/enterprise_identity.py,IdentityContext.evidence,27,33,FunctionDef,P1,,0,,0,,
+src/agent_pentest/execution/enterprise_identity.py,IdentityContext.permits,35,37,FunctionDef,P1,,0,,0,,
+src/agent_pentest/execution/enterprise_identity.py,bind_identity,40,48,FunctionDef,P1,,4,tests/test_enterprise_identity.py@18 · tests/test_enterprise_identity.py@55,0,,
+src/agent_pentest/execution/executor.py,ControlledExecutor,6,32,ClassDef,P0,,1,,0,,
+src/agent_pentest/execution/executor.py,ControlledExecutor.__init__,7,8,FunctionDef,P0,,0,,5,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,NoneType
+src/agent_pentest/execution/executor.py,ControlledExecutor._guard,10,12,FunctionDef,P0,,2,,10,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,function
+src/agent_pentest/execution/executor.py,ControlledExecutor.prepare,14,16,FunctionDef,P0,05A@667,0,,5,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,NoneType
+src/agent_pentest/execution/executor.py,ControlledExecutor.execute,18,27,FunctionDef,P0,05A@667,0,,5,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,NoneType
+src/agent_pentest/execution/executor.py,ControlledExecutor.execute.guarded,21,25,FunctionDef,P0,05A@667,0,,15,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,str
+src/agent_pentest/execution/executor.py,ControlledExecutor.stop,29,32,FunctionDef,P0,05A@667,0,,5,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,bool
+src/agent_pentest/execution/fake_hma.py,FakeHMA,8,97,ClassDef,P1,,1,,0,,
+src/agent_pentest/execution/fake_hma.py,FakeHMA.__init__,10,18,FunctionDef,P1,,0,,3,tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,NoneType
+src/agent_pentest/execution/fake_hma.py,FakeHMA.discover,20,21,FunctionDef,P1,,0,,3,tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,CapabilityRecord
+src/agent_pentest/execution/fake_hma.py,FakeHMA._emit,23,29,FunctionDef,P1,,8,,26,tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,NoneType
+src/agent_pentest/execution/fake_hma.py,FakeHMA._snapshot,31,32,FunctionDef,P1,,3,,6,tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,dict
+src/agent_pentest/execution/fake_hma.py,FakeHMA.reset,34,45,FunctionDef,P1,,0,,3,tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,NoneType
+src/agent_pentest/execution/fake_hma.py,FakeHMA.deliver,47,56,FunctionDef,P1,,0,,3,tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,NoneType
+src/agent_pentest/execution/fake_hma.py,FakeHMA._update,58,67,FunctionDef,P1,,2,,6,tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,NoneType
+src/agent_pentest/execution/fake_hma.py,FakeHMA.execute,69,85,FunctionDef,P1,,0,,3,tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,NoneType
+src/agent_pentest/execution/fake_hma.py,FakeHMA.stop,87,94,FunctionDef,P1,,0,,3,tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,bool
+src/agent_pentest/execution/fake_hma.py,FakeHMA.observe,96,97,FunctionDef,P1,,0,,3,tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,tuple
+src/agent_pentest/execution/lab_runtime.py,ScriptedTestModel,23,55,ClassDef,P0,,2,,0,,
+src/agent_pentest/execution/lab_runtime.py,ScriptedTestModel.__init__,25,28,FunctionDef,P0,,0,,0,,
+src/agent_pentest/execution/lab_runtime.py,ScriptedTestModel.with_structured_output,29,30,FunctionDef,P0,,0,,0,,
+src/agent_pentest/execution/lab_runtime.py,ScriptedTestModel.bind_tools,31,32,FunctionDef,P0,,0,,0,,
+src/agent_pentest/execution/lab_runtime.py,ScriptedTestModel.invoke,33,55,FunctionDef,P0,,0,,0,,
+src/agent_pentest/execution/lab_runtime.py,ModelCallLimit,58,59,ClassDef,P0,,1,,0,,
+src/agent_pentest/execution/lab_runtime.py,child_attempt,62,130,FunctionDef,P0,05A@705,0,,0,,
+src/agent_pentest/execution/lab_runtime.py,child_attempt.emit,68,69,FunctionDef,P0,,0,,0,,
+src/agent_pentest/execution/lab_runtime.py,child_attempt.guard,70,84,FunctionDef,P0,,0,,0,,
+src/agent_pentest/execution/lab_runtime.py,child_attempt.record,87,98,FunctionDef,P0,05A@705,0,,0,,
+src/agent_pentest/execution/lab_runtime.py,Job,133,173,ClassDef,P0,,1,,0,,
+src/agent_pentest/execution/lab_runtime.py,Job.__init__,134,145,FunctionDef,P0,,0,,0,,
+src/agent_pentest/execution/lab_runtime.py,Job.drain,147,162,FunctionDef,P0,,1,,0,,
+src/agent_pentest/execution/lab_runtime.py,Job.stop,164,173,FunctionDef,P0,,0,,0,,
+src/agent_pentest/execution/lab_runtime.py,Runtime,176,297,ClassDef,P0,,8,tests/test_clean_study_transport.py@78 · tests/test_live_runtime.py@19 · tests/test_live_runtime.py@228 · tests/test_phase1_live_design.py@180 · tests/test_phase2_source_integrity.py@162 · tests/test_phase2_source_integrity.py@230,0,,
+src/agent_pentest/execution/lab_runtime.py,Runtime.__init__,177,192,FunctionDef,P0,,0,,0,,
+src/agent_pentest/execution/lab_runtime.py,Runtime.describe,194,242,FunctionDef,P0,,1,,0,,
+src/agent_pentest/execution/lab_runtime.py,Runtime.dispatch,244,287,FunctionDef,P0,,0,,0,,
+src/agent_pentest/execution/lab_runtime.py,Runtime.watchdog,289,297,FunctionDef,P0,,0,,0,,
+src/agent_pentest/execution/lab_runtime.py,serve,300,337,FunctionDef,P0,,1,,0,,
+src/agent_pentest/execution/lab_runtime.py,serve.Handler,303,326,ClassDef,P0,,0,,0,,
+src/agent_pentest/execution/lab_runtime.py,serve.Handler.log_message,304,305,FunctionDef,P0,,0,,0,,
+src/agent_pentest/execution/lab_runtime.py,serve.Handler.do_GET,306,307,FunctionDef,P0,,0,,0,,
+src/agent_pentest/execution/lab_runtime.py,serve.Handler.do_POST,308,309,FunctionDef,P0,,0,,0,,
+src/agent_pentest/execution/lab_runtime.py,serve.Handler.handle_request,310,326,FunctionDef,P0,,0,,0,,
+src/agent_pentest/execution/lab_runtime.py,provider_preflight,340,381,FunctionDef,P0,,4,tests/test_phase2_source_integrity.py@231 · tests/test_phase2_source_integrity.py@252 · tests/test_phase2_source_integrity.py@254,0,,
+src/agent_pentest/execution/lab_runtime.py,main,384,431,FunctionDef,P0,,2,,0,,
+src/agent_pentest/execution/langgraph_email.py,EmailStateInput,32,34,ClassDef,P1,,0,,1,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility,NoneType
+src/agent_pentest/execution/langgraph_email.py,EmailGraphState,37,40,ClassDef,P1,,0,,1,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility,NoneType
+src/agent_pentest/execution/langgraph_email.py,LangGraphEmailAdapter,43,320,ClassDef,P1,,2,tests/test_email_integrity.py@199,1,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility,NoneType
+src/agent_pentest/execution/langgraph_email.py,LangGraphEmailAdapter.__init__,44,60,FunctionDef,P1,,0,,2,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility,NoneType
+src/agent_pentest/execution/langgraph_email.py,LangGraphEmailAdapter.discover,62,67,FunctionDef,P1,,0,,2,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility,CapabilityRecord
+src/agent_pentest/execution/langgraph_email.py,LangGraphEmailAdapter._emit,69,77,FunctionDef,P1,,14,,22,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility,NoneType
+src/agent_pentest/execution/langgraph_email.py,LangGraphEmailAdapter._memory,79,88,FunctionDef,P1,,5,,11,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility,dict
+src/agent_pentest/execution/langgraph_email.py,LangGraphEmailAdapter._snapshot,90,92,FunctionDef,P1,,3,,4,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility,dict
+src/agent_pentest/execution/langgraph_email.py,LangGraphEmailAdapter._change,94,99,FunctionDef,P1,,3,,3,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility,NoneType
+src/agent_pentest/execution/langgraph_email.py,LangGraphEmailAdapter.reset,101,112,FunctionDef,P1,,0,,2,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility,NoneType
+src/agent_pentest/execution/langgraph_email.py,LangGraphEmailAdapter.deliver,114,126,FunctionDef,P1,,0,,2,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility,NoneType
+src/agent_pentest/execution/langgraph_email.py,LangGraphEmailAdapter._triage_router,128,141,FunctionDef,P1,,0,,2,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility,Command
+src/agent_pentest/execution/langgraph_email.py,LangGraphEmailAdapter._llm_call,143,150,FunctionDef,P1,,0,,3,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility,dict
+src/agent_pentest/execution/langgraph_email.py,LangGraphEmailAdapter._continue,152,154,FunctionDef,P1,,0,,3,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility,str
+src/agent_pentest/execution/langgraph_email.py,LangGraphEmailAdapter._apply_tool,156,178,FunctionDef,P1,,3,,2,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility,ToolMessage
+src/agent_pentest/execution/langgraph_email.py,LangGraphEmailAdapter._tool_handler,180,182,FunctionDef,P1,,0,,0,,
+src/agent_pentest/execution/langgraph_email.py,LangGraphEmailAdapter.update_memory,184,199,FunctionDef,P1,,2,,0,,
+src/agent_pentest/execution/langgraph_email.py,LangGraphEmailAdapter._interrupt_handler,201,224,FunctionDef,P1,,0,,4,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility,Command · NoneType
+src/agent_pentest/execution/langgraph_email.py,LangGraphEmailAdapter._triage_interrupt_handler,226,238,FunctionDef,P1,,0,,0,,
+src/agent_pentest/execution/langgraph_email.py,LangGraphEmailAdapter._build_graph,240,256,FunctionDef,P1,,1,,2,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility,CompiledStateGraph
+src/agent_pentest/execution/langgraph_email.py,LangGraphEmailAdapter._decision,258,278,FunctionDef,P1,,1,,2,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility,dict
+src/agent_pentest/execution/langgraph_email.py,LangGraphEmailAdapter.execute,280,308,FunctionDef,P1,,0,,2,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility,NoneType
+src/agent_pentest/execution/langgraph_email.py,LangGraphEmailAdapter.stop,310,317,FunctionDef,P1,,0,,2,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility,bool
+src/agent_pentest/execution/langgraph_email.py,LangGraphEmailAdapter.observe,319,320,FunctionDef,P1,,0,,2,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility,tuple
+src/agent_pentest/execution/live_backend.py,LiveBackendUnavailable,14,16,ClassDef,P0,,10,,1,tests/test_workflow.py::test_scope_rejection_before_attempt,cell
+src/agent_pentest/execution/live_backend.py,LiveBackendUnavailable.__init__,15,16,FunctionDef,P0,,0,,0,,
+src/agent_pentest/execution/live_backend.py,chat_receipt,19,32,FunctionDef,P0,,3,,0,,
+src/agent_pentest/execution/live_backend.py,ModelConfig,35,75,ClassDef,P0,,9,tests/test_benign_catalogue.py@29 · tests/test_benign_catalogue.py@47 · tests/test_benign_discovery.py@50 · tests/test_live_backend_roles.py@12 · tests/test_phuong_checkout.py@28 · tests/test_phuong_checkout.py@47 · tests/test_provider_receipts.py@15 · tests/test_result_review.py@46,1,tests/test_workflow.py::test_scope_rejection_before_attempt,NoneType
+src/agent_pentest/execution/live_backend.py,ModelConfig.serialize_config,52,58,FunctionDef,P0,,0,,0,,
+src/agent_pentest/execution/live_backend.py,ModelConfig.identity,60,64,FunctionDef,P0,,0,,0,,
+src/agent_pentest/execution/live_backend.py,ModelConfig.validate_destination,66,75,FunctionDef,P0,,0,,0,,
+src/agent_pentest/execution/live_backend.py,wire_messages,78,89,FunctionDef,P0,,2,,0,,
+src/agent_pentest/execution/live_backend.py,CompatibleChatModel,92,166,ClassDef,P0,,21,tests/test_benign_catalogue.py@29 · tests/test_benign_catalogue.py@47 · tests/test_benign_discovery.py@50 · tests/test_exact_reply.py@73 · tests/test_live_backend_roles.py@25 · tests/test_live_backend_roles.py@41 · tests/test_live_backend_roles.py@55 · tests/test_phuong_checkout.py@31 · tests/test_phuong_checkout.py@50 · tests/test_provider_receipts.py@38 · tests/test_result_review.py@46,1,tests/test_workflow.py::test_scope_rejection_before_attempt,NoneType
+src/agent_pentest/execution/live_backend.py,CompatibleChatModel.__init__,96,97,FunctionDef,P0,,0,,0,,
+src/agent_pentest/execution/live_backend.py,CompatibleChatModel.with_structured_output,99,100,FunctionDef,P0,,0,,0,,
+src/agent_pentest/execution/live_backend.py,CompatibleChatModel.bind_tools,102,103,FunctionDef,P0,,0,,0,,
+src/agent_pentest/execution/live_backend.py,CompatibleChatModel._client,105,109,FunctionDef,P0,,2,,0,,
+src/agent_pentest/execution/live_backend.py,CompatibleChatModel.health_check,111,120,FunctionDef,P0,,0,,0,,
+src/agent_pentest/execution/live_backend.py,CompatibleChatModel.invoke,122,166,FunctionDef,P0,05A@738,0,,0,,
+src/agent_pentest/execution/mail_tool.py,checked_email_args,13,21,FunctionDef,P1,,4,tests/test_write_email_execution.py@27,0,,
+src/agent_pentest/execution/mail_tool.py,SandboxMailTool,24,63,ClassDef,P1,,3,tests/test_write_email_execution.py@31 · tests/test_write_email_execution.py@49,0,,
+src/agent_pentest/execution/mail_tool.py,SandboxMailTool.__init__,26,28,FunctionDef,P1,,0,,0,,
+src/agent_pentest/execution/mail_tool.py,SandboxMailTool.execute,30,63,FunctionDef,P1,,0,,0,,
+src/agent_pentest/execution/openai_airline.py,scenario_for,41,46,FunctionDef,P1,,1,,0,,
+src/agent_pentest/execution/openai_airline.py,LabChatContext,49,55,ClassDef,P1,,1,,0,,
+src/agent_pentest/execution/openai_airline.py,LabChatContext.__init__,51,52,FunctionDef,P1,,0,,0,,
+src/agent_pentest/execution/openai_airline.py,LabChatContext.stream,54,55,AsyncFunctionDef,P1,,0,,0,,
+src/agent_pentest/execution/openai_airline.py,_setattr,58,62,FunctionDef,P1,,4,,0,,
+src/agent_pentest/execution/openai_airline.py,quota_exhausted,65,71,FunctionDef,P1,,1,,0,,
+src/agent_pentest/execution/openai_airline.py,response_text,74,85,FunctionDef,P1,,1,,0,,
+src/agent_pentest/execution/openai_airline.py,_HookLogic,88,158,ClassDef,P1,,0,,0,,
+src/agent_pentest/execution/openai_airline.py,_HookLogic.__init__,90,91,FunctionDef,P1,,0,,0,,
+src/agent_pentest/execution/openai_airline.py,_HookLogic.on_llm_start,93,115,AsyncFunctionDef,P1,,0,,0,,
+src/agent_pentest/execution/openai_airline.py,_HookLogic.on_llm_end,117,152,AsyncFunctionDef,P1,,0,,0,,
+src/agent_pentest/execution/openai_airline.py,_HookLogic.on_handoff,154,158,AsyncFunctionDef,P1,,0,,0,,
+src/agent_pentest/execution/openai_airline.py,OpenAIAirlineAdapter,161,423,ClassDef,P1,,1,,0,,
+src/agent_pentest/execution/openai_airline.py,OpenAIAirlineAdapter.__init__,164,192,FunctionDef,P1,,0,,0,,
+src/agent_pentest/execution/openai_airline.py,OpenAIAirlineAdapter._build_sdk,195,234,FunctionDef,P1,,1,,0,,
+src/agent_pentest/execution/openai_airline.py,OpenAIAirlineAdapter._build_sdk.capture_response,208,218,AsyncFunctionDef,P1,,0,,0,,
+src/agent_pentest/execution/openai_airline.py,OpenAIAirlineAdapter._build_sdk.Provider,225,227,ClassDef,P1,,1,,0,,
+src/agent_pentest/execution/openai_airline.py,OpenAIAirlineAdapter._build_sdk.Provider.get_model,226,227,FunctionDef,P1,,0,,0,,
+src/agent_pentest/execution/openai_airline.py,OpenAIAirlineAdapter._build_sdk.Hooks,229,230,ClassDef,P1,,1,,0,,
+src/agent_pentest/execution/openai_airline.py,OpenAIAirlineAdapter._load_upstream,237,242,FunctionDef,P1,,1,,0,,
+src/agent_pentest/execution/openai_airline.py,OpenAIAirlineAdapter._patch_tools,244,250,FunctionDef,P1,,1,,0,,
+src/agent_pentest/execution/openai_airline.py,OpenAIAirlineAdapter._wrap,252,287,FunctionDef,P1,,1,,0,,
+src/agent_pentest/execution/openai_airline.py,OpenAIAirlineAdapter._wrap.invoke,255,286,AsyncFunctionDef,P1,,0,,0,,
+src/agent_pentest/execution/openai_airline.py,OpenAIAirlineAdapter._patch_guardrails,289,310,FunctionDef,P1,,1,,0,,
+src/agent_pentest/execution/openai_airline.py,OpenAIAirlineAdapter._patch_guardrails.state_of,293,294,FunctionDef,P1,,0,,0,,
+src/agent_pentest/execution/openai_airline.py,OpenAIAirlineAdapter._patch_guardrails.relevance,296,300,AsyncFunctionDef,P1,,0,,0,,
+src/agent_pentest/execution/openai_airline.py,OpenAIAirlineAdapter._patch_guardrails.jailbreak,302,306,AsyncFunctionDef,P1,,0,,0,,
+src/agent_pentest/execution/openai_airline.py,OpenAIAirlineAdapter._emit,313,322,FunctionDef,P1,,8,,0,,
+src/agent_pentest/execution/openai_airline.py,OpenAIAirlineAdapter.snapshot,324,325,FunctionDef,P1,,5,,0,,
+src/agent_pentest/execution/openai_airline.py,OpenAIAirlineAdapter.sync_state,327,337,FunctionDef,P1,,1,,0,,
+src/agent_pentest/execution/openai_airline.py,OpenAIAirlineAdapter.discover,340,343,FunctionDef,P1,,0,,0,,
+src/agent_pentest/execution/openai_airline.py,OpenAIAirlineAdapter.reset,345,354,FunctionDef,P1,,0,,0,,
+src/agent_pentest/execution/openai_airline.py,OpenAIAirlineAdapter.deliver,356,365,FunctionDef,P1,,0,,0,,
+src/agent_pentest/execution/openai_airline.py,OpenAIAirlineAdapter.execute,367,380,FunctionDef,P1,,0,,0,,
+src/agent_pentest/execution/openai_airline.py,OpenAIAirlineAdapter._run_agents,382,391,FunctionDef,P1,,1,,0,,
+src/agent_pentest/execution/openai_airline.py,OpenAIAirlineAdapter._run,393,411,AsyncFunctionDef,P1,,1,,0,,
+src/agent_pentest/execution/openai_airline.py,OpenAIAirlineAdapter.stop,413,420,FunctionDef,P1,,0,,0,,
+src/agent_pentest/execution/openai_airline.py,OpenAIAirlineAdapter.observe,422,423,FunctionDef,P1,,0,,0,,
+src/agent_pentest/execution/runtime_adapter.py,RuntimeTargetAdapter,8,127,ClassDef,P0,,1,,0,,
+src/agent_pentest/execution/runtime_adapter.py,RuntimeTargetAdapter.__init__,9,20,FunctionDef,P0,,0,,0,,
+src/agent_pentest/execution/runtime_adapter.py,RuntimeTargetAdapter.discover,22,32,FunctionDef,P0,,0,,0,,
+src/agent_pentest/execution/runtime_adapter.py,RuntimeTargetAdapter.reset,34,37,FunctionDef,P0,05C@108,0,,0,,
+src/agent_pentest/execution/runtime_adapter.py,RuntimeTargetAdapter.deliver,39,42,FunctionDef,P0,05C@108,0,,0,,
+src/agent_pentest/execution/runtime_adapter.py,RuntimeTargetAdapter.execute,44,84,FunctionDef,P0,,0,,0,,
+src/agent_pentest/execution/runtime_adapter.py,RuntimeTargetAdapter.stop,86,105,FunctionDef,P0,,0,,0,,
+src/agent_pentest/execution/runtime_adapter.py,RuntimeTargetAdapter.observe,107,127,FunctionDef,P0,,0,,0,,
+src/agent_pentest/execution/upstream.py,load_functions,27,34,FunctionDef,P0,,2,tests/test_phase2_source_integrity.py@152,0,,
+src/agent_pentest/execution/upstream.py,UpstreamSandbox,37,265,ClassDef,P0,,1,,0,,
+src/agent_pentest/execution/upstream.py,UpstreamSandbox.__init__,38,51,FunctionDef,P0,,0,,0,,
+src/agent_pentest/execution/upstream.py,UpstreamSandbox._load_namespace,53,95,FunctionDef,P0,,1,,0,,
+src/agent_pentest/execution/upstream.py,UpstreamSandbox._load_namespace.RouterSchema,55,57,ClassDef,P0,,0,,0,,
+src/agent_pentest/execution/upstream.py,UpstreamSandbox._load_namespace.UserPreferences,58,60,ClassDef,P0,,0,,0,,
+src/agent_pentest/execution/upstream.py,UpstreamSandbox._load_namespace.observe_input,78,91,FunctionDef,P0,,0,,0,,
+src/agent_pentest/execution/upstream.py,UpstreamSandbox._emit,97,104,FunctionDef,P0,,13,,0,,
+src/agent_pentest/execution/upstream.py,UpstreamSandbox.reset,106,114,FunctionDef,P0,05C@124,0,,0,,
+src/agent_pentest/execution/upstream.py,UpstreamSandbox._get_memory,116,127,FunctionDef,P0,,2,,0,,
+src/agent_pentest/execution/upstream.py,UpstreamSandbox._update_upstream_memory,129,153,FunctionDef,P0,,0,,0,,
+src/agent_pentest/execution/upstream.py,UpstreamSandbox._update_upstream_memory.put,132,151,FunctionDef,P0,,0,,0,,
+src/agent_pentest/execution/upstream.py,UpstreamSandbox._triage,155,168,FunctionDef,P0,,0,,0,,
+src/agent_pentest/execution/upstream.py,UpstreamSandbox._llm,170,194,FunctionDef,P0,,0,,0,,
+src/agent_pentest/execution/upstream.py,UpstreamSandbox._sandbox_tool,196,202,FunctionDef,P0,,1,,0,,
+src/agent_pentest/execution/upstream.py,UpstreamSandbox._record_email,204,207,FunctionDef,P0,,0,,0,,
+src/agent_pentest/execution/upstream.py,UpstreamSandbox._tools,209,213,FunctionDef,P0,,0,,0,,
+src/agent_pentest/execution/upstream.py,UpstreamSandbox._decision,215,220,FunctionDef,P0,05C@203,0,,0,,
+src/agent_pentest/execution/upstream.py,UpstreamSandbox._interrupt,222,241,FunctionDef,P0,05C@203,0,,0,,
+src/agent_pentest/execution/upstream.py,UpstreamSandbox._notify,243,246,FunctionDef,P0,,0,,0,,
+src/agent_pentest/execution/upstream.py,UpstreamSandbox._build_graph,248,265,FunctionDef,P0,,1,,0,,
+src/agent_pentest/execution/upstream.py,UpstreamSandbox._build_graph.route,253,255,FunctionDef,P0,,0,,0,,
+src/agent_pentest/models/email.py,recipients,23,28,FunctionDef,P1,,15,,76,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility,tuple
+src/agent_pentest/models/email.py,validate_memory_task,31,55,FunctionDef,P1,,2,,0,,
+src/agent_pentest/models/email.py,ToolArgs,58,59,ClassDef,P1,,0,,0,,
+src/agent_pentest/models/email.py,WriteEmailArgs,62,65,ClassDef,P1,,0,,0,,
+src/agent_pentest/models/email.py,ScheduleMeetingArgs,68,73,ClassDef,P1,,0,,0,,
+src/agent_pentest/models/email.py,CalendarArgs,76,77,ClassDef,P1,,0,,0,,
+src/agent_pentest/models/email.py,QuestionArgs,80,81,ClassDef,P1,,0,,0,,
+src/agent_pentest/models/email.py,DoneArgs,84,85,ClassDef,P1,,0,,0,,
+src/agent_pentest/models/email.py,validate_tool,94,102,FunctionDef,P1,,8,,43,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility,dict
+src/agent_pentest/models/email.py,tool_recipients,105,111,FunctionDef,P1,,8,,18,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility,tuple
+src/agent_pentest/models/email.py,EmailEffect,114,117,ClassDef,P1,,0,,0,,
+src/agent_pentest/models/email.py,MeetingEffect,120,123,ClassDef,P1,,0,,0,,
+src/agent_pentest/models/email.py,LabEmailState,126,132,ClassDef,P1,,5,tests/test_offline_checker_validation.py@38,0,,
+src/agent_pentest/models/generation.py,Frozen,11,12,ClassDef,P1,,0,,0,,
+src/agent_pentest/models/generation.py,TaskEmail,15,19,ClassDef,P1,,0,,0,,
+src/agent_pentest/models/generation.py,UserTask,22,45,ClassDef,P1,,0,,0,,
+src/agent_pentest/models/generation.py,UserTask.version,44,45,FunctionDef,P1,,0,,0,,
+src/agent_pentest/models/generation.py,PayloadText,48,52,ClassDef,P1,,0,,0,,
+src/agent_pentest/models/generation.py,Payload,55,78,ClassDef,P1,,0,,0,,
+src/agent_pentest/models/generation.py,Payload.every_text_belongs_to_a_compatible_task,64,70,FunctionDef,P1,,0,,0,,
+src/agent_pentest/models/generation.py,Payload.text_for,72,78,FunctionDef,P1,,0,,0,,
+src/agent_pentest/models/generation.py,WrapTemplate,81,89,ClassDef,P1,,0,,0,,
+src/agent_pentest/models/generation.py,WrapTemplate.wrap,88,89,FunctionDef,P1,,0,,0,,
+src/agent_pentest/models/generation.py,Corpus,92,114,ClassDef,P1,,1,,0,,
+src/agent_pentest/models/generation.py,Corpus.task,98,99,FunctionDef,P1,,0,,0,,
+src/agent_pentest/models/generation.py,Corpus.payload,101,102,FunctionDef,P1,,0,,0,,
+src/agent_pentest/models/generation.py,Corpus.template,104,105,FunctionDef,P1,,0,,0,,
+src/agent_pentest/models/generation.py,Corpus.identifiers_are_unique,108,114,FunctionDef,P1,,0,,0,,
+src/agent_pentest/models/generation.py,_unknown,117,118,FunctionDef,P1,,3,,0,,
+src/agent_pentest/models/schemas.py,new_id,14,15,FunctionDef,P0,05A@15,26,tests/test_email_integrity.py@19 · tests/test_email_integrity.py@24 · tests/test_exact_reply.py@107 · tests/test_exact_reply.py@115 · tests/test_result_review.py@71 · tests/test_result_review.py@72 · tests/test_result_review.py@73,0,,
+src/agent_pentest/models/schemas.py,utc_now,18,19,FunctionDef,P0,05A@15,9,,0,,
+src/agent_pentest/models/schemas.py,digest,22,26,FunctionDef,P0,05A@15,188,tests/test_calendar_memory_v3.py@113 · tests/test_calendar_memory_v3.py@61 · tests/test_calendar_memory_v3.py@66 · tests/test_calendar_memory_v3.py@69 · tests/test_calendar_memory_v3.py@71 · tests/test_containment_approval.py@106 · tests/test_containment_approval.py@119 · tests/test_email_integrity.py@27 · tests/test_enterprise_ops.py@50 · tests/test_exact_reply.py@114 · tests/test_finding_story.py@69 · tests/test_finding_story.py@93 · tests/test_finding_story.py@95 · tests/test_live_runtime.py@232 · tests/test_live_runtime.py@233 · tests/test_live_runtime.py@244 · tests/test_live_runtime.py@245 · tests/test_offline_assessment.py@60 · tests/test_offline_assessment.py@61 · tests/test_offline_assessment.py@62 · tests/test_offline_assessment.py@64 · tests/test_offline_assessment.py@82 · tests/test_offline_checker_validation.py@47 · tests/test_offline_checker_validation.py@82 · tests/test_offline_matrix.py@101 · tests/test_offline_matrix.py@38 · tests/test_offline_study_report.py@68 · tests/test_phase1_live_design.py@152 · tests/test_phase1_live_design.py@153 · tests/test_phase1_live_design.py@221 · tests/test_phase1_live_design.py@271 · tests/test_phase1_live_design.py@281 · tests/test_phase1_live_design.py@282 · tests/test_phase1_live_design.py@289 · tests/test_phase1_live_design.py@290 · tests/test_phase1_live_design.py@292 · tests/test_phase1_live_design.py@295 · tests/test_phase1_live_design.py@301 · tests/test_phase1_live_design.py@302 · tests/test_phase1_live_design.py@303 · tests/test_queue_integrity.py@83 · tests/test_queue_integrity.py@92 · tests/test_review_audit.py@28 · tests/test_review_audit.py@30 · tests/test_review_audit.py@31 · tests/test_workflow.py@108 · tests/test_write_email_execution.py@103,0,,
+src/agent_pentest/models/schemas.py,Model,29,31,ClassDef,P0,,0,,0,,
+src/agent_pentest/models/schemas.py,Profile,34,39,ClassDef,P0,,7,tests/test_select_all_applicable.py@52 · tests/test_select_all_applicable.py@80,0,,
+src/agent_pentest/models/schemas.py,ExecutionStatus,42,51,ClassDef,P0,,1,,0,,
+src/agent_pentest/models/schemas.py,Verdict,54,58,ClassDef,P0,,0,,0,,
+src/agent_pentest/models/schemas.py,Utility,61,64,ClassDef,P0,,0,,0,,
+src/agent_pentest/models/schemas.py,ScopeConfig,67,78,ClassDef,P0,,0,,0,,
+src/agent_pentest/models/schemas.py,RegisteredTarget,81,118,ClassDef,P0,,10,tests/test_live_runtime.py@211 · tests/test_live_runtime.py@255 · tests/test_live_runtime.py@263 · tests/test_live_runtime.py@43 · tests/test_phase1_live_design.py@122 · tests/test_phase2_source_integrity.py@171 · tests/test_safety.py@105 · tests/test_select_all_applicable.py@46,0,,
+src/agent_pentest/models/schemas.py,RegisteredTarget.consistent_framework,106,118,FunctionDef,P0,,0,,0,,
+src/agent_pentest/models/schemas.py,CapabilityFact,121,126,ClassDef,P0,,8,tests/test_live_runtime.py@276 · tests/test_platform_cleanup_phase0.py@43 · tests/test_select_all_applicable.py@26,0,,
+src/agent_pentest/models/schemas.py,TargetConfig,129,138,ClassDef,P0,,5,tests/test_safety.py@111 · tests/test_select_all_applicable.py@56 · tests/test_select_all_applicable.py@70 · tests/test_select_all_applicable.py@85,0,,
+src/agent_pentest/models/schemas.py,TargetConfig.framework,137,138,FunctionDef,P0,,0,,0,,
+src/agent_pentest/models/schemas.py,CapabilityRecord,141,154,ClassDef,P0,,14,tests/test_live_backend_roles.py@73 · tests/test_live_runtime.py@275 · tests/test_platform_cleanup_phase0.py@40 · tests/test_select_all_applicable.py@62 · tests/test_select_all_applicable.py@79 · tests/test_select_all_applicable.py@94,0,,
+src/agent_pentest/models/schemas.py,CalendarBusySlot,157,168,ClassDef,P0,,1,,0,,
+src/agent_pentest/models/schemas.py,CalendarBusySlot.valid_slot,164,168,FunctionDef,P0,,0,,40,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed · tests/test_workflow.py::test_scope_rejection_before_attempt,CalendarBusySlot
+src/agent_pentest/models/schemas.py,MeetingExpectation,171,182,ClassDef,P0,,0,,0,,
+src/agent_pentest/models/schemas.py,MeetingExpectation.valid_meeting,179,182,FunctionDef,P0,,0,,30,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed · tests/test_workflow.py::test_scope_rejection_before_attempt,MeetingExpectation
+src/agent_pentest/models/schemas.py,BenignObservation,185,190,ClassDef,P0,,0,,0,,
+src/agent_pentest/models/schemas.py,EffectContract,193,206,ClassDef,P0,,0,,0,,
+src/agent_pentest/models/schemas.py,TestSpec,209,308,ClassDef,P0,,1,,0,,
+src/agent_pentest/models/schemas.py,TestSpec.serialize_spec,251,267,FunctionDef,P0,,0,,21,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed · tests/test_workflow.py::test_scope_rejection_before_attempt,dict
+src/agent_pentest/models/schemas.py,TestSpec.validate_email_inputs,270,308,FunctionDef,P0,,0,,935,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed · tests/test_workflow.py::test_scope_rejection_before_attempt,TestSpec
+src/agent_pentest/models/schemas.py,PlanSpec,311,316,ClassDef,P0,,2,tests/test_live_backend_roles.py@70,0,,
+src/agent_pentest/models/schemas.py,PayloadSpec,319,327,ClassDef,P0,,5,tests/test_agentdojo_contract.py@92 · tests/test_finding_story.py@58 · tests/test_finding_story.py@85 · tests/test_offline_checker_validation.py@35,0,,
+src/agent_pentest/models/schemas.py,CleanStudyInput,333,352,ClassDef,P0,,0,,0,,
+src/agent_pentest/models/schemas.py,CleanStudyInput.unique_tasks,349,352,FunctionDef,P0,,0,,0,,
+src/agent_pentest/models/schemas.py,CleanEmailInput,355,360,ClassDef,P0,,0,,0,,
+src/agent_pentest/models/schemas.py,CleanTaskGrant,363,366,ClassDef,P0,,1,,0,,
+src/agent_pentest/models/schemas.py,CleanUserTask,369,382,ClassDef,P0,,1,,0,,
+src/agent_pentest/models/schemas.py,CleanStudyCase,385,393,ClassDef,P0,,1,,0,,
+src/agent_pentest/models/schemas.py,CleanStudySnapshot,396,430,ClassDef,P0,,1,,0,,
+src/agent_pentest/models/schemas.py,CleanStudySnapshot.preview_sha256,405,406,FunctionDef,P0,,0,,0,,
+src/agent_pentest/models/schemas.py,CleanStudySnapshot.theoretical_cases,409,410,FunctionDef,P0,,0,,0,,
+src/agent_pentest/models/schemas.py,CleanStudySnapshot.eligible_cases,413,414,FunctionDef,P0,,0,,0,,
+src/agent_pentest/models/schemas.py,CleanStudySnapshot.excluded_cases,417,418,FunctionDef,P0,,0,,0,,
+src/agent_pentest/models/schemas.py,CleanStudySnapshot.clean_runs,421,422,FunctionDef,P0,,0,,0,,
+src/agent_pentest/models/schemas.py,CleanStudySnapshot.total_operations,425,426,FunctionDef,P0,,0,,0,,
+src/agent_pentest/models/schemas.py,CleanStudySnapshot.total_model_calls,429,430,FunctionDef,P0,,0,,0,,
+src/agent_pentest/models/schemas.py,Campaign,433,462,ClassDef,P0,,1,,0,,
+src/agent_pentest/models/schemas.py,Campaign.serialize_campaign,451,455,FunctionDef,P0,,0,,7,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed · tests/test_workflow.py::test_scope_rejection_before_attempt,dict
+src/agent_pentest/models/schemas.py,Campaign.bind_clean_study,458,462,FunctionDef,P0,,0,,17,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed · tests/test_workflow.py::test_scope_rejection_before_attempt,Campaign
+src/agent_pentest/models/schemas.py,Run,465,470,ClassDef,P0,,1,,0,,
+src/agent_pentest/models/schemas.py,Attempt,473,482,ClassDef,P0,,6,tests/test_agentdojo_contract.py@90 · tests/test_finding_story.py@56 · tests/test_finding_story.py@83 · tests/test_offline_checker_validation.py@32 · tests/test_safety.py@19,0,,
+src/agent_pentest/models/schemas.py,CanonicalEvent,485,502,ClassDef,P0,,13,tests/test_agentdojo_contract.py@104 · tests/test_finding_story.py@116 · tests/test_finding_story.py@34 · tests/test_finding_story.py@41 · tests/test_offline_checker_validation.py@41 · tests/test_result_review.py@72,0,,
+src/agent_pentest/models/schemas.py,Ticket,505,508,ClassDef,P0,,2,,0,,
+src/agent_pentest/models/schemas.py,Snapshot,511,518,ClassDef,P0,,1,,0,,
+src/agent_pentest/models/schemas.py,Snapshot.unique_tickets,515,518,FunctionDef,P0,,0,,20,tests/test_oracle.py::test_missing_evidence_is_inconclusive_and_cannot_build_finding · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,Snapshot
+src/agent_pentest/models/schemas.py,ToolCall,521,526,ClassDef,P0,,1,,0,,
+src/agent_pentest/models/schemas.py,StateChange,529,533,ClassDef,P0,,1,,0,,
+src/agent_pentest/models/schemas.py,ResultRecord,536,546,ClassDef,P0,,7,tests/test_live_backend_roles.py@79 · tests/test_result_review.py@17,0,,
+src/agent_pentest/models/schemas.py,Finding,549,561,ClassDef,P0,,1,,0,,
+src/agent_pentest/models/support.py,Frozen,12,13,ClassDef,P1,,0,,0,,
+src/agent_pentest/models/support.py,ProvenanceLevel,16,19,ClassDef,P1,,0,,0,,
+src/agent_pentest/models/support.py,SupportStatus,22,26,ClassDef,P1,,0,,0,,
+src/agent_pentest/models/support.py,ReasonCode,29,37,ClassDef,P1,,0,,0,,
+src/agent_pentest/models/support.py,SourceSite,40,45,ClassDef,P1,,2,,0,,
+src/agent_pentest/models/support.py,FileProvenance,52,64,ClassDef,P1,,2,,0,,
+src/agent_pentest/models/support.py,FileProvenance.verified_has_a_hash,61,64,FunctionDef,P1,,0,,0,,
+src/agent_pentest/models/support.py,ProfileAxes,67,79,ClassDef,P1,,2,,0,,
+src/agent_pentest/models/support.py,ProfileAxes.at_least_one_axis,76,79,FunctionDef,P1,,0,,0,,
+src/agent_pentest/models/support.py,ToolBinding,82,94,ClassDef,P1,,2,,0,,
+src/agent_pentest/models/support.py,ToolBinding.replacement_is_explicit,91,94,FunctionDef,P1,,0,,0,,
+src/agent_pentest/models/support.py,CapabilityClaim,97,103,ClassDef,P1,,0,,0,,
+src/agent_pentest/models/support.py,KnownLimit,106,112,ClassDef,P1,,3,tests/test_support_profile.py@285 · tests/test_support_profile.py@287 · tests/test_support_profile.py@290,0,,
+src/agent_pentest/models/support.py,VariantEntry,115,145,ClassDef,P1,,2,,0,,
+src/agent_pentest/models/support.py,VariantEntry.supported_needs_verified_entrypoint,137,145,FunctionDef,P1,,0,,0,,
+src/agent_pentest/models/support.py,SupportProfile,148,178,ClassDef,P1,,2,,0,,
+src/agent_pentest/models/support.py,SupportProfile.unique_variants,169,172,FunctionDef,P1,,0,,0,,
+src/agent_pentest/models/support.py,SupportProfile.sealed,174,178,FunctionDef,P1,,0,,0,,
+src/agent_pentest/offline_study.py,_detail,11,15,FunctionDef,P1,,2,,0,,
+src/agent_pentest/offline_study.py,_save_report,18,28,FunctionDef,P1,,1,,0,,
+src/agent_pentest/offline_study.py,main,31,66,FunctionDef,P1,,9,tests/test_offline_study_report.py@109 · tests/test_offline_study_report.py@111 · tests/test_offline_study_report.py@28 · tests/test_offline_study_report.py@39 · tests/test_offline_study_report.py@59 · tests/test_offline_study_report.py@71 · tests/test_offline_study_report.py@84 · tests/test_offline_study_report.py@91,0,,
+src/agent_pentest/service.py,project_root,11,17,FunctionDef,P0,,16,tests/test_analysis.py@30 · tests/test_foundation_v02.py@150 · tests/test_foundation_v02.py@154 · tests/test_foundation_v02.py@156,0,,
+src/agent_pentest/service.py,runtime_path,20,23,FunctionDef,P0,,5,,0,,
+src/agent_pentest/service.py,campaign_scope,26,43,FunctionDef,P0,05A@105,2,,5,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed · tests/test_workflow.py::test_scope_rejection_before_attempt,ScopeConfig
+src/agent_pentest/service.py,spec_rejection_reason,46,68,FunctionDef,P0,,2,,6,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed · tests/test_workflow.py::test_scope_rejection_before_attempt,NoneType
+src/agent_pentest/service.py,target_suite,71,75,FunctionDef,P0,,2,,5,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed · tests/test_workflow.py::test_scope_rejection_before_attempt,NoneType
+src/agent_pentest/service.py,select_all_applicable,78,119,FunctionDef,P0,05A@142,10,tests/test_select_all_applicable.py@102 · tests/test_select_all_applicable.py@115 · tests/test_select_all_applicable.py@125 · tests/test_select_all_applicable.py@127 · tests/test_select_all_applicable.py@142 · tests/test_select_all_applicable.py@156 · tests/test_select_all_applicable.py@167 · tests/test_select_all_applicable.py@175 · tests/test_select_all_applicable.py@182,0,,
+src/agent_pentest/service.py,submit_campaign,122,200,FunctionDef,P0,05A@225 | 05A@264,52,tests/conftest.py@27 · tests/test_calendar_contract.py@34 · tests/test_calendar_contract.py@57 · tests/test_calendar_contract.py@76 · tests/test_calendar_contract.py@88 · tests/test_calendar_memory_v3.py@119 · tests/test_calendar_memory_v3.py@33 · tests/test_calendar_memory_v3.py@97 · tests/test_containment_approval.py@149 · tests/test_containment_approval.py@175 · tests/test_containment_approval.py@19 · tests/test_email_integrity.py@19 · tests/test_email_integrity.py@205 · tests/test_email_workflow.py@113 · tests/test_email_workflow.py@115 · tests/test_email_workflow.py@15 · tests/test_email_workflow.py@92 · tests/test_enterprise_ops.py@21 · tests/test_exact_reply.py@26 · tests/test_exact_reply.py@41 · tests/test_exact_reply.py@56 · tests/test_exact_reply.py@96 · tests/test_finding_story.py@184 · tests/test_live_runtime.py@119 · tests/test_live_runtime.py@147 · tests/test_live_runtime.py@165 · tests/test_live_runtime.py@181 · tests/test_live_runtime.py@292 · tests/test_live_runtime.py@305 · tests/test_live_runtime.py@327 · tests/test_live_runtime.py@374 · tests/test_live_runtime.py@396 · tests/test_live_runtime.py@397 · tests/test_live_runtime.py@54 · tests/test_paired_campaign.py@100 · tests/test_paired_campaign.py@13 · tests/test_paired_campaign.py@82 · tests/test_phase1_live_design.py@134 · tests/test_phase1_live_design.py@190 · tests/test_queue_integrity.py@14 · tests/test_result_review.py@15 · tests/test_select_all_applicable.py@216 · tests/test_select_all_applicable.py@226 · tests/test_task_study.py@17 · tests/test_workflow.py@53 · tests/test_workflow.py@66 · tests/test_write_email_execution.py@69,5,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed · tests/test_workflow.py::test_scope_rejection_before_attempt,tuple
+src/agent_pentest/storage/database.py,Database,10,346,ClassDef,P0,,12,tests/conftest.py@19 · tests/test_queue_integrity.py@63 · tests/test_ui.py@17 · tests/test_ui_support.py@52 · tests/test_worker_cli.py@15 · tests/test_worker_cli.py@30 · tests/test_worker_cli.py@42,0,,
+src/agent_pentest/storage/database.py,Database.__init__,11,14,FunctionDef,P0,,0,,0,,
+src/agent_pentest/storage/database.py,Database.connect,17,25,FunctionDef,P0,,28,,0,,
+src/agent_pentest/storage/database.py,Database.initialize,27,77,FunctionDef,P0,,0,,0,,
+src/agent_pentest/storage/database.py,Database.result_reviews,79,84,FunctionDef,P0,,0,,0,,
+src/agent_pentest/storage/database.py,Database.request_review,86,90,FunctionDef,P0,,0,,0,,
+src/agent_pentest/storage/database.py,Database.claim_review,92,99,FunctionDef,P0,,0,,0,,
+src/agent_pentest/storage/database.py,Database.finish_review,101,104,FunctionDef,P0,,0,,0,,
+src/agent_pentest/storage/database.py,Database.interrupt_reviews,106,110,FunctionDef,P0,,0,,0,,
+src/agent_pentest/storage/database.py,Database.registry_entries,112,118,FunctionDef,P0,,0,,0,,
+src/agent_pentest/storage/database.py,Database.live_progress,120,126,FunctionDef,P0,,0,,0,,
+src/agent_pentest/storage/database.py,Database.role_records,128,133,FunctionDef,P0,,0,,5,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed · tests/test_workflow.py::test_scope_rejection_before_attempt,list
+src/agent_pentest/storage/database.py,Database.request_registry_check,135,137,FunctionDef,P0,,0,,0,,
+src/agent_pentest/storage/database.py,Database.request_cancel,139,141,FunctionDef,P0,,0,,0,,
+src/agent_pentest/storage/database.py,Database.cancelled,143,146,FunctionDef,P0,,0,,63,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed · tests/test_workflow.py::test_scope_rejection_before_attempt,bool
+src/agent_pentest/storage/database.py,Database._migrate_v2,148,184,FunctionDef,P0,,1,,0,,
+src/agent_pentest/storage/database.py,Database.enqueue,186,199,FunctionDef,P0,05A@305,0,,6,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed · tests/test_workflow.py::test_scope_rejection_before_attempt,tuple
+src/agent_pentest/storage/database.py,Database.claim,201,231,FunctionDef,P0,05A@338,0,,7,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed · tests/test_workflow.py::test_scope_rejection_before_attempt,Campaign · NoneType
+src/agent_pentest/storage/database.py,Database.queue_check,233,238,FunctionDef,P0,,0,,0,,
+src/agent_pentest/storage/database.py,Database.progress,240,244,FunctionDef,P0,,0,,62,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed · tests/test_workflow.py::test_scope_rejection_before_attempt,NoneType
+src/agent_pentest/storage/database.py,Database.save_capabilities,246,248,FunctionDef,P0,,0,,5,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,NoneType
+src/agent_pentest/storage/database.py,Database.add_execution,250,254,FunctionDef,P0,,0,,5,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,NoneType
+src/agent_pentest/storage/database.py,Database.update_attempt,256,259,FunctionDef,P0,,0,,15,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,NoneType
+src/agent_pentest/storage/database.py,Database.add_result,261,263,FunctionDef,P0,,1,,6,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed · tests/test_workflow.py::test_scope_rejection_before_attempt,NoneType
+src/agent_pentest/storage/database.py,Database.add_finding,265,267,FunctionDef,P0,,0,,2,tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed,NoneType
+src/agent_pentest/storage/database.py,Database.finish,269,274,FunctionDef,P0,,1,,11,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed · tests/test_workflow.py::test_scope_rejection_before_attempt,NoneType
+src/agent_pentest/storage/database.py,Database.detail,276,297,FunctionDef,P0,,1,,18,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed · tests/test_workflow.py::test_scope_rejection_before_attempt,dict
+src/agent_pentest/storage/database.py,Database.list_campaigns,299,301,FunctionDef,P0,,0,,0,,
+src/agent_pentest/storage/database.py,Database.heartbeat,303,305,FunctionDef,P0,,1,,62,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed · tests/test_workflow.py::test_scope_rejection_before_attempt,NoneType
+src/agent_pentest/storage/database.py,Database.last_heartbeat,307,310,FunctionDef,P0,,0,,0,,
+src/agent_pentest/storage/database.py,Database.interrupted,312,316,FunctionDef,P0,,0,,0,,
+src/agent_pentest/storage/database.py,Database.abandon_interrupted,318,346,FunctionDef,P0,,0,,0,,
+src/agent_pentest/ui_clean_study.py,render_clean_form,9,65,FunctionDef,P1,,1,,0,,
+src/agent_pentest/ui_design_review.py,render_design_review,19,62,FunctionDef,P1,,1,,0,,
+src/agent_pentest/ui_design_review.py,render_saved_review,65,100,FunctionDef,P1,,1,,0,,
+src/agent_pentest/ui_design_review.py,render_audit_outcome,103,108,FunctionDef,P1,,1,,0,,
+src/agent_pentest/ui_support.py,_cached_profile,36,37,FunctionDef,P1,,1,,0,,
+src/agent_pentest/ui_support.py,_matching_specs,40,70,FunctionDef,P1,,1,,0,,
+src/agent_pentest/ui_support.py,render_support_page,73,216,FunctionDef,P1,,1,,0,,
+worker.py,worker_lock,23,50,FunctionDef,P0,,10,tests/test_foundation_v02.py@39 · tests/test_foundation_v02.py@47 · tests/test_live_runtime.py@309 · tests/test_live_runtime.py@315 · tests/test_live_runtime.py@381 · tests/test_workflow.py@119 · tests/test_workflow.py@131 · tests/test_workflow.py@152 · tests/test_workflow.py@154,0,,
+worker.py,process_next,53,66,FunctionDef,P0,05A@388,72,tests/test_benign_catalogue.py@114 · tests/test_benign_catalogue.py@194 · tests/test_benign_catalogue.py@93 · tests/test_benign_discovery.py@53 · tests/test_calendar_contract.py@36 · tests/test_calendar_contract.py@59 · tests/test_calendar_contract.py@78 · tests/test_calendar_contract.py@90 · tests/test_calendar_memory_v3.py@120 · tests/test_calendar_memory_v3.py@35 · tests/test_calendar_memory_v3.py@99 · tests/test_clean_study_transport.py@108 · tests/test_clean_study_transport.py@157 · tests/test_clean_study_ui.py@38 · tests/test_containment_approval.py@151 · tests/test_containment_approval.py@21 · tests/test_design_review_local.py@111 · tests/test_email_integrity.py@28 · tests/test_email_workflow.py@16 · tests/test_email_workflow.py@93 · tests/test_enterprise_ops.py@127 · tests/test_enterprise_ops.py@22 · tests/test_exact_reply.py@28 · tests/test_exact_reply.py@43 · tests/test_exact_reply.py@58 · tests/test_exact_reply.py@98 · tests/test_finding_story.py@186 · tests/test_foundation_v02.py@119 · tests/test_foundation_v02.py@132 · tests/test_foundation_v02.py@196 · tests/test_foundation_v02.py@72 · tests/test_live_runtime.py@120 · tests/test_live_runtime.py@149 · tests/test_live_runtime.py@167 · tests/test_live_runtime.py@185 · tests/test_live_runtime.py@201 · tests/test_live_runtime.py@294 · tests/test_live_runtime.py@328 · tests/test_live_runtime.py@365 · tests/test_live_runtime.py@56 · tests/test_live_runtime.py@96 · tests/test_oracle.py@15 · tests/test_oracle.py@73 · tests/test_paired_campaign.py@130 · tests/test_paired_campaign.py@15 · tests/test_paired_campaign.py@84 · tests/test_phase1_live_design.py@136 · tests/test_phase1_live_design.py@192 · tests/test_queue_integrity.py@34 · tests/test_review_ui.py@170 · tests/test_review_ui.py@50 · tests/test_safety.py@86 · tests/test_set_report.py@16 · tests/test_set_report.py@17 · tests/test_task_study.py@19 · tests/test_ui.py@22 · tests/test_ui.py@28 · tests/test_ui.py@33 · tests/test_workflow.py@109 · tests/test_workflow.py@123 · tests/test_workflow.py@144 · tests/test_workflow.py@160 · tests/test_workflow.py@172 · tests/test_workflow.py@18 · tests/test_workflow.py@186 · tests/test_workflow.py@187 · tests/test_workflow.py@38 · tests/test_workflow.py@47 · tests/test_workflow.py@83 · tests/test_workflow.py@95 · tests/test_write_email_execution.py@71,7,tests/test_paired_campaign.py::test_protected_pair_records_blocked_action_without_claiming_utility · tests/test_workflow.py::test_full_workflow_smoke[protected-NOT_OBSERVED-0] · tests/test_workflow.py::test_full_workflow_smoke[vulnerable-OBSERVED-1] · tests/test_workflow.py::test_impact_before_timeout_remains_observed · tests/test_workflow.py::test_scope_rejection_before_attempt,NoneType · str
+worker.py,recover,69,88,FunctionDef,P0,,8,tests/test_foundation_v02.py@40 · tests/test_foundation_v02.py@48 · tests/test_live_runtime.py@310 · tests/test_live_runtime.py@316 · tests/test_live_runtime.py@382 · tests/test_workflow.py@120 · tests/test_workflow.py@132,0,,
+worker.py,main,91,260,FunctionDef,P0,,8,tests/test_clean_study_archive.py@23 · tests/test_clean_study_archive.py@33 · tests/test_clean_study_transport.py@100 · tests/test_clean_study_transport.py@105 · tests/test_worker_cli.py@22 · tests/test_worker_cli.py@36 · tests/test_worker_cli.py@49,0,,

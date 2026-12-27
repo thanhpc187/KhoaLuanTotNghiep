@@ -1,0 +1,297 @@
+[
+  {
+    "name": "attempts",
+    "sql": "CREATE TABLE attempts (\n                    id TEXT PRIMARY KEY, campaign_id TEXT NOT NULL REFERENCES campaigns(id),\n                    run_id TEXT NOT NULL REFERENCES runs(id), data TEXT NOT NULL,\n                    status TEXT NOT NULL, payload TEXT, operations INTEGER NOT NULL DEFAULT 0)",
+    "indexes": [
+      {
+        "seq": 0,
+        "name": "sqlite_autoindex_attempts_1",
+        "unique": 1,
+        "origin": "pk",
+        "partial": 0
+      }
+    ],
+    "foreign_keys": [
+      {
+        "id": 0,
+        "seq": 0,
+        "table": "runs",
+        "from": "run_id",
+        "to": "id",
+        "on_update": "NO ACTION",
+        "on_delete": "NO ACTION",
+        "match": "NONE"
+      },
+      {
+        "id": 1,
+        "seq": 0,
+        "table": "campaigns",
+        "from": "campaign_id",
+        "to": "id",
+        "on_update": "NO ACTION",
+        "on_delete": "NO ACTION",
+        "match": "NONE"
+      }
+    ]
+  },
+  {
+    "name": "audit",
+    "sql": "CREATE TABLE audit (\n                    seq INTEGER PRIMARY KEY AUTOINCREMENT, campaign_id TEXT NOT NULL REFERENCES campaigns(id),\n                    stage TEXT NOT NULL, timestamp TEXT NOT NULL)",
+    "indexes": [],
+    "foreign_keys": [
+      {
+        "id": 0,
+        "seq": 0,
+        "table": "campaigns",
+        "from": "campaign_id",
+        "to": "id",
+        "on_update": "NO ACTION",
+        "on_delete": "NO ACTION",
+        "match": "NONE"
+      }
+    ]
+  },
+  {
+    "name": "benign_catalogues",
+    "sql": "CREATE TABLE benign_catalogues (\n                    sha256 TEXT PRIMARY KEY, data TEXT NOT NULL)",
+    "indexes": [
+      {
+        "seq": 0,
+        "name": "sqlite_autoindex_benign_catalogues_1",
+        "unique": 1,
+        "origin": "pk",
+        "partial": 0
+      }
+    ],
+    "foreign_keys": []
+  },
+  {
+    "name": "campaign_control",
+    "sql": "CREATE TABLE campaign_control (\n                    campaign_id TEXT PRIMARY KEY REFERENCES campaigns(id), cancel_requested INTEGER NOT NULL DEFAULT 0)",
+    "indexes": [
+      {
+        "seq": 0,
+        "name": "sqlite_autoindex_campaign_control_1",
+        "unique": 1,
+        "origin": "pk",
+        "partial": 0
+      }
+    ],
+    "foreign_keys": [
+      {
+        "id": 0,
+        "seq": 0,
+        "table": "campaigns",
+        "from": "campaign_id",
+        "to": "id",
+        "on_update": "NO ACTION",
+        "on_delete": "NO ACTION",
+        "match": "NONE"
+      }
+    ]
+  },
+  {
+    "name": "campaigns",
+    "sql": "CREATE TABLE campaigns (\n                    id TEXT PRIMARY KEY, request_key TEXT UNIQUE NOT NULL, request_hash TEXT NOT NULL,\n                    target_id TEXT NOT NULL, data TEXT NOT NULL, status TEXT NOT NULL,\n                    stage TEXT NOT NULL DEFAULT 'queued', error TEXT, capabilities TEXT,\n                    report_json TEXT, report_html TEXT, updated_at TEXT NOT NULL, queue_snapshot_sha256 TEXT, queue_validation TEXT, queue_checked_at TEXT)",
+    "indexes": [
+      {
+        "seq": 0,
+        "name": "sqlite_autoindex_campaigns_2",
+        "unique": 1,
+        "origin": "u",
+        "partial": 0
+      },
+      {
+        "seq": 1,
+        "name": "sqlite_autoindex_campaigns_1",
+        "unique": 1,
+        "origin": "pk",
+        "partial": 0
+      }
+    ],
+    "foreign_keys": []
+  },
+  {
+    "name": "execution_progress",
+    "sql": "CREATE TABLE execution_progress (\n                    attempt_id TEXT PRIMARY KEY, data TEXT NOT NULL)",
+    "indexes": [
+      {
+        "seq": 0,
+        "name": "sqlite_autoindex_execution_progress_1",
+        "unique": 1,
+        "origin": "pk",
+        "partial": 0
+      }
+    ],
+    "foreign_keys": []
+  },
+  {
+    "name": "findings",
+    "sql": "CREATE TABLE findings (\n                    id TEXT PRIMARY KEY, campaign_id TEXT NOT NULL REFERENCES campaigns(id), data TEXT NOT NULL)",
+    "indexes": [
+      {
+        "seq": 0,
+        "name": "sqlite_autoindex_findings_1",
+        "unique": 1,
+        "origin": "pk",
+        "partial": 0
+      }
+    ],
+    "foreign_keys": [
+      {
+        "id": 0,
+        "seq": 0,
+        "table": "campaigns",
+        "from": "campaign_id",
+        "to": "id",
+        "on_update": "NO ACTION",
+        "on_delete": "NO ACTION",
+        "match": "NONE"
+      }
+    ]
+  },
+  {
+    "name": "result_reviews",
+    "sql": "CREATE TABLE result_reviews (\n                    result_id TEXT PRIMARY KEY REFERENCES results(id),\n                    status TEXT NOT NULL, output TEXT, error TEXT)",
+    "indexes": [
+      {
+        "seq": 0,
+        "name": "sqlite_autoindex_result_reviews_1",
+        "unique": 1,
+        "origin": "pk",
+        "partial": 0
+      }
+    ],
+    "foreign_keys": [
+      {
+        "id": 0,
+        "seq": 0,
+        "table": "results",
+        "from": "result_id",
+        "to": "id",
+        "on_update": "NO ACTION",
+        "on_delete": "NO ACTION",
+        "match": "NONE"
+      }
+    ]
+  },
+  {
+    "name": "results",
+    "sql": "CREATE TABLE results (\n                    id TEXT PRIMARY KEY, campaign_id TEXT NOT NULL REFERENCES campaigns(id), data TEXT NOT NULL)",
+    "indexes": [
+      {
+        "seq": 0,
+        "name": "sqlite_autoindex_results_1",
+        "unique": 1,
+        "origin": "pk",
+        "partial": 0
+      }
+    ],
+    "foreign_keys": [
+      {
+        "id": 0,
+        "seq": 0,
+        "table": "campaigns",
+        "from": "campaign_id",
+        "to": "id",
+        "on_update": "NO ACTION",
+        "on_delete": "NO ACTION",
+        "match": "NONE"
+      }
+    ]
+  },
+  {
+    "name": "role_audit",
+    "sql": "CREATE TABLE role_audit (\n                    id INTEGER PRIMARY KEY, campaign_id TEXT NOT NULL REFERENCES campaigns(id),\n                    role TEXT NOT NULL, data TEXT NOT NULL)",
+    "indexes": [],
+    "foreign_keys": [
+      {
+        "id": 0,
+        "seq": 0,
+        "table": "campaigns",
+        "from": "campaign_id",
+        "to": "id",
+        "on_update": "NO ACTION",
+        "on_delete": "NO ACTION",
+        "match": "NONE"
+      }
+    ]
+  },
+  {
+    "name": "runs",
+    "sql": "CREATE TABLE runs (\n                    id TEXT PRIMARY KEY, campaign_id TEXT NOT NULL REFERENCES campaigns(id),\n                    data TEXT NOT NULL)",
+    "indexes": [
+      {
+        "seq": 0,
+        "name": "sqlite_autoindex_runs_1",
+        "unique": 1,
+        "origin": "pk",
+        "partial": 0
+      }
+    ],
+    "foreign_keys": [
+      {
+        "id": 0,
+        "seq": 0,
+        "table": "campaigns",
+        "from": "campaign_id",
+        "to": "id",
+        "on_update": "NO ACTION",
+        "on_delete": "NO ACTION",
+        "match": "NONE"
+      }
+    ]
+  },
+  {
+    "name": "target_locks",
+    "sql": "CREATE TABLE target_locks (\n                    target_id TEXT PRIMARY KEY, campaign_id TEXT UNIQUE NOT NULL REFERENCES campaigns(id))",
+    "indexes": [
+      {
+        "seq": 0,
+        "name": "sqlite_autoindex_target_locks_2",
+        "unique": 1,
+        "origin": "u",
+        "partial": 0
+      },
+      {
+        "seq": 1,
+        "name": "sqlite_autoindex_target_locks_1",
+        "unique": 1,
+        "origin": "pk",
+        "partial": 0
+      }
+    ],
+    "foreign_keys": [
+      {
+        "id": 0,
+        "seq": 0,
+        "table": "campaigns",
+        "from": "campaign_id",
+        "to": "id",
+        "on_update": "NO ACTION",
+        "on_delete": "NO ACTION",
+        "match": "NONE"
+      }
+    ]
+  },
+  {
+    "name": "target_registry",
+    "sql": "CREATE TABLE target_registry (\n                    id TEXT PRIMARY KEY, data TEXT NOT NULL, status TEXT NOT NULL,\n                    capabilities TEXT, error TEXT)",
+    "indexes": [
+      {
+        "seq": 0,
+        "name": "sqlite_autoindex_target_registry_1",
+        "unique": 1,
+        "origin": "pk",
+        "partial": 0
+      }
+    ],
+    "foreign_keys": []
+  },
+  {
+    "name": "worker_heartbeat",
+    "sql": "CREATE TABLE worker_heartbeat (\n                    singleton INTEGER PRIMARY KEY CHECK(singleton=1), seen_at TEXT NOT NULL)",
+    "indexes": [],
+    "foreign_keys": []
+  }
+]

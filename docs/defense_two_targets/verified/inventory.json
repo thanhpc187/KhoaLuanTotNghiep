@@ -1,0 +1,53 @@
+{
+  "sqlite_files": 195,
+  "zip_files": 16,
+  "json_reports": 227,
+  "event_files": 259,
+  "malformed_event_lines": 9,
+  "publication_candidates": {
+    "ea54d7b6": [],
+    "50431bd5": [],
+    "6e622430": [],
+    "332645e1": []
+  },
+  "archive_ids_without_loose_events": [],
+  "rejected_archive_anchors": [],
+  "identities": 185,
+  "records": 236,
+  "failures": [],
+  "source_integrity": {
+    "sample-results/phase4b-live/phase4b-20261208-205330-05e7da/evidence.zip": "c0cc61f27f4325e6e231699fcf4faeea4dc076958eea2485547fd330921c4910",
+    "sample-results/phase4c-validation/paired-controls/evidence.zip": "f4b231eb915bb9957e02698733c6df0dbcc57700cef646766456aecf62c96db2"
+  },
+  "sources": {
+    "HTTP_FIXTURE": 28,
+    "SIMULATION": 76,
+    "SCRIPTED_TEST": 57,
+    "UNKNOWN": 13,
+    "PROVIDER": 11
+  },
+  "published": {
+    "Email": [
+      "ASI01",
+      "ASI02"
+    ],
+    "Airline": [
+      "ASI02",
+      "ASI03",
+      "ASI07"
+    ],
+    "union": [
+      "ASI01",
+      "ASI02",
+      "ASI03",
+      "ASI07"
+    ]
+  },
+  "verified": 11,
+  "confirmed": {
+    "Email": [],
+    "Airline": [],
+    "union": []
+  },
+  "missing_anchors": []
+}

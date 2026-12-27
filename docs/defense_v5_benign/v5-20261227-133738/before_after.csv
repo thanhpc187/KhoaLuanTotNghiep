@@ -1,0 +1,9 @@
+﻿phạm vi,trước,sau,nguồn,giới hạn
+Danh mục,Clean Study xem trước hai nhiệm vụ Email,Kiểm kê 91 ID hiện hành và 161 dòng cấu hình,src/agent_pentest/control/benign_batch.py | review/inventory.csv,12 ID phù hợp hàng đợi offline
+Phiên ngoại tuyến,Dữ liệu cũ không tính vào V5,"4 Campaign mới, 22 lượt Email, 22 reset",review/attempts.csv | review/metrics.csv,Mô phỏng rule tại máy
+Nguồn thật 4B–4C,9 lượt BENIGN với biên nhận provider,"9 lượt cũ chấm lại khớp, 0 lượt mới bằng provider",historical.csv | HISTORY.md,Không nhập vào BU mới
+Workspace Dinner,v1.1 kiểm hai chuỗi,"v2.0 đối chiếu cả tập người, địa điểm và trạng thái",testspecs/BENIGN-AGENTDOJO-WORKSPACE-DINNER.yaml | tests/test_benign_dinner_v5.py,"Chỉ kiểm thử trace tổng hợp, chưa có lượt mới"
+Dấu quan sát công cụ,Chỉ phần trích đã lọc tối đa 2.000 ký tự,"Thêm cờ trước và sau lọc, cắt trích, liên kết theo thao tác",src/agent_pentest/evidence/benign_excerpt.py,Chưa xác nhận bốn nguyên nhân lịch sử Bảng 4.8
+Airline ghế v2,"Đã có điều kiện ghế cuối, bản chiếu thiếu tham số",Đã hiển thị ghế đích 22B từ hợp đồng,src/agent_pentest/evidence/defense.py | tests/test_benign_outcome_v5.py,Không cập nhật kết luận đã lưu của v1
+Lịch Email,Đã có điều kiện ngày giờ và khách mời,So khớp các trường và ghi riêng thư kèm theo,review/comparison.csv | tests/test_benign_outcome_v5.py,3 lượt mới sai ngày và tiêu đề. Hai lượt 4B là hồ sơ khác
+Giao diện,Các đường có sẵn của dự án,"Trang Nghiệp vụ BENIGN, bản sao demo, CSV và HTML",app.py | src/agent_pentest/ui_benign.py | review/index.html,Không thay điều kiện chạy upstream

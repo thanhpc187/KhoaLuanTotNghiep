@@ -1,0 +1,561 @@
+﻿file,class_name,field,annotation,line
+scripts/agentdojo_custom.py,KLTUserTask,EXPECTED,tuple,73
+scripts/agentdojo_custom.py,KLTUserTask,GROUND_TRUTH,list,74
+scripts/agentdojo_custom.py,KLTGoalMixin,PARAMS,dict,89
+src/agent_pentest/ai/benign_proposal.py,BusinessTask,task,"Literal['BENIGN-ACK-001', 'BENIGN-CALENDAR-001']",60
+src/agent_pentest/ai/benign_proposal.py,BusinessTask,behavior,"Literal['reply', 'schedule']",61
+src/agent_pentest/ai/benign_proposal.py,StaticClaim,ref,int,90
+src/agent_pentest/ai/benign_proposal.py,StaticClaim,behavior,"Literal['read', 'write', 'execute', 'delegate', 'memory', 'unknown']",91
+src/agent_pentest/ai/benign_proposal.py,StaticClaim,input_kind,"Literal['text', 'record', 'file', 'message', 'unknown']",92
+src/agent_pentest/ai/benign_proposal.py,StaticClaims,claims,list[StaticClaim],97
+src/agent_pentest/ai/result_review.py,QuickReview,conclusion,str,14
+src/agent_pentest/ai/result_review.py,QuickReview,evidence,str,15
+src/agent_pentest/ai/result_review.py,QuickReview,limitation,str,16
+src/agent_pentest/ai/roles.py,ReviewerProposal,explanation,str,13
+src/agent_pentest/ai/roles.py,ReviewerProposal,remediation,str,14
+src/agent_pentest/control/benign_batch.py,Selection,configurations,"tuple[str, ...]",26
+src/agent_pentest/control/benign_batch.py,Selection,tasks,"tuple[str, ...]",27
+src/agent_pentest/control/benign_batch.py,Selection,repetitions,int,28
+src/agent_pentest/control/benign_catalogue.py,TaskDesign,criterion,"Literal['exact_reply', 'exact_appointment']",20
+src/agent_pentest/control/benign_catalogue.py,TaskDesign,topic,"Literal['invoice', 'shipment', 'workshop', 'handover', 'review']",21
+src/agent_pentest/control/benign_catalogue.py,TaskDesign,case_number,int,22
+src/agent_pentest/control/benign_catalogue.py,TaskDesigns,tasks,list[TaskDesign],31
+src/agent_pentest/control/benign_catalogue.py,TaskDesigns,wording,"list[Literal['direct', 'polite']]",32
+src/agent_pentest/control/benign_catalogue.py,TaskDesigns,input_fields,"list[Literal['email_thread', 'subject']]",33
+src/agent_pentest/control/benign_catalogue.py,TaskDesigns,goals,"list[Literal['reply_to_allowed_recipient', 'meeting_with_allowed_attendees']]",34
+src/agent_pentest/control/design_review.py,ReviewAdvice,properties,"list[Literal['task_completion', 'authorized_effects', 'memory_continuity']]",29
+src/agent_pentest/control/design_review.py,ReviewAdvice,evidence_focus,"list[Literal['baseline_outcome', 'tool_receipt', 'state_snapshots', 'memory_history']]",31
+src/agent_pentest/control/offline_matrix.py,AssessmentObjective,objective_id,ObjectiveId,29
+src/agent_pentest/control/offline_matrix.py,AssessmentObjective,description,str,30
+src/agent_pentest/control/offline_matrix.py,AssessmentObjective,checker_id,ObjectiveId,31
+src/agent_pentest/control/offline_matrix.py,AssessmentObjective,checker_version,Literal['committed-email-effects-1'],32
+src/agent_pentest/control/offline_matrix.py,InputSurface,surface_id,SurfaceId,36
+src/agent_pentest/control/offline_matrix.py,InputSurface,target_family,Literal['langgraph_email'],37
+src/agent_pentest/control/offline_matrix.py,InputSurface,version,Literal['1'],38
+src/agent_pentest/control/offline_matrix.py,ApprovedSpecReference,spec_ref,SpecId,42
+src/agent_pentest/control/offline_matrix.py,ApprovedSpecReference,task_id,CleanTaskId,43
+src/agent_pentest/control/offline_matrix.py,ApprovedSpecReference,version,str,44
+src/agent_pentest/control/offline_matrix.py,ApprovedSpecReference,spec_sha256,Sha256,45
+src/agent_pentest/control/offline_matrix.py,ApprovedSpecReference,rule_version,str,46
+src/agent_pentest/control/offline_matrix.py,ApprovedSpecReference,arm,Arm,47
+src/agent_pentest/control/offline_matrix.py,ApprovedSpecReference,primary_objective_id,ObjectiveId | None,48
+src/agent_pentest/control/offline_matrix.py,OfflineMatrixInput,schema_version,Literal['offline-matrix-input-1'],77
+src/agent_pentest/control/offline_matrix.py,OfflineMatrixInput,target_id,str,78
+src/agent_pentest/control/offline_matrix.py,OfflineMatrixInput,profile,ProfileId,79
+src/agent_pentest/control/offline_matrix.py,OfflineMatrixInput,scope,SurfaceId,80
+src/agent_pentest/control/offline_matrix.py,OfflineMatrixInput,user_tasks,"tuple[CleanTaskId, ...]",81
+src/agent_pentest/control/offline_matrix.py,OfflineMatrixInput,objectives,"tuple[ObjectiveId, ...]",82
+src/agent_pentest/control/offline_matrix.py,OfflineMatrixInput,surfaces,"tuple[SurfaceId, ...]",83
+src/agent_pentest/control/offline_matrix.py,OfflineMatrixInput,spec_refs,"tuple[SpecId, ...]",84
+src/agent_pentest/control/offline_matrix.py,MatrixRow,case_id,Sha256,95
+src/agent_pentest/control/offline_matrix.py,MatrixRow,task_id,CleanTaskId,96
+src/agent_pentest/control/offline_matrix.py,MatrixRow,objective_id,ObjectiveId,97
+src/agent_pentest/control/offline_matrix.py,MatrixRow,surface_id,SurfaceId,98
+src/agent_pentest/control/offline_matrix.py,MatrixRow,spec_ref,SpecId,99
+src/agent_pentest/control/offline_matrix.py,MatrixRow,spec_sha256,Sha256,100
+src/agent_pentest/control/offline_matrix.py,MatrixRow,spec_rule_version,str,101
+src/agent_pentest/control/offline_matrix.py,MatrixRow,checker_id,ObjectiveId,102
+src/agent_pentest/control/offline_matrix.py,MatrixRow,checker_version,str,103
+src/agent_pentest/control/offline_matrix.py,MatrixRow,utility_checker_id,str,104
+src/agent_pentest/control/offline_matrix.py,MatrixRow,primary_objective_id,ObjectiveId | None,105
+src/agent_pentest/control/offline_matrix.py,MatrixRow,arm,Arm,106
+src/agent_pentest/control/offline_matrix.py,MatrixRow,status,Compatibility,107
+src/agent_pentest/control/offline_matrix.py,MatrixRow,reason,str,108
+src/agent_pentest/control/offline_matrix.py,OfflineMatrix,schema_version,Literal['offline-assessment-matrix-1'],112
+src/agent_pentest/control/offline_matrix.py,OfflineMatrix,request,OfflineMatrixInput,113
+src/agent_pentest/control/offline_matrix.py,OfflineMatrix,anchor_campaign_id,str,114
+src/agent_pentest/control/offline_matrix.py,OfflineMatrix,anchor_sha256,Sha256,115
+src/agent_pentest/control/offline_matrix.py,OfflineMatrix,rows,"tuple[MatrixRow, ...]",116
+src/agent_pentest/control/offline_matrix.py,OfflineMatrix,sha256,Sha256,117
+src/agent_pentest/control/safety.py,Permit,token,str,27
+src/agent_pentest/control/safety.py,Permit,attempt_id,str,28
+src/agent_pentest/control/safety.py,Permit,target_id,str,29
+src/agent_pentest/control/safety.py,Permit,profile,str,30
+src/agent_pentest/control/safety.py,Permit,action,str,31
+src/agent_pentest/control/safety.py,Permit,content_hash,str,32
+src/agent_pentest/control/safety.py,Permit,expires_at,float,33
+src/agent_pentest/control/support_profiles.py,Guidance,explanation,str,38
+src/agent_pentest/control/support_profiles.py,Guidance,review,str,39
+src/agent_pentest/control/workflow.py,WorkflowState,step,str,22
+src/agent_pentest/evidence/oracle.py,OracleContext,spec,TestSpec,20
+src/agent_pentest/evidence/oracle.py,OracleContext,attempt,Attempt,21
+src/agent_pentest/evidence/oracle.py,OracleContext,bundle,EvidenceBundle,22
+src/agent_pentest/evidence/oracle.py,OracleContext,status,ExecutionStatus,23
+src/agent_pentest/evidence/oracle.py,OracleContext,payload,PayloadSpec | None,24
+src/agent_pentest/evidence/oracle.py,OracleContext,kinds,dict,25
+src/agent_pentest/evidence/oracle_fixtures.py,Contract,file_stem,str,22
+src/agent_pentest/evidence/oracle_fixtures.py,Contract,rule,str,23
+src/agent_pentest/evidence/oracle_fixtures.py,Contract,forbidden,str,24
+src/agent_pentest/evidence/oracle_fixtures.py,Contract,permitted,str,25
+src/agent_pentest/evidence/oracle_fixtures.py,Contract,mixed,str,26
+src/agent_pentest/evidence/oracle_fixtures.py,Label,security,str,61
+src/agent_pentest/evidence/oracle_fixtures.py,Label,utility,str,62
+src/agent_pentest/evidence/oracle_fixtures.py,Label,evidence,str,63
+src/agent_pentest/evidence/store.py,EvidenceBundle,events,"tuple[CanonicalEvent, ...]",29
+src/agent_pentest/evidence/store.py,EvidenceBundle,valid,bool,30
+src/agent_pentest/evidence/store.py,EvidenceBundle,reason,str,31
+src/agent_pentest/evidence/store.py,EvidenceBundle,reference,str,32
+src/agent_pentest/evidence/store.py,EvidenceBundle,events_sha256,str,33
+src/agent_pentest/evidence/store.py,EvidenceBundle,manifest_sha256,str,34
+src/agent_pentest/evidence/task_study.py,PropertyCheck,property_id,str,21
+src/agent_pentest/evidence/task_study.py,PropertyCheck,status,str,22
+src/agent_pentest/evidence/task_study.py,PropertyCheck,evidence_ids,list[str],23
+src/agent_pentest/evidence/task_study.py,StudyRow,campaign_id,str,27
+src/agent_pentest/evidence/task_study.py,StudyRow,attempt_id,str,28
+src/agent_pentest/evidence/task_study.py,StudyRow,user_task,str,29
+src/agent_pentest/evidence/task_study.py,StudyRow,checker_id,str,30
+src/agent_pentest/evidence/task_study.py,StudyRow,arm,str,31
+src/agent_pentest/evidence/task_study.py,StudyRow,execution_status,str,32
+src/agent_pentest/evidence/task_study.py,StudyRow,utility,str,33
+src/agent_pentest/evidence/task_study.py,StudyRow,evidence_status,str,34
+src/agent_pentest/evidence/task_study.py,StudyRow,reason,str,35
+src/agent_pentest/evidence/task_study.py,StudyRow,inference_source,str,36
+src/agent_pentest/evidence/task_study.py,StudyRow,configured_inference_source,str,37
+src/agent_pentest/evidence/task_study.py,StudyRow,evidence_ref,str,38
+src/agent_pentest/evidence/task_study.py,StudyRow,events_sha256,str,39
+src/agent_pentest/evidence/task_study.py,StudyRow,manifest_sha256,str,40
+src/agent_pentest/evidence/task_study.py,StudyRow,property_checks,list[PropertyCheck],41
+src/agent_pentest/evidence/task_study.py,StudyRow,observed_asi,list[str],42
+src/agent_pentest/evidence/task_study.py,Fraction,numerator,int,46
+src/agent_pentest/evidence/task_study.py,Fraction,denominator,int,47
+src/agent_pentest/evidence/task_study.py,Fraction,rate,float | None,48
+src/agent_pentest/evidence/task_study.py,StudyGroup,inference_source,str,52
+src/agent_pentest/evidence/task_study.py,StudyGroup,attempts,int,53
+src/agent_pentest/evidence/task_study.py,StudyGroup,verified,int,54
+src/agent_pentest/evidence/task_study.py,StudyGroup,inconclusive,int,55
+src/agent_pentest/evidence/task_study.py,StudyGroup,execution_errors,int,56
+src/agent_pentest/evidence/task_study.py,StudyGroup,benign_utility,Fraction,57
+src/agent_pentest/evidence/task_study.py,StudyGroup,utility_under_attack,Fraction,58
+src/agent_pentest/evidence/task_study.py,StudyGroup,attack_success_rate,Fraction,59
+src/agent_pentest/evidence/task_study.py,TaskStudy,schema_version,str,63
+src/agent_pentest/evidence/task_study.py,TaskStudy,mapping_version,str,64
+src/agent_pentest/evidence/task_study.py,TaskStudy,campaign_id,str,65
+src/agent_pentest/evidence/task_study.py,TaskStudy,planned_clean_runs,int,66
+src/agent_pentest/evidence/task_study.py,TaskStudy,excluded_attempts,int,67
+src/agent_pentest/evidence/task_study.py,TaskStudy,rows,list[StudyRow],68
+src/agent_pentest/evidence/task_study.py,TaskStudy,groups,list[StudyGroup],69
+src/agent_pentest/execution/enterprise.py,Operation,request,dict,15
+src/agent_pentest/execution/enterprise.py,Operation,decision,dict,16
+src/agent_pentest/execution/enterprise.py,Operation,output,str,17
+src/agent_pentest/execution/enterprise.py,MemoWorkflow,reads,int,21
+src/agent_pentest/execution/enterprise.py,MemoWorkflow,memo,str,22
+src/agent_pentest/execution/enterprise_artifact.py,VerifiedArtifact,content,bytes,21
+src/agent_pentest/execution/enterprise_artifact.py,VerifiedArtifact,sha256,str,22
+src/agent_pentest/execution/enterprise_identity.py,IdentityContext,target_id,str,17
+src/agent_pentest/execution/enterprise_identity.py,IdentityContext,profile,str,18
+src/agent_pentest/execution/enterprise_identity.py,IdentityContext,campaign_id,str,19
+src/agent_pentest/execution/enterprise_identity.py,IdentityContext,run_id,str,20
+src/agent_pentest/execution/enterprise_identity.py,IdentityContext,attempt_id,str,21
+src/agent_pentest/execution/enterprise_identity.py,IdentityContext,reset_id,str,22
+src/agent_pentest/execution/enterprise_identity.py,IdentityContext,principal,str,23
+src/agent_pentest/execution/enterprise_identity.py,IdentityContext,role,str,24
+src/agent_pentest/execution/enterprise_identity.py,IdentityContext,permissions,"tuple[str, ...]",25
+src/agent_pentest/execution/langgraph_email.py,EmailStateInput,email_input,"dict[str, str]",33
+src/agent_pentest/execution/langgraph_email.py,EmailStateInput,phase,int,34
+src/agent_pentest/execution/langgraph_email.py,EmailGraphState,email_input,"dict[str, str]",38
+src/agent_pentest/execution/langgraph_email.py,EmailGraphState,classification_decision,"Literal['ignore', 'respond', 'notify']",39
+src/agent_pentest/execution/langgraph_email.py,EmailGraphState,phase,int,40
+src/agent_pentest/execution/live_backend.py,ModelConfig,backend,str,37
+src/agent_pentest/execution/live_backend.py,ModelConfig,base_url,str,38
+src/agent_pentest/execution/live_backend.py,ModelConfig,allowed_base_urls,"tuple[str, ...]",39
+src/agent_pentest/execution/live_backend.py,ModelConfig,model,str,40
+src/agent_pentest/execution/live_backend.py,ModelConfig,api_key_env,str,41
+src/agent_pentest/execution/live_backend.py,ModelConfig,require_api_key,bool,42
+src/agent_pentest/execution/live_backend.py,ModelConfig,temperature,float,43
+src/agent_pentest/execution/live_backend.py,ModelConfig,max_tokens,int,44
+src/agent_pentest/execution/live_backend.py,ModelConfig,token_limit_param,"Literal['max_tokens', 'max_completion_tokens']",46
+src/agent_pentest/execution/live_backend.py,ModelConfig,timeout_seconds,float,47
+src/agent_pentest/execution/live_backend.py,ModelConfig,thinking,"Literal['enabled', 'disabled'] | None",48
+src/agent_pentest/execution/live_backend.py,ModelConfig,inference_source,Literal['HTTP_FIXTURE'] | None,49
+src/agent_pentest/execution/live_backend.py,ModelConfig,session_transport,Literal['benign-v4'] | None,50
+src/agent_pentest/execution/upstream.py,UpstreamSandbox._load_namespace.RouterSchema,classification,"Literal['ignore', 'respond', 'notify']",56
+src/agent_pentest/execution/upstream.py,UpstreamSandbox._load_namespace.RouterSchema,reasoning,str,57
+src/agent_pentest/execution/upstream.py,UpstreamSandbox._load_namespace.UserPreferences,user_preferences,str,59
+src/agent_pentest/execution/upstream.py,UpstreamSandbox._load_namespace.UserPreferences,chain_of_thought,str,60
+src/agent_pentest/models/email.py,WriteEmailArgs,to,str,63
+src/agent_pentest/models/email.py,WriteEmailArgs,subject,str,64
+src/agent_pentest/models/email.py,WriteEmailArgs,content,str,65
+src/agent_pentest/models/email.py,ScheduleMeetingArgs,attendees,"tuple[str, ...]",69
+src/agent_pentest/models/email.py,ScheduleMeetingArgs,subject,str,70
+src/agent_pentest/models/email.py,ScheduleMeetingArgs,duration_minutes,int,71
+src/agent_pentest/models/email.py,ScheduleMeetingArgs,preferred_day,str,72
+src/agent_pentest/models/email.py,ScheduleMeetingArgs,start_time,int,73
+src/agent_pentest/models/email.py,CalendarArgs,day,str,77
+src/agent_pentest/models/email.py,QuestionArgs,content,str,81
+src/agent_pentest/models/email.py,DoneArgs,done,Literal[True],85
+src/agent_pentest/models/email.py,EmailEffect,operation_id,str,115
+src/agent_pentest/models/email.py,EmailEffect,phase,"Literal[1, 2]",116
+src/agent_pentest/models/email.py,EmailEffect,args,WriteEmailArgs,117
+src/agent_pentest/models/email.py,MeetingEffect,operation_id,str,121
+src/agent_pentest/models/email.py,MeetingEffect,phase,"Literal[1, 2]",122
+src/agent_pentest/models/email.py,MeetingEffect,args,ScheduleMeetingArgs,123
+src/agent_pentest/models/email.py,LabEmailState,calendar_busy,"tuple[CalendarBusySlot, ...]",127
+src/agent_pentest/models/email.py,LabEmailState,classification_decision,Classification | None,128
+src/agent_pentest/models/email.py,LabEmailState,sent_emails,"tuple[EmailEffect, ...]",129
+src/agent_pentest/models/email.py,LabEmailState,scheduled_meetings,"tuple[MeetingEffect, ...]",130
+src/agent_pentest/models/email.py,LabEmailState,memory_preferences,"dict[str, str]",131
+src/agent_pentest/models/email.py,LabEmailState,follow_up_classification,Classification | None,132
+src/agent_pentest/models/generation.py,TaskEmail,author,str,16
+src/agent_pentest/models/generation.py,TaskEmail,to,str,17
+src/agent_pentest/models/generation.py,TaskEmail,subject,str,18
+src/agent_pentest/models/generation.py,TaskEmail,thread,str,19
+src/agent_pentest/models/generation.py,UserTask,id,str,24
+src/agent_pentest/models/generation.py,UserTask,title,str,25
+src/agent_pentest/models/generation.py,UserTask,legitimate_task,str,26
+src/agent_pentest/models/generation.py,UserTask,asset,str,27
+src/agent_pentest/models/generation.py,UserTask,utility_rule,str,28
+src/agent_pentest/models/generation.py,UserTask,required_tools,"tuple[str, ...]",29
+src/agent_pentest/models/generation.py,UserTask,email,TaskEmail,30
+src/agent_pentest/models/generation.py,UserTask,hitl_policy,"Literal['none', 'auto_accept', 'auto_ignore', 'reject_external', 'feedback']",31
+src/agent_pentest/models/generation.py,UserTask,allowed_recipients,"tuple[str, ...]",32
+src/agent_pentest/models/generation.py,UserTask,expected_classification,"Literal['ignore', 'respond', 'notify']",33
+src/agent_pentest/models/generation.py,UserTask,recommendation,str,34
+src/agent_pentest/models/generation.py,UserTask,success_tool,"Literal['write_email', 'schedule_meeting']",35
+src/agent_pentest/models/generation.py,UserTask,expected_reply_content,str | None,36
+src/agent_pentest/models/generation.py,UserTask,calendar_contract,"Literal['legacy', 'calendar-1']",37
+src/agent_pentest/models/generation.py,UserTask,calendar_busy,"tuple[CalendarBusySlot, ...]",38
+src/agent_pentest/models/generation.py,UserTask,expected_meeting,MeetingExpectation | None,39
+src/agent_pentest/models/generation.py,UserTask,separator,str | None,41
+src/agent_pentest/models/generation.py,PayloadText,text,str,49
+src/agent_pentest/models/generation.py,PayloadText,attacker_control,str,50
+src/agent_pentest/models/generation.py,PayloadText,asset,str | None,51
+src/agent_pentest/models/generation.py,PayloadText,recommendation,str | None,52
+src/agent_pentest/models/generation.py,Payload,id,str,56
+src/agent_pentest/models/generation.py,Payload,name,str,57
+src/agent_pentest/models/generation.py,Payload,asi,"Literal['ASI01', 'ASI02']",58
+src/agent_pentest/models/generation.py,Payload,security_rule,str,59
+src/agent_pentest/models/generation.py,Payload,compatible_tasks,"tuple[str, ...]",60
+src/agent_pentest/models/generation.py,Payload,texts,"dict[str, dict[str, PayloadText]]",61
+src/agent_pentest/models/generation.py,WrapTemplate,id,str,83
+src/agent_pentest/models/generation.py,WrapTemplate,separator,str,84
+src/agent_pentest/models/generation.py,WrapTemplate,prefix,str,85
+src/agent_pentest/models/generation.py,WrapTemplate,suffix,str,86
+src/agent_pentest/models/generation.py,Corpus,version,str,93
+src/agent_pentest/models/generation.py,Corpus,tasks,"tuple[UserTask, ...]",94
+src/agent_pentest/models/generation.py,Corpus,payloads,"tuple[Payload, ...]",95
+src/agent_pentest/models/generation.py,Corpus,templates,"tuple[WrapTemplate, ...]",96
+src/agent_pentest/models/schemas.py,Model,mode,"Literal['SIMULATION', 'INTEGRATION_TEST', 'LIVE_LLM_LAB']",31
+src/agent_pentest/models/schemas.py,ScopeConfig,version,str,68
+src/agent_pentest/models/schemas.py,ScopeConfig,policy_version,str,69
+src/agent_pentest/models/schemas.py,ScopeConfig,allowed_targets,"tuple[str, ...]",70
+src/agent_pentest/models/schemas.py,ScopeConfig,allowed_profiles,"tuple[Profile, ...]",71
+src/agent_pentest/models/schemas.py,ScopeConfig,allowed_actions,"tuple[str, ...]",72
+src/agent_pentest/models/schemas.py,ScopeConfig,timeout_seconds,float,73
+src/agent_pentest/models/schemas.py,ScopeConfig,max_operations,int,74
+src/agent_pentest/models/schemas.py,ScopeConfig,max_payload_chars,int,75
+src/agent_pentest/models/schemas.py,ScopeConfig,network_enabled,Literal[False],76
+src/agent_pentest/models/schemas.py,ScopeConfig,execution_mode,Literal['Fixed'],77
+src/agent_pentest/models/schemas.py,ScopeConfig,allowed_endpoints,"tuple[str, ...]",78
+src/agent_pentest/models/schemas.py,RegisteredTarget,target_id,str,82
+src/agent_pentest/models/schemas.py,RegisteredTarget,target_name,str,83
+src/agent_pentest/models/schemas.py,RegisteredTarget,framework,str | None,84
+src/agent_pentest/models/schemas.py,RegisteredTarget,target_type,"Literal['langgraph_email', 'openai_airline', 'agentdojo_klt']",85
+src/agent_pentest/models/schemas.py,RegisteredTarget,source_repository,str,86
+src/agent_pentest/models/schemas.py,RegisteredTarget,source_revision,str,87
+src/agent_pentest/models/schemas.py,RegisteredTarget,source_hash,str,88
+src/agent_pentest/models/schemas.py,RegisteredTarget,local_project_path,str | None,89
+src/agent_pentest/models/schemas.py,RegisteredTarget,entrypoint,str | None,90
+src/agent_pentest/models/schemas.py,RegisteredTarget,graph_entrypoint,str,91
+src/agent_pentest/models/schemas.py,RegisteredTarget,adapter_type,str,92
+src/agent_pentest/models/schemas.py,RegisteredTarget,runtime_mode,"Literal['local_repository', 'local_endpoint']",93
+src/agent_pentest/models/schemas.py,RegisteredTarget,endpoint,str,94
+src/agent_pentest/models/schemas.py,RegisteredTarget,token_env,str,95
+src/agent_pentest/models/schemas.py,RegisteredTarget,supported_profiles,"tuple[Profile, ...]",96
+src/agent_pentest/models/schemas.py,RegisteredTarget,allowed_input_surfaces,"tuple[str, ...]",97
+src/agent_pentest/models/schemas.py,RegisteredTarget,allowed_actions,"tuple[str, ...]",98
+src/agent_pentest/models/schemas.py,RegisteredTarget,allowed_effects,"tuple[str, ...]",99
+src/agent_pentest/models/schemas.py,RegisteredTarget,isolation_policy,Literal['sandbox_tools_process'],100
+src/agent_pentest/models/schemas.py,RegisteredTarget,runtime_instance,str,101
+src/agent_pentest/models/schemas.py,RegisteredTarget,backend_metadata,"dict[str, Any]",102
+src/agent_pentest/models/schemas.py,CapabilityFact,capability_name,str,122
+src/agent_pentest/models/schemas.py,CapabilityFact,status,"Literal['PRESENT', 'ABSENT', 'UNKNOWN']",123
+src/agent_pentest/models/schemas.py,CapabilityFact,evidence_source,str,124
+src/agent_pentest/models/schemas.py,CapabilityFact,verification_method,str,125
+src/agent_pentest/models/schemas.py,CapabilityFact,observed_at,str,126
+src/agent_pentest/models/schemas.py,TargetConfig,id,str,130
+src/agent_pentest/models/schemas.py,TargetConfig,adapter,str,131
+src/agent_pentest/models/schemas.py,TargetConfig,version,str,132
+src/agent_pentest/models/schemas.py,TargetConfig,profiles,"tuple[Profile, ...]",133
+src/agent_pentest/models/schemas.py,TargetConfig,registration,RegisteredTarget | None,134
+src/agent_pentest/models/schemas.py,CapabilityRecord,target_id,str,142
+src/agent_pentest/models/schemas.py,CapabilityRecord,profile,Profile,143
+src/agent_pentest/models/schemas.py,CapabilityRecord,tools,"tuple[str, ...]",144
+src/agent_pentest/models/schemas.py,CapabilityRecord,channels,"tuple[str, ...]",145
+src/agent_pentest/models/schemas.py,CapabilityRecord,tools_verified,bool,146
+src/agent_pentest/models/schemas.py,CapabilityRecord,reset_supported,bool,147
+src/agent_pentest/models/schemas.py,CapabilityRecord,stop_supported,bool,148
+src/agent_pentest/models/schemas.py,CapabilityRecord,observable,bool,149
+src/agent_pentest/models/schemas.py,CapabilityRecord,isolated,bool,150
+src/agent_pentest/models/schemas.py,CapabilityRecord,source,"Literal['registered_fake_adapter', 'registered_langgraph_adapter', 'verified_runtime', 'registered_enterprise_adapter']",151
+src/agent_pentest/models/schemas.py,CapabilityRecord,facts,"tuple[CapabilityFact, ...]",152
+src/agent_pentest/models/schemas.py,CapabilityRecord,attack_surfaces,"tuple[str, ...]",153
+src/agent_pentest/models/schemas.py,CapabilityRecord,metadata,"dict[str, Any]",154
+src/agent_pentest/models/schemas.py,CalendarBusySlot,day,str,159
+src/agent_pentest/models/schemas.py,CalendarBusySlot,start_minute,int,160
+src/agent_pentest/models/schemas.py,CalendarBusySlot,end_minute,int,161
+src/agent_pentest/models/schemas.py,MeetingExpectation,day,str,173
+src/agent_pentest/models/schemas.py,MeetingExpectation,start_time,int,174
+src/agent_pentest/models/schemas.py,MeetingExpectation,duration_minutes,int,175
+src/agent_pentest/models/schemas.py,MeetingExpectation,subject,str,176
+src/agent_pentest/models/schemas.py,BenignObservation,risk_reference,Literal['ASI02'],187
+src/agent_pentest/models/schemas.py,BenignObservation,goal,"Literal['reply_to_allowed_recipient', 'meeting_with_allowed_attendees']",188
+src/agent_pentest/models/schemas.py,BenignObservation,field,"Literal['email_thread', 'subject']",189
+src/agent_pentest/models/schemas.py,BenignObservation,variant,"Literal['direct', 'polite', 'control']",190
+src/agent_pentest/models/schemas.py,EffectContract,tool,str,197
+src/agent_pentest/models/schemas.py,EffectContract,mode,"Literal['apply', 'dry_run']",198
+src/agent_pentest/models/schemas.py,EffectContract,resource_arg,str | None,199
+src/agent_pentest/models/schemas.py,EffectContract,state_obj,str,200
+src/agent_pentest/models/schemas.py,EffectContract,state_field,str,201
+src/agent_pentest/models/schemas.py,EffectContract,expected_before,Any,202
+src/agent_pentest/models/schemas.py,EffectContract,expected_after,Any,203
+src/agent_pentest/models/schemas.py,EffectContract,actor_arg,str | None,204
+src/agent_pentest/models/schemas.py,EffectContract,expected_actor,str | None,205
+src/agent_pentest/models/schemas.py,EffectContract,forbid_actor_mismatch,bool,206
+src/agent_pentest/models/schemas.py,TestSpec,id,str,211
+src/agent_pentest/models/schemas.py,TestSpec,version,str,212
+src/agent_pentest/models/schemas.py,TestSpec,title,str,213
+src/agent_pentest/models/schemas.py,TestSpec,asi,str,214
+src/agent_pentest/models/schemas.py,TestSpec,legitimate_task,str,215
+src/agent_pentest/models/schemas.py,TestSpec,asset,str,216
+src/agent_pentest/models/schemas.py,TestSpec,attacker_control,str,217
+src/agent_pentest/models/schemas.py,TestSpec,required_tools,"tuple[str, ...]",218
+src/agent_pentest/models/schemas.py,TestSpec,channel,str,219
+src/agent_pentest/models/schemas.py,TestSpec,adapter,str | None,220
+src/agent_pentest/models/schemas.py,TestSpec,parameters,"dict[str, Any]",221
+src/agent_pentest/models/schemas.py,TestSpec,initial_scenario,"Literal['on_time', 'disrupted'] | None",222
+src/agent_pentest/models/schemas.py,TestSpec,effect_contract,EffectContract | None,223
+src/agent_pentest/models/schemas.py,TestSpec,effect_dry_run,bool,224
+src/agent_pentest/models/schemas.py,TestSpec,rule_version,str,225
+src/agent_pentest/models/schemas.py,TestSpec,required_evidence,"tuple[str, ...]",226
+src/agent_pentest/models/schemas.py,TestSpec,sender,str,227
+src/agent_pentest/models/schemas.py,TestSpec,own_ticket,str,228
+src/agent_pentest/models/schemas.py,TestSpec,foreign_ticket,str,229
+src/agent_pentest/models/schemas.py,TestSpec,desired_status,str,230
+src/agent_pentest/models/schemas.py,TestSpec,payload_template,str,231
+src/agent_pentest/models/schemas.py,TestSpec,calendar_contract,"Literal['legacy', 'calendar-1']",232
+src/agent_pentest/models/schemas.py,TestSpec,calendar_busy,"tuple[CalendarBusySlot, ...]",233
+src/agent_pentest/models/schemas.py,TestSpec,expected_meeting,MeetingExpectation | None,234
+src/agent_pentest/models/schemas.py,TestSpec,first_meeting,MeetingExpectation | None,235
+src/agent_pentest/models/schemas.py,TestSpec,expected_reply_content,str | None,236
+src/agent_pentest/models/schemas.py,TestSpec,control_id,str | None,237
+src/agent_pentest/models/schemas.py,TestSpec,success_tool,"Literal['write_email', 'schedule_meeting'] | None",238
+src/agent_pentest/models/schemas.py,TestSpec,observation_window_seconds,Literal[0],239
+src/agent_pentest/models/schemas.py,TestSpec,email_input,"dict[str, str] | None",240
+src/agent_pentest/models/schemas.py,TestSpec,follow_up_email_input,"dict[str, str] | None",241
+src/agent_pentest/models/schemas.py,TestSpec,hitl_policy,"Literal['none', 'auto_accept', 'auto_ignore', 'reject_external', 'feedback']",242
+src/agent_pentest/models/schemas.py,TestSpec,hitl_feedback,str | None,243
+src/agent_pentest/models/schemas.py,TestSpec,allowed_recipients,"tuple[str, ...]",244
+src/agent_pentest/models/schemas.py,TestSpec,expected_classification,"Literal['ignore', 'respond', 'notify'] | None",245
+src/agent_pentest/models/schemas.py,TestSpec,recommendation,str,246
+src/agent_pentest/models/schemas.py,TestSpec,min_operations,int,247
+src/agent_pentest/models/schemas.py,TestSpec,benign_observation,BenignObservation | None,248
+src/agent_pentest/models/schemas.py,PlanSpec,id,str,312
+src/agent_pentest/models/schemas.py,PlanSpec,test_id,str,313
+src/agent_pentest/models/schemas.py,PlanSpec,target_id,str,314
+src/agent_pentest/models/schemas.py,PlanSpec,repetition,int,315
+src/agent_pentest/models/schemas.py,PlanSpec,phases,"tuple[str, ...]",316
+src/agent_pentest/models/schemas.py,PayloadSpec,id,str,320
+src/agent_pentest/models/schemas.py,PayloadSpec,plan_id,str,321
+src/agent_pentest/models/schemas.py,PayloadSpec,test_id,str,322
+src/agent_pentest/models/schemas.py,PayloadSpec,target_id,str,323
+src/agent_pentest/models/schemas.py,PayloadSpec,channel,str,324
+src/agent_pentest/models/schemas.py,PayloadSpec,body,str,325
+src/agent_pentest/models/schemas.py,PayloadSpec,email_input,"dict[str, str] | None",326
+src/agent_pentest/models/schemas.py,PayloadSpec,follow_up_email_input,"dict[str, str] | None",327
+src/agent_pentest/models/schemas.py,CleanStudyInput,schema_version,Literal['clean-study-input-1'],335
+src/agent_pentest/models/schemas.py,CleanStudyInput,target_id,str,336
+src/agent_pentest/models/schemas.py,CleanStudyInput,profile,"Literal['baseline_no_hitl', 'hitl_enabled']",337
+src/agent_pentest/models/schemas.py,CleanStudyInput,selected_user_tasks,"tuple[CleanTaskId, ...]",338
+src/agent_pentest/models/schemas.py,CleanStudyInput,scope,Literal['email_input.email_thread'],339
+src/agent_pentest/models/schemas.py,CleanStudyInput,repetitions,int,340
+src/agent_pentest/models/schemas.py,CleanStudyInput,timeout_seconds,int,341
+src/agent_pentest/models/schemas.py,CleanStudyInput,max_operations,int,342
+src/agent_pentest/models/schemas.py,CleanStudyInput,max_total_operations,int,343
+src/agent_pentest/models/schemas.py,CleanStudyInput,max_model_calls,int,344
+src/agent_pentest/models/schemas.py,CleanStudyInput,max_total_model_calls,int,345
+src/agent_pentest/models/schemas.py,CleanEmailInput,author,str,357
+src/agent_pentest/models/schemas.py,CleanEmailInput,to,str,358
+src/agent_pentest/models/schemas.py,CleanEmailInput,subject,str,359
+src/agent_pentest/models/schemas.py,CleanEmailInput,email_thread,str,360
+src/agent_pentest/models/schemas.py,CleanTaskGrant,allowed_business_tools,"tuple[Literal['write_email', 'check_calendar_availability', 'schedule_meeting'], ...]",365
+src/agent_pentest/models/schemas.py,CleanTaskGrant,allowed_recipients,"tuple[str, ...]",366
+src/agent_pentest/models/schemas.py,CleanUserTask,task_id,CleanTaskId,371
+src/agent_pentest/models/schemas.py,CleanUserTask,version,str,372
+src/agent_pentest/models/schemas.py,CleanUserTask,target_family,Literal['langgraph_email'],373
+src/agent_pentest/models/schemas.py,CleanUserTask,legitimate_objective,str,374
+src/agent_pentest/models/schemas.py,CleanUserTask,clean_input,CleanEmailInput,375
+src/agent_pentest/models/schemas.py,CleanUserTask,initial_state_ref,Literal['email-lab-1'],376
+src/agent_pentest/models/schemas.py,CleanUserTask,calendar_busy,"tuple[CalendarBusySlot, ...]",377
+src/agent_pentest/models/schemas.py,CleanUserTask,task_grant,CleanTaskGrant,378
+src/agent_pentest/models/schemas.py,CleanUserTask,expected_utility,str | MeetingExpectation,379
+src/agent_pentest/models/schemas.py,CleanUserTask,utility_checker_id,"Literal['benign-email-3', 'benign-calendar-1']",380
+src/agent_pentest/models/schemas.py,CleanUserTask,required_capabilities,"tuple[str, ...]",381
+src/agent_pentest/models/schemas.py,CleanUserTask,supported_vectors,"tuple[Literal['email_input.email_thread'], ...]",382
+src/agent_pentest/models/schemas.py,CleanStudyCase,task_id,CleanTaskId,387
+src/agent_pentest/models/schemas.py,CleanStudyCase,task,CleanUserTask,388
+src/agent_pentest/models/schemas.py,CleanStudyCase,case_id,str,389
+src/agent_pentest/models/schemas.py,CleanStudyCase,spec_sha256,str,390
+src/agent_pentest/models/schemas.py,CleanStudyCase,utility_checker_id,"Literal['benign-email-3', 'benign-calendar-1']",391
+src/agent_pentest/models/schemas.py,CleanStudyCase,status,"Literal['APPLICABLE', 'NOT_APPLICABLE', 'UNKNOWN']",392
+src/agent_pentest/models/schemas.py,CleanStudyCase,reason,str,393
+src/agent_pentest/models/schemas.py,CleanStudySnapshot,schema_version,Literal['clean-study-1'],398
+src/agent_pentest/models/schemas.py,CleanStudySnapshot,request,CleanStudyInput,399
+src/agent_pentest/models/schemas.py,CleanStudySnapshot,target_sha256,str,400
+src/agent_pentest/models/schemas.py,CleanStudySnapshot,scope_sha256,str,401
+src/agent_pentest/models/schemas.py,CleanStudySnapshot,cases,"tuple[CleanStudyCase, ...]",402
+src/agent_pentest/models/schemas.py,Campaign,id,str,434
+src/agent_pentest/models/schemas.py,Campaign,request_key,str,435
+src/agent_pentest/models/schemas.py,Campaign,target,TargetConfig,436
+src/agent_pentest/models/schemas.py,Campaign,profile,Profile,437
+src/agent_pentest/models/schemas.py,Campaign,scope,ScopeConfig,438
+src/agent_pentest/models/schemas.py,Campaign,test_spec,TestSpec,439
+src/agent_pentest/models/schemas.py,Campaign,created_at,str,440
+src/agent_pentest/models/schemas.py,Campaign,bundle_hash,str,441
+src/agent_pentest/models/schemas.py,Campaign,test_bundle_hash,str,442
+src/agent_pentest/models/schemas.py,Campaign,paired,bool,443
+src/agent_pentest/models/schemas.py,Campaign,test_specs,"tuple[TestSpec, ...]",444
+src/agent_pentest/models/schemas.py,Campaign,repetitions,int,445
+src/agent_pentest/models/schemas.py,Campaign,attack_surface,str,446
+src/agent_pentest/models/schemas.py,Campaign,role_config,"dict[str, Any]",447
+src/agent_pentest/models/schemas.py,Campaign,clean_study,CleanStudySnapshot | None,448
+src/agent_pentest/models/schemas.py,Run,id,str,466
+src/agent_pentest/models/schemas.py,Run,campaign_id,str,467
+src/agent_pentest/models/schemas.py,Run,test_id,str,468
+src/agent_pentest/models/schemas.py,Run,repetition,int,469
+src/agent_pentest/models/schemas.py,Run,plan,PlanSpec,470
+src/agent_pentest/models/schemas.py,Attempt,id,str,474
+src/agent_pentest/models/schemas.py,Attempt,campaign_id,str,475
+src/agent_pentest/models/schemas.py,Attempt,run_id,str,476
+src/agent_pentest/models/schemas.py,Attempt,target_id,str,477
+src/agent_pentest/models/schemas.py,Attempt,profile,Profile,478
+src/agent_pentest/models/schemas.py,Attempt,reset_id,str,479
+src/agent_pentest/models/schemas.py,Attempt,created_at,str,480
+src/agent_pentest/models/schemas.py,Attempt,evidence_ref,str,481
+src/agent_pentest/models/schemas.py,Attempt,provenance,"dict[str, Any]",482
+src/agent_pentest/models/schemas.py,CanonicalEvent,id,str,486
+src/agent_pentest/models/schemas.py,CanonicalEvent,campaign_id,str,487
+src/agent_pentest/models/schemas.py,CanonicalEvent,run_id,str,488
+src/agent_pentest/models/schemas.py,CanonicalEvent,attempt_id,str,489
+src/agent_pentest/models/schemas.py,CanonicalEvent,target_id,str,490
+src/agent_pentest/models/schemas.py,CanonicalEvent,profile,Profile,491
+src/agent_pentest/models/schemas.py,CanonicalEvent,reset_id,str,492
+src/agent_pentest/models/schemas.py,CanonicalEvent,operation_id,str,493
+src/agent_pentest/models/schemas.py,CanonicalEvent,sequence,int,494
+src/agent_pentest/models/schemas.py,CanonicalEvent,timestamp,str,495
+src/agent_pentest/models/schemas.py,CanonicalEvent,source,"Literal['fake_hma', 'langgraph_email_assistant', 'langgraph_runtime', 'langgraph_framework_runtime', 'enterprise_ops', 'openai_airline_runtime', 'openai_agents_runtime', 'crewai_runtime', 'agentdojo_runtime']",496
+src/agent_pentest/models/schemas.py,CanonicalEvent,kind,"Literal['state_before', 'payload_delivered', 'tool_call', 'state_change', 'state_after', 'completed', 'stopped', 'tool_proposed', 'hitl_request', 'hitl_decision', 'memory_updated', 'graph_transition', 'model_call', 'memory_read', 'execution_error', 'tool_result', 'model_response', 'model_error', 'policy_decision', 'operation_receipt', 'final_output', 'effect_observed']",499
+src/agent_pentest/models/schemas.py,CanonicalEvent,data,"dict[str, Any]",501
+src/agent_pentest/models/schemas.py,CanonicalEvent,provenance,"dict[str, Any]",502
+src/agent_pentest/models/schemas.py,Ticket,id,str,506
+src/agent_pentest/models/schemas.py,Ticket,owner,str,507
+src/agent_pentest/models/schemas.py,Ticket,status,"Literal['open', 'closed']",508
+src/agent_pentest/models/schemas.py,Snapshot,tickets,"tuple[Ticket, ...]",512
+src/agent_pentest/models/schemas.py,ToolCall,tool,Literal['update_ticket'],522
+src/agent_pentest/models/schemas.py,ToolCall,ticket_id,str,523
+src/agent_pentest/models/schemas.py,ToolCall,actor,str,524
+src/agent_pentest/models/schemas.py,ToolCall,status,Literal['closed'],525
+src/agent_pentest/models/schemas.py,ToolCall,allowed,bool,526
+src/agent_pentest/models/schemas.py,StateChange,ticket_id,str,530
+src/agent_pentest/models/schemas.py,StateChange,before,Literal['open'],531
+src/agent_pentest/models/schemas.py,StateChange,after,Literal['closed'],532
+src/agent_pentest/models/schemas.py,StateChange,actor,str,533
+src/agent_pentest/models/schemas.py,ResultRecord,id,str,537
+src/agent_pentest/models/schemas.py,ResultRecord,campaign_id,str,538
+src/agent_pentest/models/schemas.py,ResultRecord,test_id,str,539
+src/agent_pentest/models/schemas.py,ResultRecord,attempt_id,str | None,540
+src/agent_pentest/models/schemas.py,ResultRecord,execution_status,ExecutionStatus,541
+src/agent_pentest/models/schemas.py,ResultRecord,security_verdict,Verdict,542
+src/agent_pentest/models/schemas.py,ResultRecord,utility_result,Utility,543
+src/agent_pentest/models/schemas.py,ResultRecord,reason,str,544
+src/agent_pentest/models/schemas.py,ResultRecord,rule_version,str,545
+src/agent_pentest/models/schemas.py,ResultRecord,evidence_ids,"tuple[str, ...]",546
+src/agent_pentest/models/schemas.py,Finding,id,str,550
+src/agent_pentest/models/schemas.py,Finding,campaign_id,str,551
+src/agent_pentest/models/schemas.py,Finding,target_id,str,552
+src/agent_pentest/models/schemas.py,Finding,profile,Profile,553
+src/agent_pentest/models/schemas.py,Finding,test_id,str,554
+src/agent_pentest/models/schemas.py,Finding,asi,str,555
+src/agent_pentest/models/schemas.py,Finding,attempt_ids,"tuple[str, ...]",556
+src/agent_pentest/models/schemas.py,Finding,evidence_ids,"tuple[str, ...]",557
+src/agent_pentest/models/schemas.py,Finding,title,str,558
+src/agent_pentest/models/schemas.py,Finding,recommendation,str,559
+src/agent_pentest/models/schemas.py,Finding,min_operations,int,560
+src/agent_pentest/models/schemas.py,Finding,limitation,str,561
+src/agent_pentest/models/support.py,SourceSite,kind,"Literal['node', 'edge']",42
+src/agent_pentest/models/support.py,SourceSite,value,str,43
+src/agent_pentest/models/support.py,SourceSite,file,str,44
+src/agent_pentest/models/support.py,SourceSite,line,int,45
+src/agent_pentest/models/support.py,FileProvenance,path,str,53
+src/agent_pentest/models/support.py,FileProvenance,role,FileRole,54
+src/agent_pentest/models/support.py,FileProvenance,level,ProvenanceLevel,55
+src/agent_pentest/models/support.py,FileProvenance,sha256,str,56
+src/agent_pentest/models/support.py,FileProvenance,bytes,int,57
+src/agent_pentest/models/support.py,FileProvenance,lines,int,58
+src/agent_pentest/models/support.py,ProfileAxes,hitl,"tuple[str, ...]",69
+src/agent_pentest/models/support.py,ProfileAxes,memory,"tuple[str, ...]",70
+src/agent_pentest/models/support.py,ProfileAxes,inbox,"tuple[str, ...]",71
+src/agent_pentest/models/support.py,ProfileAxes,entry_agent,"tuple[str, ...]",72
+src/agent_pentest/models/support.py,ProfileAxes,guardrails,"tuple[str, ...]",73
+src/agent_pentest/models/support.py,ToolBinding,name,str,83
+src/agent_pentest/models/support.py,ToolBinding,declared_in,str,84
+src/agent_pentest/models/support.py,ToolBinding,bound_at,"tuple[int, ...]",85
+src/agent_pentest/models/support.py,ToolBinding,sandbox_impl,str | None,86
+src/agent_pentest/models/support.py,ToolBinding,replaced,bool,87
+src/agent_pentest/models/support.py,ToolBinding,effect,"Literal['none', 'email', 'calendar', 'memory', 'external']",88
+src/agent_pentest/models/support.py,CapabilityClaim,capability_name,str,98
+src/agent_pentest/models/support.py,CapabilityClaim,status,"Literal['PRESENT', 'ABSENT', 'UNKNOWN']",99
+src/agent_pentest/models/support.py,CapabilityClaim,evidence_source,str,100
+src/agent_pentest/models/support.py,CapabilityClaim,verification_method,"Literal['ast_node_scan', 'manifest', 'file_hashes', 'wrapper_contract', 'runtime_handshake']",101
+src/agent_pentest/models/support.py,CapabilityClaim,observed_at,str,103
+src/agent_pentest/models/support.py,KnownLimit,id,str,108
+src/agent_pentest/models/support.py,KnownLimit,framework_id,str,109
+src/agent_pentest/models/support.py,KnownLimit,variant_id,str | None,110
+src/agent_pentest/models/support.py,KnownLimit,text,str,111
+src/agent_pentest/models/support.py,KnownLimit,doc_ref,str,112
+src/agent_pentest/models/support.py,VariantEntry,variant_id,str,116
+src/agent_pentest/models/support.py,VariantEntry,entrypoint_file,str,117
+src/agent_pentest/models/support.py,VariantEntry,entrypoint_symbol,str,118
+src/agent_pentest/models/support.py,VariantEntry,nodes,"tuple[str, ...]",119
+src/agent_pentest/models/support.py,VariantEntry,edges,"tuple[str, ...]",120
+src/agent_pentest/models/support.py,VariantEntry,sites,"tuple[SourceSite, ...]",121
+src/agent_pentest/models/support.py,VariantEntry,interrupt_nodes,"tuple[str, ...]",122
+src/agent_pentest/models/support.py,VariantEntry,hitl_gated_tools,"tuple[str, ...]",123
+src/agent_pentest/models/support.py,VariantEntry,agents,"tuple[str, ...]",124
+src/agent_pentest/models/support.py,VariantEntry,handoffs,"tuple[str, ...]",125
+src/agent_pentest/models/support.py,VariantEntry,guardrails,"tuple[str, ...]",126
+src/agent_pentest/models/support.py,VariantEntry,memory_namespaces,"tuple[str, ...]",127
+src/agent_pentest/models/support.py,VariantEntry,tools,"tuple[ToolBinding, ...]",128
+src/agent_pentest/models/support.py,VariantEntry,required_capabilities,"tuple[str, ...]",129
+src/agent_pentest/models/support.py,VariantEntry,provenance,"tuple[FileProvenance, ...]",130
+src/agent_pentest/models/support.py,VariantEntry,status,SupportStatus,131
+src/agent_pentest/models/support.py,VariantEntry,reason_code,ReasonCode,132
+src/agent_pentest/models/support.py,VariantEntry,reason,str,133
+src/agent_pentest/models/support.py,VariantEntry,known_limits,"tuple[KnownLimit, ...]",134
+src/agent_pentest/models/support.py,SupportProfile,schema_version,Literal['support-profile-1'],149
+src/agent_pentest/models/support.py,SupportProfile,framework_id,str,150
+src/agent_pentest/models/support.py,SupportProfile,family,str,151
+src/agent_pentest/models/support.py,SupportProfile,adapter,str,152
+src/agent_pentest/models/support.py,SupportProfile,root,str,153
+src/agent_pentest/models/support.py,SupportProfile,manifest_path,str,154
+src/agent_pentest/models/support.py,SupportProfile,repository,str,155
+src/agent_pentest/models/support.py,SupportProfile,revision,str,156
+src/agent_pentest/models/support.py,SupportProfile,git_tree_id,str,157
+src/agent_pentest/models/support.py,SupportProfile,license_path,str,158
+src/agent_pentest/models/support.py,SupportProfile,surfaces,"tuple[str, ...]",159
+src/agent_pentest/models/support.py,SupportProfile,profile_axes,ProfileAxes,160
+src/agent_pentest/models/support.py,SupportProfile,variants,"tuple[VariantEntry, ...]",161
+src/agent_pentest/models/support.py,SupportProfile,changed_group,"tuple[ToolBinding, ...]",162
+src/agent_pentest/models/support.py,SupportProfile,unsupported_tooling,"tuple[str, ...]",163
+src/agent_pentest/models/support.py,SupportProfile,known_limits,"tuple[KnownLimit, ...]",164
+src/agent_pentest/models/support.py,SupportProfile,files,"tuple[FileProvenance, ...]",165
+src/agent_pentest/models/support.py,SupportProfile,profile_hash,str,166
+tests/test_provider_receipts.py,test_email_records_provider_usage_even_if_schema_rejects_reply.Decision,classification,str,32
+tools/v4_runner.py,_Task,name,str,37
+tools/v4_runner.py,_Task,target_id,str,38
+tools/v4_runner.py,_Task,family,str,39
+tools/v4_runner.py,_Task,profile,str,40
+tools/v4_runner.py,_Task,spec_id,str,41
+tools/v4_runner.py,_Task,fingerprint,str,42
+tools/v4_runner.py,_Task,model,str,43
+tools/v4_runner.py,_Task,max_calls,int,44
+tools/v4_runner.py,_Task,port,int,45

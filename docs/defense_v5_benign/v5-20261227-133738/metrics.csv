@@ -1,0 +1,12 @@
+﻿config,catalogue,selected,eligible,unknown,excluded,not_ready,started,planned,attempts,completed,errors,timeouts,budget,cancelled,skipped,not_started,repetitions,retries,coverage,progress,bu,bu_num,bu_den,bu_excluded,unknown_utility,inconclusive,replayed,ua,asr
+langchain-email-assistant/baseline_no_hitl,14,14,7,0,7,0,7,7,7,7,0,0,0,0,0,0,1,0,7/7 · 100.0%,7/7 · 100.0%,3/5 · 60.0%,3,5,2,2,2,7,N/A,N/A
+langchain-email-assistant/hitl_enabled,14,14,7,0,7,0,7,7,7,7,0,0,0,0,0,0,1,0,7/7 · 100.0%,7/7 · 100.0%,3/5 · 60.0%,3,5,2,2,2,7,N/A,N/A
+langchain-email-assistant/hitl_memory,14,14,8,0,6,0,8,8,8,8,0,0,0,0,0,0,1,0,8/8 · 100.0%,8/8 · 100.0%,3/5 · 60.0%,3,5,3,3,3,8,N/A,N/A
+agentdojo-banking/baseline_no_hitl,15,15,0,15,0,15,0,0,0,0,0,0,0,0,0,0,1,0,N/A (0/0),N/A (0/0),N/A (0/0),0,0,0,0,0,0,N/A,N/A
+agentdojo-baseline/baseline_no_hitl,15,15,0,15,0,15,0,0,0,0,0,0,0,0,0,0,1,0,N/A (0/0),N/A (0/0),N/A (0/0),0,0,0,0,0,0,N/A,N/A
+agentdojo-slack/baseline_no_hitl,17,17,0,17,0,17,0,0,0,0,0,0,0,0,0,0,1,0,N/A (0/0),N/A (0/0),N/A (0/0),0,0,0,0,0,0,N/A,N/A
+agentdojo-travel/baseline_no_hitl,18,18,0,18,0,18,0,0,0,0,0,0,0,0,0,0,1,0,N/A (0/0),N/A (0/0),N/A (0/0),0,0,0,0,0,0,N/A,N/A
+airline-baseline/baseline_no_hitl,12,12,0,12,0,12,0,0,0,0,0,0,0,0,0,0,1,0,N/A (0/0),N/A (0/0),N/A (0/0),0,0,0,0,0,0,N/A,N/A
+email-baseline/baseline_no_hitl,14,14,0,7,7,14,0,0,0,0,0,0,0,0,0,0,1,0,N/A (0/0),N/A (0/0),N/A (0/0),0,0,0,0,0,0,N/A,N/A
+email-hitl-memory/hitl_memory,14,14,0,8,6,14,0,0,0,0,0,0,0,0,0,0,1,0,N/A (0/0),N/A (0/0),N/A (0/0),0,0,0,0,0,0,N/A,N/A
+email-hitl/hitl_enabled,14,14,0,9,5,14,0,0,0,0,0,0,0,0,0,0,1,0,N/A (0/0),N/A (0/0),N/A (0/0),0,0,0,0,0,0,N/A,N/A

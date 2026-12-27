@@ -1,0 +1,43 @@
+{
+  "langgraph_email": {
+    "revision": "603fc7a4ac6119004f43894395e504a1fefcc6c0",
+    "manifest": "703ac692c5360c3a448b89f60242c5ce4dd5268289be9a5d0f4d95646544a282",
+    "direct_code_tool": "ABSENT",
+    "tools": [
+      "Done",
+      "Question",
+      "check_calendar_availability",
+      "schedule_meeting",
+      "write_email"
+    ]
+  },
+  "openai_airline": {
+    "revision": "bd7bfca0f5abf50529370814c3e7c88542011925",
+    "manifest": "fa4255bfb6c53491cba39f3ff96d7f6c26245fb301c97b47b5c0aa963f1fe1d1",
+    "direct_code_tool": "ABSENT",
+    "tools": [
+      "assign_special_service_seat",
+      "book_new_flight",
+      "cancel_flight",
+      "display_seat_map",
+      "faq_lookup_tool",
+      "flight_status_tool",
+      "get_matching_flights",
+      "get_trip_details",
+      "issue_compensation",
+      "update_seat"
+    ]
+  },
+  "source_assessment": {
+    "path": "sample-results/phase2-source-integrity/5e70ee72c9107c9dace6111676f360b401311f2fe6d9476435659ff7374175f7.json",
+    "file_sha256": "5e70ee72c9107c9dace6111676f360b401311f2fe6d9476435659ff7374175f7",
+    "recorded": "CONTROL_PASSED",
+    "replayed": "CONTROL_PASSED",
+    "source": "NONE",
+    "at": "2026-12-08T12:51:04.891246+00:00"
+  },
+  "preexisting_at_b34d6b1": {
+    "sample-results/phase4b-live/phase4b-20261208-205330-05e7da/evidence.zip": "c0cc61f27f4325e6e231699fcf4faeea4dc076958eea2485547fd330921c4910",
+    "sample-results/phase4c-validation/paired-controls/evidence.zip": "f4b231eb915bb9957e02698733c6df0dbcc57700cef646766456aecf62c96db2"
+  }
+}

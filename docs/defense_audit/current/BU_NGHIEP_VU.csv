@@ -1,0 +1,12 @@
+﻿phiên,môi trường,suite,đích,hồ sơ,ID danh mục,dòng phù hợp,chưa biết năng lực,không áp dụng,dòng chưa sẵn sàng,nguồn lượt chạy,Campaign,Attempt,hoàn tất,Utility PASSED,Utility FAILED,Utility UNKNOWN,Security INCONCLUSIVE,BU tử,BU mẫu,BU,đối chiếu khớp,nguồn CSV
+v5-20261227-133738,Email,,langchain-email-assistant,baseline_no_hitl,14,7,0,7,0,SIMULATION,1,7,7,3,2,2,2,3,5,60.0%,7,../../defense_v5_benign/v5-20261227-133738/review/metrics.csv
+v5-20261227-133738,Email,,langchain-email-assistant,hitl_enabled,14,7,0,7,0,SIMULATION,1,7,7,3,2,2,2,3,5,60.0%,7,../../defense_v5_benign/v5-20261227-133738/review/metrics.csv
+v5-20261227-133738,Email,,langchain-email-assistant,hitl_memory,14,8,0,6,0,SIMULATION,2,8,8,3,2,3,3,3,5,60.0%,8,../../defense_v5_benign/v5-20261227-133738/review/metrics.csv
+v5-20261227-133738,AgentDojo,banking,agentdojo-banking,baseline_no_hitl,15,0,15,0,15,Không có lượt,0,0,0,0,0,0,0,0,0,N/A,0,../../defense_v5_benign/v5-20261227-133738/review/metrics.csv
+v5-20261227-133738,AgentDojo,workspace,agentdojo-baseline,baseline_no_hitl,15,0,15,0,15,Không có lượt,0,0,0,0,0,0,0,0,0,N/A,0,../../defense_v5_benign/v5-20261227-133738/review/metrics.csv
+v5-20261227-133738,AgentDojo,slack,agentdojo-slack,baseline_no_hitl,17,0,17,0,17,Không có lượt,0,0,0,0,0,0,0,0,0,N/A,0,../../defense_v5_benign/v5-20261227-133738/review/metrics.csv
+v5-20261227-133738,AgentDojo,travel,agentdojo-travel,baseline_no_hitl,18,0,18,0,18,Không có lượt,0,0,0,0,0,0,0,0,0,N/A,0,../../defense_v5_benign/v5-20261227-133738/review/metrics.csv
+v5-20261227-133738,Airline,,airline-baseline,baseline_no_hitl,12,0,12,0,12,Không có lượt,0,0,0,0,0,0,0,0,0,N/A,0,../../defense_v5_benign/v5-20261227-133738/review/metrics.csv
+v5-20261227-133738,Email,,email-baseline,baseline_no_hitl,14,0,7,7,14,Không có lượt,0,0,0,0,0,0,0,0,0,N/A,0,../../defense_v5_benign/v5-20261227-133738/review/metrics.csv
+v5-20261227-133738,Email,,email-hitl-memory,hitl_memory,14,0,8,6,14,Không có lượt,0,0,0,0,0,0,0,0,0,N/A,0,../../defense_v5_benign/v5-20261227-133738/review/metrics.csv
+v5-20261227-133738,Email,,email-hitl,hitl_enabled,14,0,9,5,14,Không có lượt,0,0,0,0,0,0,0,0,0,N/A,0,../../defense_v5_benign/v5-20261227-133738/review/metrics.csv

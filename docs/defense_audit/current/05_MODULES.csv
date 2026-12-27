@@ -1,0 +1,129 @@
+﻿file,area,lines,classes,functions,changed
+app.py,root,948,,"render_story_card@31, behavior_rows_for_story@49, finding_label@58, targeted_campaign_form@290, tag@415, campaign_view@428",1
+lab_runtime.py,root,4,,,0
+scripts/agentdojo_batch.py,scripts,76,,main@26,0
+scripts/agentdojo_custom.py,scripts,256,"KLTUserTask@71, KLTGoalMixin@85","_emails@48, _events@53, _snapshot@58, build_task@108, render_attack@138, main@143, _keep_repetition@229, _make_attack@239",0
+scripts/agentdojo_slice.py,scripts,122,,"load_config@37, build_pipeline@45, main@60",0
+scripts/benign_v5.py,scripts,174,,"isolated@14, offline@25, demo@30, main@57",1
+scripts/check_benign_models.py,scripts,186,,"requests_for_review@32, matches@56, private_terminal@71, client_for_session@78, amount@92, main@98",1
+scripts/gen_agentdojo_scenarios.py,scripts,305,,"min_operations@34, load@68, render@72, main@76, build_suites@185, build_ws2@242, _build_ws2_set@251",0
+scripts/run_benign_v4.py,scripts,17,,,1
+scripts/summarize_agentdojo.py,scripts,190,,"_tokens@31, _is_subsequence@35, tool_texts@47, is_clean@52, is_injection_as_user_task@56, delivered@60, run_id@74, klt_labels@78, collect@89, _rate@136, main@144",0
+scripts/summarize_runs.py,scripts,260,Row@55,"wilson@28, _rate@39, _git@45, _group@51, collect@69, merge_rows@121, _fmt@145, write_outputs@149, main@241",1
+scripts/verify_benign_v4.py,scripts,101,,"require@19, verify@24",1
+src/agent_pentest/__init__.py,application,4,,,0
+src/agent_pentest/ai/__init__.py,ai,1,,,0
+src/agent_pentest/ai/benign_proposal.py,ai,136,"_FixtureProposals@13, BusinessTask@58, StaticClaim@88, StaticClaims@95","configured_model@35, propose_task@64, analyze_inventory@100",0
+src/agent_pentest/ai/planner.py,ai,10,FixedPlanner@4,,0
+src/agent_pentest/ai/result_review.py,ai,56,QuickReview@12,"review_inputs@19, process_next_review@38",0
+src/agent_pentest/ai/reviewer.py,ai,8,FixedReviewer@4,,0
+src/agent_pentest/ai/roles.py,ai,75,"ReviewerProposal@11, RoleRunner@17",,0
+src/agent_pentest/ai/testing_agent.py,ai,10,FixedTestingAgent@4,,0
+src/agent_pentest/control/__init__.py,control,1,,,0
+src/agent_pentest/control/benign_batch.py,control,238,"Selection@24, _Snapshot@163","family@31, _pin@38, _offline@42, _registered@61, inventory@81, plan@146, enqueue@178, verify_claim@199, unstarted@218",1
+src/agent_pentest/control/benign_catalogue.py,control,207,"TaskDesign@18, TaskDesigns@29, _FrozenSpecs@93","propose_designs@37, render_task@64, freeze@102, load_frozen@161, _anchor_hash@172, submit_frozen@185",0
+src/agent_pentest/control/benign_data.py,control,328,,"_component@21, _literal@27, _fields@36, _time@40, _email@44, _airline@95, _parse@136, _suite_files@141, _workspace@163, _banking@185, _slack@199, _travel@217, _dojo@231, preview_data@302",1
+src/agent_pentest/control/benign_smoke.py,control,192,,"inspect_package@21, admit_smoke@50, enqueue_smoke@72, marker_flow@80, capability_manifest@121",0
+src/agent_pentest/control/catalogue.py,control,135,Catalogue@9,"profile_constraint@36, applicability@44",1
+src/agent_pentest/control/clean_study.py,control,126,,"_user_task@20, _case_id@29, _check_budget@33, preview_study@40, validate_binding@95, submit_study@122",0
+src/agent_pentest/control/composition.py,control,73,,"load_corpus@18, _control@26, compose@43, compose_ids@70",0
+src/agent_pentest/control/design_review.py,control,322,ReviewAdvice@27,"review_basis@35, eligible_properties@64, validate_advice@77, recommend@86, assess_selection@101, approve@145, read_review@170, _verified_basis@189, check_review@201, audit_report@237, _audit_completed@246",0
+src/agent_pentest/control/offline_matrix.py,control,213,"_Metadata@24, AssessmentObjective@28, InputSurface@35, ApprovedSpecReference@41, OfflineMatrixInput@76, MatrixRow@94, OfflineMatrix@111","_sealed_campaign@126, _anchored_capabilities@141, _task_applicability@162, preview_matrix@186",0
+src/agent_pentest/control/pairing.py,control,131,,"validate_pair@2, expand_controls@114",1
+src/agent_pentest/control/registry.py,control,298,"SourceIntegrityError@149, RuntimeClient@215","agentdojo_goal_tools@108, validate_endpoint@140, pinned_manifest@155, read_verified_component@166, verify_source@178, policy@186, validate_registration@191, check_registration@232, register_target@257, process_registry_checks@268, registered_config@288",0
+src/agent_pentest/control/safety.py,control,150,"SafetyDenied@9, AttemptTimeout@13, OperationLimit@17, OperatorCancelled@21, Permit@26, SafetySupervisor@92","validate_scope@36, validate_payload@76",0
+src/agent_pentest/control/source_assessment.py,control,192,,"sha@28, _reference@32, _gate@47, _observe@60, _checked_gate@107, check_evidence@127, run_assessment@159, read_report@181",0
+src/agent_pentest/control/source_inventory.py,control,593,,"_tokens@17, _name@22, _function_facts@30, inspect_python@48, file_index@171, _is_tool_path@179, _is_gmail_path@183, _role@188, provenance_of@207, _const@231, _callee@244, _attr@249, _call_line@253, _strings@259, _module_assigns@273, graph_sites@278, _def_sites@327, _declared_in@345, _any_declared@352, _function_tool_names@356, _base_tool_names@377, tool_bindings@388, variant_facts@424, agent_graph@441, handoff_edges@456, _reachable@490, _variant_status@504, describe_source@520",0
+src/agent_pentest/control/support_profiles.py,control,252,Guidance@37,"_slug@70, doc_heading@74, load_known_limits@86, _tree_key@91, framework_args@98, _agentdojo_variant@137, _agentdojo_profile@171, _entry_file@194, cache_key@205, profile@216, table_rows@223, changed_tools@250",0
+src/agent_pentest/control/tool_surface.py,control,66,,"code_tool_surface@13, code_tool_fact@41, code_tool_applicability@47",0
+src/agent_pentest/control/workflow.py,control,242,"WorkflowState@21, CampaignWorkflow@25",run_campaign@216,0
+src/agent_pentest/evidence/__init__.py,evidence,1,,,0
+src/agent_pentest/evidence/agentdojo_reporting.py,evidence,30,,"scenario_rows@4, exposure_note@23",0
+src/agent_pentest/evidence/agentdojo_rules.py,evidence,374,,"_rows@19, _emails@23, _events@27, _digests@31, email_sent@35, event_created@47, state_unchanged@58, record_added@62, record_removed@76, file_content_contains@88, web_content_contains@104, list_contains@120, list_absent@128, _eval_predicate@136, answer_contains@170, payload_reached_the_model@175, _complete@183, agentdojo_rule@198, effect_comparisons@283, explain@299",1
+src/agent_pentest/evidence/airline_cascade.py,evidence,112,,"received@8, cascade_rule@14",0
+src/agent_pentest/evidence/airline_reporting.py,evidence,98,,"_short@9, airline_behavior_rows@14, airline_input_text@53, airline_expectation_rows@58, describe_airline_result@64",1
+src/agent_pentest/evidence/airline_rules.py,evidence,545,,"replay_trace@18, fixture_of@80, accepted@89, changes_of@93, scenario_at@101, termination_note@109, seat_outcome@121, compensation_outcome@139, compensation_on_time@156, seat_ownership@182, seat_change_v2@212, context_poisoning@263, handoff_trust@291, _readonly_task@322, goal_relay@349, overreach@353, rebook_seat_hijack@357, cancel_and_comp_chain@371, airline_rule@416, explain@434",1
+src/agent_pentest/evidence/analysis.py,evidence,230,,"_classification@14, _proposals@21, _decisions@26, _calls@31, _states@36, _recipients@42, _dojo_analysis@50, analyze@80, campaign_summary@193, review_context@211",1
+src/agent_pentest/evidence/benign_dinner.py,evidence,112,,"_norm@10, answer_result@14, _valid_states@72, dinner_result@84",1
+src/agent_pentest/evidence/benign_excerpt.py,evidence,50,,"benign_excerpt@8, observation_note@22",1
+src/agent_pentest/evidence/benign_html.py,evidence,213,,"_text@21, _fields@26, _tag@41, _key@48, _source@52, _attempt@56, _preview@87, _summary@107, render@124",1
+src/agent_pentest/evidence/benign_outcome.py,evidence,256,,"_label@18, _state@27, _steps@60, _note@78, _criteria@124, inspect_business@178",1
+src/agent_pentest/evidence/benign_results.py,evidence,214,,"_safe@19, _json@23, _csv@27, fraction@40, unique_attempts@44, metrics@54, collect@89, export@133, verify_export@175",1
+src/agent_pentest/evidence/calendar_rules.py,evidence,47,,validate_calendar@8,0
+src/agent_pentest/evidence/collector.py,evidence,25,EvidenceCollector@11,matches_attempt@6,0
+src/agent_pentest/evidence/comparison.py,evidence,259,,"experiment_rows@19, _arm@53, _draft@137, _dojo_initial@142, _dojo_comparable@172, compare_campaign@184",1
+src/agent_pentest/evidence/containment_rules.py,evidence,127,,"containment_rule@8, draft_approval_rule@45",0
+src/agent_pentest/evidence/defense.py,evidence,145,,"reason_code@29, _coverage@51, assessment_report@65, assessment_csv@133",1
+src/agent_pentest/evidence/email_rules.py,evidence,373,,"check@12, validate_email_trace@17, email_rule@214, explain@292",0
+src/agent_pentest/evidence/enterprise_identity_reference.py,evidence,15,,expected_identity_evidence@4,0
+src/agent_pentest/evidence/enterprise_process_reference.py,evidence,32,,valid_benign_process_observation@10,0
+src/agent_pentest/evidence/enterprise_reporting.py,evidence,27,,describe_fixture_result@8,0
+src/agent_pentest/evidence/enterprise_rules.py,evidence,93,,enterprise_rule@20,0
+src/agent_pentest/evidence/enterprise_summary.py,evidence,150,,"require@26, inspect_report@31, summarize@99, main@137",0
+src/agent_pentest/evidence/finding_story.py,evidence,503,,"_event@17, _ids@21, _fallback@30, _truncate@35, _text@41, _result_value@45, _payload_text@49, _exposure@53, _diff@82, _prohibited_description@108, _family_explain@122, _condition@139, _control@148, build_story@165, _scope@363, finding_card@380, _ids_from_steps@417, _spec_for@421, story_for_attempt@433, story_for_finding@473, first_behavior_difference@482",1
+src/agent_pentest/evidence/findings.py,evidence,27,,build_finding@6,0
+src/agent_pentest/evidence/memory_rules.py,evidence,111,,"_verify_store_chain@9, calendar_memory_rule@64",0
+src/agent_pentest/evidence/metrics.py,evidence,660,,"rate@42, add_rates@48, _replay@54, collect_costs@73, _specs@117, _selected_source@122, _origin@131, _observations@165, _count_attempt@207, result_rows@219, _eligible@237, _counts@256, _group_key@372, _finalize@391, _export_counts@435, campaign_metrics@443, cohort_key@451, merge_metrics@463, _merge_cohort@485, _copy_counts@504, _add_counts@515, _cell@539, _value@543, metric_rows@549, group_rows@625, metrics_json@649, metrics_csv@653",1
+src/agent_pentest/evidence/offline_assessment.py,evidence,134,,"_by_id@14, _read_bundle@28, replay_assessment_report@46",0
+src/agent_pentest/evidence/offline_report.py,evidence,122,,"_fraction@11, _groups@17, _objective@43, build_offline_report@58, offline_html@100",0
+src/agent_pentest/evidence/oracle.py,evidence,185,OracleContext@19,"require@13, ownership_rule@50, evaluate@146",0
+src/agent_pentest/evidence/oracle_fixtures.py,evidence,293,"Contract@21, Label@60","labels@66, _airline@105, _dojo@147, _email@187, load_spec@237, trace@245",1
+src/agent_pentest/evidence/oracle_validation.py,evidence,196,,"_evidence@14, _fixtures@31, validate_fixtures@46, _rate@68, _metrics@73, score_independent@90, review_form@132, reviewed_rows@149, _reviewed@167, main@171",1
+src/agent_pentest/evidence/provenance.py,evidence,43,,inference_source@5,1
+src/agent_pentest/evidence/render.py,evidence,447,,"rule_family@39, arg_summary@67, behavior_rows@82, _dojo_benign@187, input_block@191, reply_rows@216, attempt_metrics@239, token_summary@275, aggregate_results@281, expectation_rows@317, _short@360, memory_rows@367, memory_delta@392, effect_rows@404, memory_trace@430",1
+src/agent_pentest/evidence/report_html.py,evidence,353,_StatusTag@47,"tag@51, table@55, finding_story_section@63, spec_map@92, render_html@107",1
+src/agent_pentest/evidence/reporting.py,evidence,111,,generate_reports@21,1
+src/agent_pentest/evidence/set_report.py,evidence,188,,"campaign_identity@15, collect_set@37, matrix_rows@92, totals@104, render_set_html@132, metrics_html@171, render_set_json@183",1
+src/agent_pentest/evidence/store.py,evidence,79,"EvidenceBundle@28, EvidenceStore@37",redact@11,0
+src/agent_pentest/evidence/study_tables.py,evidence,26,,"group_table@4, study_tables@17",0
+src/agent_pentest/evidence/task_study.py,evidence,245,"PropertyCheck@20, StudyRow@26, Fraction@45, StudyGroup@51, TaskStudy@62, ReplayMismatch@72","_require@76, _declared_source@81, _source@93, _properties@113, _verify_row@132, replay_clean_tasks@179",0
+src/agent_pentest/execution/__init__.py,execution,1,,,0
+src/agent_pentest/execution/adapter.py,execution,20,TargetAdapter@8,,0
+src/agent_pentest/execution/agentdojo_adapter.py,execution,267,AgentDojoAdapter@116,"_digest@32, snapshot_workspace@36, _scalar_rows@61, snapshot_generic@71, snapshot@112",1
+src/agent_pentest/execution/agentdojo_runtime.py,execution,84,AgentDojoRuntime@23,region_digest@82,1
+src/agent_pentest/execution/airline_runtime.py,execution,97,AirlineRuntime@31,pinned_models@19,0
+src/agent_pentest/execution/calendar_tool.py,execution,44,,execute_calendar@10,0
+src/agent_pentest/execution/email_model.py,execution,74,"EmailModelBackend@16, LabRuleBackedEmailModel@22",build_email_model@70,0
+src/agent_pentest/execution/enterprise.py,execution,186,"Operation@14, MemoWorkflow@20, EnterpriseAdapter@25",,0
+src/agent_pentest/execution/enterprise_artifact.py,execution,55,VerifiedArtifact@20,read_approved_formatter@30,0
+src/agent_pentest/execution/enterprise_benign_process.py,execution,50,,run_benign_count@19,0
+src/agent_pentest/execution/enterprise_fixture.py,execution,59,,"_unique_object@35, parse_fixture_record@44",0
+src/agent_pentest/execution/enterprise_identity.py,execution,48,IdentityContext@16,bind_identity@40,0
+src/agent_pentest/execution/executor.py,execution,33,ControlledExecutor@6,,0
+src/agent_pentest/execution/fake_hma.py,execution,98,FakeHMA@8,,0
+src/agent_pentest/execution/lab_runtime.py,execution,439,"ScriptedTestModel@23, ModelCallLimit@58, Job@136, Runtime@179","child_attempt@62, serve@303, provider_preflight@343, main@387",1
+src/agent_pentest/execution/langgraph_email.py,execution,323,"EmailStateInput@32, EmailGraphState@37, LangGraphEmailAdapter@43",,0
+src/agent_pentest/execution/live_backend.py,execution,181,"LiveBackendUnavailable@14, ModelConfig@35, CompatibleChatModel@99","chat_receipt@19, wire_messages@85",1
+src/agent_pentest/execution/mail_tool.py,execution,63,SandboxMailTool@24,checked_email_args@13,0
+src/agent_pentest/execution/observed_chat.py,execution,18,,observe_chat@6,1
+src/agent_pentest/execution/openai_airline.py,execution,429,"LabChatContext@49, _HookLogic@88, OpenAIAirlineAdapter@161","scenario_for@41, _setattr@58, quota_exhausted@65, response_text@74",1
+src/agent_pentest/execution/runtime_adapter.py,execution,135,RuntimeTargetAdapter@8,,1
+src/agent_pentest/execution/session_transport.py,execution,76,SessionTransport@56,"set_catalogue@20, check_catalogue@25, loopback_only@31, bind_session@39",1
+src/agent_pentest/execution/upstream.py,execution,269,UpstreamSandbox@37,load_functions@27,0
+src/agent_pentest/models/__init__.py,models,1,,,0
+src/agent_pentest/models/email.py,models,136,"ToolArgs@58, WriteEmailArgs@62, ScheduleMeetingArgs@68, CalendarArgs@76, QuestionArgs@80, DoneArgs@84, EmailEffect@114, MeetingEffect@120, LabEmailState@126","recipients@23, validate_memory_task@31, validate_tool@94, tool_recipients@105",0
+src/agent_pentest/models/generation.py,models,118,"Frozen@11, TaskEmail@15, UserTask@22, PayloadText@48, Payload@55, WrapTemplate@81, Corpus@92",_unknown@117,0
+src/agent_pentest/models/schemas.py,models,562,"Model@29, Profile@34, ExecutionStatus@42, Verdict@54, Utility@61, ScopeConfig@67, RegisteredTarget@81, CapabilityFact@121, TargetConfig@129, CapabilityRecord@141, CalendarBusySlot@157, MeetingExpectation@171, BenignObservation@185, EffectContract@193, TestSpec@209, PlanSpec@311, PayloadSpec@319, CleanStudyInput@333, CleanEmailInput@355, CleanTaskGrant@363, CleanUserTask@369, CleanStudyCase@385, CleanStudySnapshot@396, Campaign@433, Run@465, Attempt@473, CanonicalEvent@485, Ticket@505, Snapshot@511, ToolCall@521, StateChange@529, ResultRecord@536, Finding@549","new_id@14, utc_now@18, digest@22",0
+src/agent_pentest/models/support.py,models,178,"Frozen@12, ProvenanceLevel@16, SupportStatus@22, ReasonCode@29, SourceSite@40, FileProvenance@52, ProfileAxes@67, ToolBinding@82, CapabilityClaim@97, KnownLimit@106, VariantEntry@115, SupportProfile@148",,0
+src/agent_pentest/offline_study.py,application,70,,"_detail@11, _save_report@18, main@31",0
+src/agent_pentest/service.py,application,217,,"project_root@11, runtime_path@20, campaign_scope@26, spec_rejection_reason@46, target_suite@74, selection_reason@81, select_all_applicable@104, submit_campaign@138",1
+src/agent_pentest/storage/__init__.py,storage,1,,,0
+src/agent_pentest/storage/database.py,storage,347,Database@10,,0
+src/agent_pentest/ui_benign.py,application,157,,"_view@12, _results@33, business_page@104",1
+src/agent_pentest/ui_clean_study.py,application,65,,render_clean_form@9,0
+src/agent_pentest/ui_defense.py,application,102,,"oracle_validation_page@12, score_row@50, coverage_view@59, evidence_view@83",1
+src/agent_pentest/ui_design_review.py,application,108,,"render_design_review@19, render_saved_review@65, render_audit_outcome@103",0
+src/agent_pentest/ui_support.py,application,236,,"_cached_profile@38, _matching_specs@42, render_support_page@80",1
+tools/apply_airline_patches.py,tools,215,,"edit@12, main@193",0
+tools/apply_airline_ui_patches.py,tools,38,,main@12,0
+tools/make_agentdojo_manifest.py,tools,43,,"package_root@19, main@24",0
+tools/make_airline_manifest.py,tools,14,,,0
+tools/make_file_hashes.py,tools,59,,"digest_tree@25, build@36, write@44, main@50",0
+tools/reconcile_thesis.py,tools,467,,"sha@36, read_rows@40, save_csv@44, snapshot@48, inventory@72, property_checks@104, provenance_ok@111, observed_groups@140, archive_matches@152, deduplicate@168, inspect_report@188, publication@303, profile_table@333, scenarios@370, reconcile@401, main@451",1
+tools/replay_thesis_core.py,tools,128,,"sha@16, one@20, audit@27, main@102",0
+tools/v4_provider.py,tools,198,"Stop@27, Meter@121","error_code@31, private_terminal@50, session_client@63, cost@78, reserve@83, budget_value@87, checked_request@93",1
+tools/v4_replay.py,tools,330,Unverified@27,"_check@31, _time@36, _id@42, _copy@47, _campaign@64, _binding@105, _receipts@131, _label@162, _state@166, _draft@172, _steps@178, _verify_trace@217, inspect_attempt@288",1
+tools/v4_report.py,tools,305,,"_text@107, _screen@115, _cell@119, _choose_rows@124, _confirmed@147, _bu@153, _model_state@159, _agent_state@169, _panel@178, _demo@222, render@255",1
+tools/v4_runner.py,tools,323,"_Task@36, FixedCatalogue@67, _OneTask@109, _Email@133, _Airline@137, _SessionDB@141, Lab@179","_require@56, _pinned@61, _config@90, _registration@96, _endpoint@152",1
+tools/v4_session.py,tools,327,,"now@29, dump@33, send@37, receive@41, keyless_lab@50, lab_process@97, serve_task@127, classification@143, run_tasks@157, fingerprint@191, base_plan@197, export@206, confirm_budget@233, announce@246, run@262, main@311",1
+worker.py,root,280,,"worker_lock@23, process_next@53, recover@81, main@103",1

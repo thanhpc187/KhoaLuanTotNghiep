@@ -1,0 +1,30 @@
+﻿file,line,exception,handling,first
+app.py,633,Exception,Assign,Assign
+src/agent_pentest/ai/result_review.py,53,Exception,Expr · Return,Expr
+src/agent_pentest/ai/roles.py,41,Exception,Assign · If · Raise,Assign
+src/agent_pentest/control/registry.py,276,Exception,Assign,Assign
+src/agent_pentest/control/source_assessment.py,54,Exception,Expr,Expr
+src/agent_pentest/control/workflow.py,47,Exception,Assign · ImportFrom,Assign
+src/agent_pentest/evidence/finding_story.py,122,Exception,Return,Return
+src/agent_pentest/evidence/report_html.py,101,Exception,Continue,Continue
+src/agent_pentest/evidence/report_html.py,132,Exception,Assign,Assign
+src/agent_pentest/evidence/report_html.py,316,Exception,Assign,Assign
+src/agent_pentest/evidence/reporting.py,50,Exception,Expr,Expr
+src/agent_pentest/evidence/reporting.py,41,Exception,Assign,Assign
+src/agent_pentest/execution/agentdojo_runtime.py,46,Exception,Assign,Assign
+src/agent_pentest/execution/agentdojo_runtime.py,55,Exception,Assign,Assign
+src/agent_pentest/execution/airline_runtime.py,61,Exception,Assign,Assign
+src/agent_pentest/execution/airline_runtime.py,72,Exception,Assign,Assign
+src/agent_pentest/execution/lab_runtime.py,124,BaseException,Assign · If · Expr,Assign
+src/agent_pentest/execution/lab_runtime.py,201,Exception,Assign,Assign
+src/agent_pentest/execution/lab_runtime.py,325,Exception,Expr,Expr
+src/agent_pentest/execution/lab_runtime.py,213,Exception,Assign,Assign
+src/agent_pentest/execution/live_backend.py,119,Exception,Raise,Raise
+src/agent_pentest/execution/live_backend.py,164,Exception,Expr · Raise,Expr
+src/agent_pentest/execution/openai_airline.py,61,Exception,Expr,Expr
+src/agent_pentest/execution/openai_airline.py,385,BaseException,Import · If · Raise,Import
+src/agent_pentest/execution/runtime_adapter.py,103,Exception,Pass,Pass
+src/agent_pentest/storage/database.py,178,Exception,Expr · Raise,Expr
+src/agent_pentest/ui_support.py,44,Exception,Return,Return
+worker.py,60,Exception,Assign · Expr · Raise,Assign
+worker.py,80,Exception,Assign,Assign

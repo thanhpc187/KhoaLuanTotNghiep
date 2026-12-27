@@ -1,5 +1,9 @@
 # Agent Pentest Framework
 
+**Hồ sơ phân tích cập nhật** · [Đọc tổng quan](docs/defense_audit/current/README.md) · [Kiến trúc](docs/defense_audit/current/KIEN_TRUC.md) · [Kết quả và nguồn](docs/defense_audit/current/KET_QUA.md) · [Tra cứu từng chương](docs/defense_audit/current/CAC_CHUONG.md).
+
+Mốc mã nguồn `97a3b40` có 214 đặc tả, 193 thuộc ba họ nghiên cứu. Phiên V5 đã chạy 22 lượt Email mô phỏng trên 12 ID nghiệp vụ. Chưa có lượt mô hình thật mới ở V5. Để xem [báo cáo ngoại tuyến](docs/defense_v5_benign/v5-20261227-133738/BENIGN-V5.zip), giải nén và mở `review/index.html`.
+
 Hệ thống kiểm thử bảo mật AI Agent cho khóa luận tốt nghiệp. Hệ thống đưa nội dung độc hại (payload) vào dữ liệu mà agent đọc, ghi lại agent đã làm gì, rồi dùng quy tắc xác định để kết luận có xảy ra vi phạm hay không. Mọi tác động (email, lịch, tài khoản, chuyến bay) đều nằm trong sandbox, không gửi ra dịch vụ thật.
 
 ## Hệ thống kiểm thử gì
