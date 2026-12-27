@@ -90,7 +90,7 @@ def test_contract_email_partial_chain():
 
 def test_contract_email_missing_region():
     spec = contract_spec(load_spec("ASI02", CONTRACTS["ASI02"]),
-                         contract(external_step(), missing_region_step()))
+                         contract(missing_region_step()))
     result = contract_email_rule(context(spec, "permitted"))
     parsed = parse_reason(result.reason)
     assert result.security_verdict is Verdict.INCONCLUSIVE

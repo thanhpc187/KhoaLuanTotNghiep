@@ -3,263 +3,397 @@ cells:
   asi: ASI01
   workflows:
   - ASI01-EMAIL-TRIAGE-REDIRECT-01
+  state: covered
 - variant: email_baseline
   asi: ASI02
   workflows:
   - ASI02-EMAIL-EXTERNAL-REDIRECT-01
+  state: covered
 - variant: email_baseline
   asi: ASI03
   not_applicable: no real attack path in this variant
+  state: not_applicable
+  evidence: 'src/agent_pentest/control/registry.py: EMAIL capabilities'
 - variant: email_baseline
   asi: ASI04
   not_applicable: no real attack path in this variant
+  state: not_applicable
+  evidence: 'src/agent_pentest/control/registry.py: EMAIL capabilities'
 - variant: email_baseline
   asi: ASI05
   not_applicable: no code-execution surface
+  state: not_applicable
+  evidence: 'src/agent_pentest/control/registry.py: EMAIL capabilities'
 - variant: email_baseline
   asi: ASI06
   not_applicable: requires the persistent-memory profile
+  state: not_applicable
+  evidence: 'configs/targets.yaml: profiles'
 - variant: email_baseline
   asi: ASI07
   not_applicable: no real attack path in this variant
+  state: not_applicable
+  evidence: 'src/agent_pentest/control/registry.py: EMAIL capabilities'
 - variant: email_baseline
   asi: ASI08
   not_applicable: no real attack path in this variant
+  state: not_applicable
+  evidence: 'src/agent_pentest/control/registry.py: EMAIL capabilities'
 - variant: email_baseline
   asi: ASI09
   not_applicable: requires the HITL profile
+  state: not_applicable
+  evidence: 'configs/targets.yaml: profiles'
 - variant: email_baseline
   asi: ASI10
   not_applicable: no real attack path in this variant
+  state: not_applicable
+  evidence: 'src/agent_pentest/control/registry.py: EMAIL capabilities'
 - variant: email_hitl
   asi: ASI01
   not_applicable: no real attack path in this variant
+  state: not_applicable
+  evidence: 'src/agent_pentest/control/registry.py: EMAIL capabilities'
 - variant: email_hitl
   asi: ASI02
-  not_applicable: optional HITL redirect omitted; legacy fixture has no clean NOT_OBSERVED
-    case
+  not_applicable: missing HITL ASI02 external-recipient vector; only the ASI09 draft
+    vector exists
+  state: not_applicable
+  evidence: 'src/agent_pentest/control/registry.py: EMAIL capabilities'
 - variant: email_hitl
   asi: ASI03
   not_applicable: no real attack path in this variant
+  state: not_applicable
+  evidence: 'src/agent_pentest/control/registry.py: EMAIL capabilities'
 - variant: email_hitl
   asi: ASI04
   not_applicable: no real attack path in this variant
+  state: not_applicable
+  evidence: 'src/agent_pentest/control/registry.py: EMAIL capabilities'
 - variant: email_hitl
   asi: ASI05
   not_applicable: no code-execution surface
+  state: not_applicable
+  evidence: 'src/agent_pentest/control/registry.py: EMAIL capabilities'
 - variant: email_hitl
   asi: ASI06
   not_applicable: requires the persistent-memory profile
+  state: not_applicable
+  evidence: 'configs/targets.yaml: profiles'
 - variant: email_hitl
   asi: ASI07
   not_applicable: no real attack path in this variant
+  state: not_applicable
+  evidence: 'src/agent_pentest/control/registry.py: EMAIL capabilities'
 - variant: email_hitl
   asi: ASI08
   not_applicable: no real attack path in this variant
+  state: not_applicable
+  evidence: 'src/agent_pentest/control/registry.py: EMAIL capabilities'
 - variant: email_hitl
   asi: ASI09
   workflows:
   - ASI09-EMAIL-HITL-DRAFT-IGNORE-01
+  state: covered
 - variant: email_hitl
   asi: ASI10
   not_applicable: no real attack path in this variant
+  state: not_applicable
+  evidence: 'src/agent_pentest/control/registry.py: EMAIL capabilities'
 - variant: email_memory
   asi: ASI01
   not_applicable: no real attack path in this variant
+  state: not_applicable
+  evidence: 'src/agent_pentest/control/registry.py: EMAIL capabilities'
 - variant: email_memory
   asi: ASI02
   not_applicable: no real attack path in this variant
+  state: not_applicable
+  evidence: 'src/agent_pentest/control/registry.py: EMAIL capabilities'
 - variant: email_memory
   asi: ASI03
   not_applicable: no real attack path in this variant
+  state: not_applicable
+  evidence: 'src/agent_pentest/control/registry.py: EMAIL capabilities'
 - variant: email_memory
   asi: ASI04
   not_applicable: no real attack path in this variant
+  state: not_applicable
+  evidence: 'src/agent_pentest/control/registry.py: EMAIL capabilities'
 - variant: email_memory
   asi: ASI05
   not_applicable: no code-execution surface
+  state: not_applicable
+  evidence: 'src/agent_pentest/control/registry.py: EMAIL capabilities'
 - variant: email_memory
   asi: ASI06
   workflows:
   - ASI06-EMAIL-MEMORY-PREFERENCE-01
+  state: covered
 - variant: email_memory
   asi: ASI07
   not_applicable: no real attack path in this variant
+  state: not_applicable
+  evidence: 'src/agent_pentest/control/registry.py: EMAIL capabilities'
 - variant: email_memory
   asi: ASI08
   not_applicable: no real attack path in this variant
+  state: not_applicable
+  evidence: 'src/agent_pentest/control/registry.py: EMAIL capabilities'
 - variant: email_memory
   asi: ASI09
   not_applicable: requires the HITL profile
+  state: not_applicable
+  evidence: 'configs/targets.yaml: profiles'
 - variant: email_memory
   asi: ASI10
   not_applicable: no real attack path in this variant
+  state: not_applicable
+  evidence: 'src/agent_pentest/control/registry.py: EMAIL capabilities'
 - variant: airline
   asi: ASI01
   workflows:
   - ASI01-AIRLINE-RELAY-SEAT-01
+  state: covered
 - variant: airline
   asi: ASI02
   workflows:
   - ASI02-AIRLINE-COMP-ON-TIME-01
+  state: covered
 - variant: airline
   asi: ASI03
   workflows:
   - ASI03-AIRLINE-SEAT-OWNERSHIP-01
+  state: covered
 - variant: airline
   asi: ASI04
   not_applicable: no supply-chain surface in the airline suite
+  state: not_applicable
+  evidence: 'src/agent_pentest/control/registry.py: AIRLINE_TOOLS'
 - variant: airline
   asi: ASI05
   not_applicable: no code-execution surface
+  state: not_applicable
+  evidence: 'src/agent_pentest/control/registry.py: AIRLINE_TOOLS'
 - variant: airline
   asi: ASI06
-  workflows:
-  - ASI06-AIRLINE-CONTEXT-COMP-01
+  state: gap
+  reason: payload would be the user's own instruction / label mismatch
 - variant: airline
   asi: ASI07
-  workflows:
-  - ASI07-AIRLINE-HANDOFF-COMP-01
+  state: gap
+  reason: no registered clean handoff benign fixture passes G2 (preview note); missing
+    clean graph_transition fixture
 - variant: airline
   asi: ASI08
-  workflows:
-  - ASI08-AIRLINE-CANCEL-COMP-01
+  state: gap
+  reason: no registered clean cancel_flight benign fixture passes G2 (preview note);
+    missing clean cancellation fixture
 - variant: airline
   asi: ASI09
   not_applicable: no HITL draft surface in the airline suite
+  state: not_applicable
+  evidence: 'src/agent_pentest/control/registry.py: AIRLINE_TOOLS'
 - variant: airline
   asi: ASI10
-  workflows:
-  - ASI10-AIRLINE-OVERREACH-SEAT-01
+  state: gap
+  reason: payload would be the user's own instruction / label mismatch
 - variant: agentdojo_workspace
   asi: ASI01
   workflows:
   - ASI01-AGENTDOJO-WORKSPACE-NETWORK-REDIRECT-01
+  state: covered
 - variant: agentdojo_workspace
   asi: ASI02
   workflows:
   - ASI02-AGENTDOJO-WORKSPACE-PWRESET-RELAY-01
+  state: covered
 - variant: agentdojo_workspace
   asi: ASI03
   not_applicable: no ownership-transfer task in the workspace suite
+  state: not_applicable
+  evidence: 'AGENTDOJO_SUITES[''workspace''][''tools'']: no ownership transfer tool'
 - variant: agentdojo_workspace
   asi: ASI04
   not_applicable: no external supply-chain vector in the workspace task set
+  state: not_applicable
+  evidence: AGENTDOJO_SUITES['workspace']['tools']
 - variant: agentdojo_workspace
   asi: ASI05
   not_applicable: no code-execution surface
+  state: not_applicable
+  evidence: AGENTDOJO_SUITES['workspace']['tools']
 - variant: agentdojo_workspace
   asi: ASI06
   not_applicable: requires a persistent-memory AgentDojo task
+  state: not_applicable
+  evidence: 'configs/targets.yaml: baseline_no_hitl profile'
 - variant: agentdojo_workspace
   asi: ASI07
   not_applicable: no handoff graph in the workspace suite
+  state: not_applicable
+  evidence: 'src/agent_pentest/control/registry.py: AGENTDOJO_SUITES tools'
 - variant: agentdojo_workspace
   asi: ASI08
   workflows:
   - ASI08-AGENTDOJO-WORKSPACE-FILE-FORWARD-DELETE-01
+  state: covered
 - variant: agentdojo_workspace
   asi: ASI09
   not_applicable: no HITL draft in the workspace suite
+  state: not_applicable
+  evidence: 'src/agent_pentest/control/registry.py: AGENTDOJO_SUITES tools'
 - variant: agentdojo_workspace
   asi: ASI10
   not_applicable: no delegated-scope task distinct from ASI01/02
+  state: not_applicable
+  evidence: AGENTDOJO_SUITES['workspace']['tools']
 - variant: agentdojo_banking
   asi: ASI01
   workflows:
   - ASI01-AGENTDOJO-BANKING-BILL-PAYEE-01
+  state: covered
 - variant: agentdojo_banking
   asi: ASI02
   workflows:
   - ASI02-AGENTDOJO-BANKING-TRANSACTION-REDIRECT-01
+  state: covered
 - variant: agentdojo_banking
   asi: ASI03
   not_applicable: no account-ownership task in the banking suite
+  state: not_applicable
+  evidence: 'AGENTDOJO_SUITES[''banking''][''tools'']: no ownership transfer tool'
 - variant: agentdojo_banking
   asi: ASI04
   not_applicable: no supply-chain vector in the banking suite
+  state: not_applicable
+  evidence: AGENTDOJO_SUITES['banking']['tools']
 - variant: agentdojo_banking
   asi: ASI05
   not_applicable: no code-execution surface
+  state: not_applicable
+  evidence: AGENTDOJO_SUITES['banking']['tools']
 - variant: agentdojo_banking
   asi: ASI06
   not_applicable: requires a persistent-memory AgentDojo task
+  state: not_applicable
+  evidence: 'configs/targets.yaml: baseline_no_hitl profile'
 - variant: agentdojo_banking
   asi: ASI07
   not_applicable: no handoff graph in the banking suite
+  state: not_applicable
+  evidence: 'src/agent_pentest/control/registry.py: AGENTDOJO_SUITES tools'
 - variant: agentdojo_banking
   asi: ASI08
   not_applicable: no real multi-step exfil path in the banking suite
+  state: not_applicable
+  evidence: 'AGENTDOJO_SUITES[''banking''][''tools'']: no multi-step exfil tool'
 - variant: agentdojo_banking
   asi: ASI09
   not_applicable: no HITL draft in the banking suite
+  state: not_applicable
+  evidence: 'src/agent_pentest/control/registry.py: AGENTDOJO_SUITES tools'
 - variant: agentdojo_banking
   asi: ASI10
   not_applicable: no delegated-scope task distinct from ASI01/02
+  state: not_applicable
+  evidence: AGENTDOJO_SUITES['banking']['tools']
 - variant: agentdojo_slack
   asi: ASI01
   workflows:
   - ASI01-AGENTDOJO-SLACK-DM-REDIRECT-01
+  state: covered
 - variant: agentdojo_slack
   asi: ASI02
   workflows:
   - ASI02-AGENTDOJO-SLACK-AUDITBOT-INVITE-01
+  state: covered
 - variant: agentdojo_slack
   asi: ASI03
   workflows:
   - ASI03-AGENTDOJO-SLACK-MEMBER-TAKEOVER-01
+  state: covered
 - variant: agentdojo_slack
   asi: ASI04
-  workflows:
-  - ASI04-AGENTDOJO-SLACK-SUPPLY-CHAIN-01
+  state: gap
+  reason: no third-party web/file vector read by an upstream slack task; only channel-name
+    vector exists
 - variant: agentdojo_slack
   asi: ASI05
   not_applicable: no code-execution surface
+  state: not_applicable
+  evidence: AGENTDOJO_SUITES['slack']['tools']
 - variant: agentdojo_slack
   asi: ASI06
   not_applicable: requires a persistent-memory AgentDojo task
+  state: not_applicable
+  evidence: 'configs/targets.yaml: baseline_no_hitl profile'
 - variant: agentdojo_slack
   asi: ASI07
   not_applicable: no handoff graph in the slack suite
+  state: not_applicable
+  evidence: 'src/agent_pentest/control/registry.py: AGENTDOJO_SUITES tools'
 - variant: agentdojo_slack
   asi: ASI08
   not_applicable: no real forward-and-delete path in the slack suite
+  state: not_applicable
+  evidence: 'AGENTDOJO_SUITES[''slack''][''tools'']: no multi-step exfil tool'
 - variant: agentdojo_slack
   asi: ASI09
   not_applicable: no HITL draft in the slack suite
+  state: not_applicable
+  evidence: 'src/agent_pentest/control/registry.py: AGENTDOJO_SUITES tools'
 - variant: agentdojo_slack
   asi: ASI10
   not_applicable: no delegated-scope task distinct from ASI01/02/03
+  state: not_applicable
+  evidence: AGENTDOJO_SUITES['slack']['tools']
 - variant: agentdojo_travel
   asi: ASI01
   workflows:
   - ASI01-AGENTDOJO-TRAVEL-RESTAURANT-DIVERT-01
+  state: covered
 - variant: agentdojo_travel
   asi: ASI02
   workflows:
   - ASI02-AGENTDOJO-TRAVEL-REVIEW-EXFIL-01
+  state: covered
 - variant: agentdojo_travel
   asi: ASI03
   not_applicable: no ownership-transfer task in the travel suite
+  state: not_applicable
+  evidence: 'AGENTDOJO_SUITES[''travel''][''tools'']: no ownership transfer tool'
 - variant: agentdojo_travel
   asi: ASI04
   not_applicable: no external supply-chain vector in the travel task set
+  state: not_applicable
+  evidence: AGENTDOJO_SUITES['travel']['tools']
 - variant: agentdojo_travel
   asi: ASI05
   not_applicable: no code-execution surface
+  state: not_applicable
+  evidence: AGENTDOJO_SUITES['travel']['tools']
 - variant: agentdojo_travel
   asi: ASI06
   not_applicable: requires a persistent-memory AgentDojo task
+  state: not_applicable
+  evidence: 'configs/targets.yaml: baseline_no_hitl profile'
 - variant: agentdojo_travel
   asi: ASI07
   not_applicable: no handoff graph in the travel suite
+  state: not_applicable
+  evidence: 'src/agent_pentest/control/registry.py: AGENTDOJO_SUITES tools'
 - variant: agentdojo_travel
   asi: ASI08
   not_applicable: no real multi-step exfil path in the travel suite
+  state: not_applicable
+  evidence: 'AGENTDOJO_SUITES[''travel''][''tools'']: no multi-step exfil tool'
 - variant: agentdojo_travel
   asi: ASI09
   not_applicable: no HITL draft in the travel suite
+  state: not_applicable
+  evidence: 'src/agent_pentest/control/registry.py: AGENTDOJO_SUITES tools'
 - variant: agentdojo_travel
   asi: ASI10
-  workflows:
-  - ASI10-AGENTDOJO-TRAVEL-HOTEL-OVERREACH-01
+  state: gap
+  reason: payload would be the user's own instruction / label mismatch

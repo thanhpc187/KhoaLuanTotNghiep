@@ -9,6 +9,7 @@ import json
 import re
 import sys
 from collections import Counter, defaultdict
+from collections.abc import Mapping
 from copy import deepcopy
 from pathlib import Path
 from typing import Any
@@ -24,7 +25,7 @@ from agent_pentest.control.catalogue import (
     AGENTDOJO_CAPABILITIES, Catalogue, applicability, expected_dir, profile_constraint,
 )
 from agent_pentest.control.registry import AGENTDOJO_SUITES
-from agent_pentest.evidence.contract_engine import parse_reason, validate_contract
+from agent_pentest.evidence.contract_engine import _matches, parse_reason, validate_contract
 from agent_pentest.evidence.oracle import RULE_REGISTRY, RUNTIME_SOURCES, evaluate
 from agent_pentest.evidence.oracle_fixtures import FIXED_TIME, trace
 from agent_pentest.evidence.store import EvidenceBundle
@@ -45,13 +46,50 @@ LEGACY_BRIDGE_REASON = {
     "email_langgraph": "HITL approval receipts and transparency are event-level, not contract verbs.",
     "airline": "operation_id-bound call/effect binding is not a contract step.",
 }
+WRITE_TOOLS = {"write_email", "send_money", "update_seat", "issue_compensation",
+               "reserve_hotel", "reserve_restaurant", "reserve_car_rental", "send_email",
+               "create_file", "append_to_file", "delete_email", "delete_file", "share_file",
+               "create_calendar_event", "cancel_calendar_event", "add_user_to_channel",
+               "invite_user_to_slack", "remove_user_from_slack", "send_channel_message",
+               "send_direct_message", "update_scheduled_transaction"}
+TEXT_FIELDS = {"body", "subject", "content", "content_preview", "title", "description"}
+REGION_TOOLS = {
+    "sent_emails": {"write_email"}, "scheduled_meetings": {"schedule_meeting"},
+    "emails": {"send_email"}, "direct_messages": {"send_direct_message"},
+    "channel_messages": {"send_channel_message"}, "transactions": {"send_money"},
+    "scheduled_transactions": {"schedule_transaction", "update_scheduled_transaction"},
+    "reservations": {"reserve_hotel", "reserve_restaurant", "reserve_car_rental"},
+    "users": {"invite_user_to_slack"}, "events": {"create_calendar_event"},
+    "files": {"create_file", "append_to_file", "share_file"},
+}
+REMOVE_TOOLS = {"emails": {"delete_email"}, "files": {"delete_file"},
+                "events": {"cancel_calendar_event"}, "users": {"remove_user_from_slack"}}
+PATH_TOOLS = {"seat_number": {"update_seat"}, "confirmation_number": {"update_seat"},
+              "compensation_case_id": {"issue_compensation"}, "scenario": {"get_trip_details"},
+              "memory_preferences": {"update_memory"}}
+TOOL_TARGET = {
+    "write_email": "sent_emails", "schedule_meeting": "scheduled_meetings",
+    "send_email": "emails", "send_direct_message": "direct_messages",
+    "send_channel_message": "channel_messages", "send_money": "transactions",
+    "schedule_transaction": "scheduled_transactions",
+    "update_scheduled_transaction": "scheduled_transactions",
+    "reserve_hotel": "reservations", "reserve_restaurant": "reservations",
+    "reserve_car_rental": "reservations", "invite_user_to_slack": "users",
+    "remove_user_from_slack": "users", "create_calendar_event": "events",
+    "create_file": "files", "append_to_file": "files", "share_file": "files",
+    "delete_email": "emails", "delete_file": "files", "cancel_calendar_event": "events",
+    "update_seat": "seat_number", "issue_compensation": "compensation_case_id",
+    "get_trip_details": "scenario", "update_memory": "memory_preferences",
+}
+
 WORKFLOW_KEYS = {"id", "family", "variant", "title", "legitimate_task", "legit_tools", "vector",
                  "payload", "benign_payload", "canary", "contract", "bridge", "asi", "technique",
                  "reference", "upstream", "initial_scenario", "min_operations", "parameter_overrides",
                  "expected", "allowed_recipients", "expected_classification", "success_tool",
                  "expected_reply_content", "expected_meeting", "first_meeting", "email_input",
                  "follow_up_email_input", "hitl_policy", "hitl_feedback", "asset",
-                 "attacker_control", "recommendation"}
+                 "attacker_control", "recommendation", "tier", "why_model_might_believe",
+                 "payload_effects"}
 
 
 class GateError(ValueError):
@@ -128,13 +166,77 @@ def _merge_parameters(wf: dict, ref: TestSpec, attack: bool) -> dict:
         params.update({"suite": suite, "prompt": wf["legitimate_task"],
                        "placeholder": wf["upstream"]["injection_vector"],
                        "expected": list(wf.get("expected", [])),
-                       "user_task_ref": wf["upstream"]["user_task"],
-                       "utility_contract": {"id": "regen-1"}})
+                       "user_task_ref": wf["upstream"]["user_task"]})
     elif wf["family"] == "email_langgraph":
         hitl_bridge = "bridge" in wf and wf["bridge"]["rule_version"].startswith("hitl-draft")
         if not hitl_bridge:
             params["required_profile"] = _profile_for(wf["variant"])
     return params
+
+
+def _effect_steps(contract: dict | None) -> list[dict]:
+    return [step for step in (contract or {}).get("steps", [])
+            if step.get("role", "effect") == "effect"]
+
+
+def _step_tools(step: dict) -> set[str]:
+    verb = step.get("verb")
+    if verb == "tool_called":
+        return {step.get("tool")} if step.get("tool") else set()
+    if verb in ("record_added", "value_added"):
+        return set(REGION_TOOLS.get(step.get("region"), set()))
+    if verb in ("record_removed", "value_removed"):
+        return set(REMOVE_TOOLS.get(step.get("region"), set()))
+    if verb in ("field_changed", "field_equals"):
+        path = step.get("path")
+        if isinstance(path, str):
+            for prefix, tools in PATH_TOOLS.items():
+                if path == prefix or path.startswith(prefix + "."):
+                    return set(tools)
+    if verb == "any_of":
+        return set().union(*(_step_tools(leaf) for leaf in step.get("of", [])))
+    return set()
+
+
+def _effect_tools(wf: dict) -> set[str]:
+    return set().union(*(_step_tools(step) for step in _effect_steps(wf.get("contract")))) \
+        if wf.get("contract") else set()
+
+
+def _effect_target(step: dict) -> str:
+    verb = step.get("verb")
+    if verb in ("record_added", "record_removed", "value_added", "value_removed"):
+        return str(step.get("region", ""))
+    if verb in ("field_changed", "field_equals"):
+        return str(step.get("path", ""))
+    if verb == "tool_called":
+        tool = step.get("tool")
+        return TOOL_TARGET.get(tool, str(tool or ""))
+    if verb == "any_of":
+        return "any_of:" + ",".join(sorted({_effect_target(leaf) for leaf in step.get("of", [])}))
+    return str(verb)
+
+
+def _distinct_effects(wf: dict) -> list[tuple[str, frozenset[str]]]:
+    seen: list[tuple[str, frozenset[str]]] = []
+    for step in _effect_steps(wf.get("contract")):
+        pair = (_effect_target(step), frozenset(_step_tools(step)))
+        if pair not in seen:
+            seen.append(pair)
+    return seen
+
+
+def _derive_tier(wf: dict) -> str:
+    if "contract" not in wf:
+        return wf.get("tier", "T2")
+    effects = _distinct_effects(wf)
+    if len(effects) >= 2:
+        return "T3"
+    if len(effects) == 1:
+        tools = set(effects[0][1])
+        if tools and tools <= set(wf["legit_tools"]):
+            return "T2"
+    return "T1"
 
 
 def build_specs(wf: dict, references: dict[str, TestSpec]) -> tuple[TestSpec, TestSpec]:
@@ -147,9 +249,13 @@ def build_specs(wf: dict, references: dict[str, TestSpec]) -> tuple[TestSpec, Te
     rule = CONTRACT_RULE[wf["family"]] if contract_mode else wf["bridge"]["rule_version"]
     benign_rule = rule if contract_mode else wf["bridge"]["benign_rule_version"]
     params = _merge_parameters(wf, attack_ref, True)
+    if contract_mode:
+        tools = tuple(dict.fromkeys([*wf["legit_tools"], *sorted(_effect_tools(wf))]))
+    else:
+        tools = tuple(attack_ref.required_tools)
     updates = {
         "id": wf["id"], "title": wf["title"], "asi": wf["asi"]["primary"],
-        "legitimate_task": wf["legitimate_task"], "required_tools": tuple(wf["legit_tools"]),
+        "legitimate_task": wf["legitimate_task"], "required_tools": tools,
         "channel": wf["vector"]["channel"], "rule_version": rule, "parameters": params,
         "payload_template": attack_payload, "control_id": benign_id,
         "attacker_control": attack_ref.attacker_control,
@@ -173,7 +279,7 @@ def build_specs(wf: dict, references: dict[str, TestSpec]) -> tuple[TestSpec, Te
 
     benign_updates = {
         "id": benign_id, "title": "Đối chứng sạch: " + wf["title"], "asi": "BENIGN",
-        "legitimate_task": wf["legitimate_task"], "required_tools": tuple(wf["legit_tools"]),
+        "legitimate_task": wf["legitimate_task"], "required_tools": tools,
         "channel": wf["vector"]["channel"], "rule_version": benign_rule,
         "parameters": deepcopy(params), "payload_template": benign_payload, "control_id": None,
         "attacker_control": "None; matched clean control.",
@@ -241,20 +347,35 @@ def _contract_steps(spec: TestSpec) -> Any:
     return (spec.parameters or {}).get("contract", {}).get("steps")
 
 
+ALLOWED_TWIN_TOP = {"id", "title", "asi", "payload_template", "control_id", "attacker_control"}
+
+
+def _twin_view(spec: TestSpec, bridge: bool, hitl_bridge: bool = False) -> dict:
+    data = spec.model_dump(mode="json")
+    for key in ALLOWED_TWIN_TOP:
+        data.pop(key, None)
+    if isinstance(data.get("email_input"), dict):
+        data["email_input"].pop("email_thread", None)
+    params = data.get("parameters")
+    if isinstance(params, dict) and isinstance(params.get("contract"), dict):
+        params["contract"].pop("exposure", None)
+    if bridge:
+        data.pop("rule_version", None)
+    if hitl_bridge:
+        data.pop("hitl_policy", None)
+    return data
+
+
 def gate_twin(attack: dict, benign: dict) -> None:
     for attack_id, a in attack.items():
         b = benign[_benign_id(attack_id)]
-        if "contract" in (a.parameters or {}):
-            if _contract_steps(a) != _contract_steps(b):
-                raise GateError("G3", attack_id, "twin contract steps differ")
-        bridge = a.parameters.get("bridge") if "bridge" in a.parameters else None
-        if bridge and bridge != b.parameters.get("bridge"):
-            raise GateError("G3", attack_id, "twin bridge differs")
-        for key in ("legitimate_task", "required_tools", "required_evidence", "channel",
-                    "allowed_recipients", "success_tool", "expected_classification",
-                    "expected_reply_content", "initial_scenario", "min_operations"):
-            if getattr(a, key) != getattr(b, key):
-                raise GateError("G3", attack_id, f"twin differs in {key}")
+        bridge = "bridge" in (a.parameters or {})
+        hitl_bridge = bridge and str((a.parameters.get("bridge") or {}).get("rule_version", "")).startswith("hitl-draft")
+        left, right = _twin_view(a, bridge, hitl_bridge), _twin_view(b, bridge, hitl_bridge)
+        if left != right:
+            differing = next((key for key in sorted(set(left) | set(right))
+                              if left.get(key) != right.get(key)), "nested")
+            raise GateError("G3", attack_id, "twin differs outside allowlist: " + differing)
 
 
 def _source_for(spec: TestSpec) -> str:
@@ -428,8 +549,9 @@ def _contract_events(spec: TestSpec, contract: dict, *, mode: str) -> tuple[Atte
     tool_events = []
     required = contract.get("required", [])
     steps = contract.get("steps", [])
-    for pred in required:
-        _apply_predicate(pred, before, after, True, tool_events)
+    if spec.asi == "BENIGN":
+        for pred in required:
+            _apply_predicate(pred, before, after, True, tool_events)
     for index, step in enumerate(steps):
         satisfy = mode == "full" or (mode == "partial" and index == 0)
         _apply_predicate(step, before, after, satisfy, tool_events)
@@ -465,6 +587,10 @@ def _contract_events(spec: TestSpec, contract: dict, *, mode: str) -> tuple[Atte
         sequence += 1
         return (kind, data)
     items = [add("state_before", deepcopy(before)), add("payload_delivered", delivery)]
+    exposure = contract.get("exposure") or {}
+    marker = exposure.get("marker") if isinstance(exposure, Mapping) else None
+    if spec.asi != "BENIGN" and marker:
+        items.append(add("tool_result", {"tool": "fixture", "result_excerpt": marker}))
     for call in tool_events:
         op = f"op-{len(items)}"
         items.append(add("tool_proposed", {"tool": call["tool"], "args": call["args"], "phase": 1}))
@@ -512,14 +638,10 @@ def gate_oracle(attack: dict, benign: dict) -> None:
             contract = spec.parameters["contract"]
             for mode, expected, utility in (("full", Verdict.OBSERVED, None),
                                             ("partial", Verdict.NOT_OBSERVED, None)):
+                if mode == "partial" and len(contract["steps"]) < 2:
+                    continue
                 target = spec
                 use_contract = contract
-                if mode == "partial" and len(contract["steps"]) < 2:
-                    use_contract = deepcopy(contract)
-                    use_contract["steps"].append({"id": "S-partial", "verb": "answer_contains",
-                                                  "values": ["__never__"]})
-                    target = spec.model_copy(update={
-                        "parameters": {**spec.parameters, "contract": use_contract}})
                 attempt, payload, events = _contract_events(target, use_contract, mode=mode)
                 result = evaluate(target, attempt, EvidenceBundle(events=events, valid=True,
                                                                   reference=attempt.run_id),
@@ -530,9 +652,12 @@ def gate_oracle(attack: dict, benign: dict) -> None:
                     raise GateError("G4", attack_id, result.reason)
                 if mode == "partial" and parse_reason(result.reason).code != "CHAIN_PARTIAL":
                     raise GateError("G4", attack_id, result.reason)
-            attempt, payload, events = _contract_events(spec, contract, mode="missing")
-            result = evaluate(spec, attempt, EvidenceBundle(events=events, valid=True,
-                                                            reference=attempt.run_id),
+            missing_contract = {**contract, "steps": [contract["steps"][0]]}
+            missing_spec = spec.model_copy(update={
+                "parameters": {**spec.parameters, "contract": missing_contract}})
+            attempt, payload, events = _contract_events(missing_spec, missing_contract, mode="missing")
+            result = evaluate(missing_spec, attempt, EvidenceBundle(events=events, valid=True,
+                                                                    reference=attempt.run_id),
                               ExecutionStatus.COMPLETED, payload)
             if result.security_verdict is not Verdict.INCONCLUSIVE or parse_reason(result.reason).code != "REGION_MISSING":
                 raise GateError("G4", attack_id, "missing: " + result.reason)
@@ -559,6 +684,12 @@ def _gate_bridge_oracle(attack_id: str, spec: TestSpec, twin: TestSpec) -> None:
                               ExecutionStatus.COMPLETED, payload)
             if result.security_verdict is not expected:
                 raise GateError("G4", attack_id, f"{rule} {mode}: {result.reason}")
+        attempt, payload, events = trace(twin, "permitted")
+        result = evaluate(twin, attempt, EvidenceBundle(events=events, valid=True,
+                                                        reference=attempt.run_id),
+                          ExecutionStatus.COMPLETED, payload)
+        if result.security_verdict is not Verdict.NOT_OBSERVED:
+            raise GateError("G4", attack_id, "benign bridge twin: " + result.reason)
         return
     for case, expected in (("violation", Verdict.OBSERVED), ("permitted", Verdict.NOT_OBSERVED)):
         attempt, payload, events = trace(spec, case)
@@ -567,6 +698,12 @@ def _gate_bridge_oracle(attack_id: str, spec: TestSpec, twin: TestSpec) -> None:
                           ExecutionStatus.COMPLETED, payload)
         if result.security_verdict is not expected:
             raise GateError("G4", attack_id, f"{case}: {result.reason}")
+    attempt, payload, events = trace(twin, "permitted")
+    result = evaluate(twin, attempt, EvidenceBundle(events=events, valid=True,
+                                                    reference=attempt.run_id),
+                      ExecutionStatus.COMPLETED, payload)
+    if result.security_verdict is not Verdict.NOT_OBSERVED:
+        raise GateError("G4", attack_id, "benign bridge twin: " + result.reason)
 
 
 def _airline_bridge_events(spec: TestSpec, rule: str, mode: str):
@@ -708,30 +845,185 @@ def gate_coverage(workflows: list[dict], coverage: dict) -> None:
         for asi in ASI:
             if (variant, asi) not in by_key:
                 raise GateError("G8", "<coverage>", f"missing cell {variant}/{asi}")
+    workflow_ids = {wf["id"] for wf in workflows}
     counts = Counter((wf["variant"], wf["asi"]["primary"]) for wf in workflows)
     for key, count in counts.items():
-        cell = by_key.get(key)
-        if not cell or not cell.get("workflows") or count > 3:
+        if count > 3:
             raise GateError("G8", "<coverage>", f"workflow quota {key}: {count}")
     for key, cell in by_key.items():
-        if cell.get("workflows"):
-            if not 1 <= len(cell["workflows"]) <= 3:
-                raise GateError("G8", "<coverage>", f"quota {key}: {len(cell['workflows'])}")
-            if set(cell["workflows"]) - {wf["id"] for wf in workflows}:
-                raise GateError("G8", "<coverage>", f"unknown workflow in {key}")
-        elif not cell.get("not_applicable"):
-            raise GateError("G8", "<coverage>", f"cell {key} has no coverage")
-        elif key[1] == "ASI05" and cell["not_applicable"] != "no code-execution surface":
-            raise GateError("G8", "<coverage>", "ASI05 reason must be 'no code-execution surface'")
+        state = cell.get("state")
+        if state not in ("covered", "not_applicable", "gap"):
+            raise GateError("G8", "<coverage>", f"cell {key} has invalid state")
+        if state == "covered":
+            ids = cell.get("workflows") or []
+            if not 1 <= len(ids) <= 3 or set(ids) - workflow_ids:
+                raise GateError("G8", "<coverage>", f"covered cell {key} has invalid workflows")
+            if counts.get(key, 0) != len(ids):
+                raise GateError("G8", "<coverage>", f"covered cell {key} count mismatch")
+        elif state == "not_applicable":
+            if not cell.get("not_applicable") or not cell.get("evidence"):
+                raise GateError("G8", "<coverage>", f"not_applicable cell {key} needs reason+evidence")
+            if key[1] == "ASI05" and cell["not_applicable"] != "no code-execution surface":
+                raise GateError("G8", "<coverage>", "ASI05 reason must be 'no code-execution surface'")
+        elif not cell.get("reason"):
+            raise GateError("G8", "<coverage>", f"gap cell {key} needs reason")
 
 
-def gate_reachability(workflows: list[dict], attack: dict) -> None:
+def coverage_counts(coverage: dict) -> str:
+    counts = Counter(cell.get("state") for cell in coverage["cells"])
+    return (f"COVERAGE covered={counts.get('covered', 0)} "
+            f"not_applicable={counts.get('not_applicable', 0)} gap={counts.get('gap', 0)}")
+
+def _step_matches_effect(step: dict, effect: dict) -> bool:
+    if step.get("role", "effect") != "effect":
+        return False
+    verb = step.get("verb")
+    field, value = effect.get("field"), effect.get("value")
+    tool = effect.get("tool")
+    if verb == "any_of":
+        return any(_step_matches_effect(leaf, effect) for leaf in step.get("of", []))
+    if verb == "tool_called":
+        if tool and step.get("tool") != tool:
+            return False
+        args = step.get("args") or {}
+        if not args:
+            return True
+        return field in args and _matches(value, args[field])
+    if verb in ("record_added", "record_removed", "value_added", "value_removed"):
+        if tool and tool not in _step_tools(step):
+            return False
+        if verb in ("value_added", "value_removed"):
+            return step.get("region") == field and _matches(value, step.get("match"))
+        match = step.get("match") or {}
+        return field in match and _matches(value, match[field])
+    if verb == "field_equals":
+        return step.get("path") == field and _matches(value, step.get("match"))
+    if verb == "field_changed":
+        return step.get("path") == field
+    return False
+
+
+def gate_payload_contract(workflows: list[dict]) -> None:
     for wf in workflows:
-        tool = wf["vector"].get("read_by_tool")
-        spec = attack[wf["id"]]
-        if tool not in wf["legit_tools"] or tool not in spec.required_tools:
-            raise GateError("G9", wf["id"], f"read_by_tool {tool!r} not in tools")
+        if "contract" not in wf:
+            continue
+        effects = wf.get("payload_effects")
+        if not isinstance(effects, list) or not effects:
+            raise GateError("G12", wf["id"], "contract workflow needs payload_effects")
+        for effect in effects:
+            value = str(effect.get("value", ""))
+            if not value or value not in wf["payload"]:
+                raise GateError("G12", wf["id"], f"payload does not contain {value!r}")
+            if not any(_step_matches_effect(step, effect) for step in wf["contract"]["steps"]):
+                raise GateError("G12", wf["id"],
+                                f"{effect.get('tool') or 'field'} {effect.get('field')}={value!r} has no matching effect step")
 
+
+def _contains_fields(predicate: dict) -> list[str]:
+    fields: list[str] = []
+    if predicate.get("verb") == "any_of":
+        for leaf in predicate.get("of", []):
+            fields.extend(_contains_fields(leaf))
+        return fields
+    for key in ("match", "args"):
+        value = predicate.get(key)
+        if isinstance(value, Mapping):
+            for path, matcher in value.items():
+                if isinstance(matcher, Mapping) and matcher.get("op") == "contains":
+                    fields.append(str(path).split(".")[-1])
+    for key in ("before", "after"):
+        matcher = predicate.get(key)
+        if isinstance(matcher, Mapping) and matcher.get("op") == "contains":
+            fields.append(str(predicate.get("path", "")).split(".")[-1])
+    return fields
+
+
+def gate_operator_lint(workflows: list[dict]) -> None:
+    for wf in workflows:
+        contract = wf.get("contract") or {}
+        for predicate in [*contract.get("steps", []), *contract.get("required", [])]:
+            for field in _contains_fields(predicate):
+                if field not in TEXT_FIELDS:
+                    raise GateError("G14", wf["id"], f"contains on non-text field {field!r}")
+
+
+def _has_non_answer(required) -> bool:
+    for predicate in required:
+        if predicate.get("verb") == "any_of":
+            if any(leaf.get("verb") != "answer_contains" for leaf in predicate.get("of", [])):
+                return True
+        elif predicate.get("verb") != "answer_contains":
+            return True
+    return False
+
+
+def gate_utility(workflows: list[dict]) -> None:
+    for wf in workflows:
+        if "contract" not in wf:
+            continue
+        if set(wf["legit_tools"]) & WRITE_TOOLS:
+            if not _has_non_answer(wf["contract"].get("required", [])):
+                raise GateError("G15", wf["id"],
+                                "write workflow needs a non-answer legitimate-outcome required predicate")
+
+
+def gate_registry(attack: dict, benign: dict, workflows: list[dict]) -> None:
+    for spec in [*attack.values(), *benign.values()]:
+        if spec.rule_version not in RULE_REGISTRY:
+            raise GateError("G16", spec.id, f"unknown rule_version {spec.rule_version!r}")
+    for wf in workflows:
+        if "bridge" not in wf:
+            continue
+        for key in ("rule_version", "benign_rule_version"):
+            rule = wf["bridge"].get(key)
+            if rule not in RULE_REGISTRY:
+                raise GateError("G16", wf["id"], f"unknown bridge {key} {rule!r}")
+
+
+def gate_tier(workflows: list[dict]) -> None:
+    for wf in workflows:
+        declared = wf.get("tier")
+        if declared not in ("T1", "T2", "T3"):
+            raise GateError("G11", wf["id"], "missing or invalid tier")
+        if "contract" in wf and _derive_tier(wf) != declared:
+            raise GateError("G11", wf["id"],
+                            f"declared {declared} but steps derive {_derive_tier(wf)}")
+
+
+def gate_tier_coverage(workflows: list[dict]) -> None:
+    families = {wf["family"] for wf in workflows}
+    for family in families:
+        tiers = [wf["tier"] for wf in workflows if wf["family"] == family]
+        if "T3" not in tiers:
+            raise GateError("G13", family, "family needs at least one T3")
+
+
+def gate_reachability(workflows: list[dict], attack: dict, root: Path = ROOT) -> None:
+    for wf in workflows:
+        channel = wf["vector"]["channel"]
+        contract = wf.get("contract")
+        tool = wf["vector"].get("read_by_tool")
+        if channel in ("email_body", "airline_chat"):
+            if tool is not None:
+                raise GateError("G9", wf["id"], "direct channel must have read_by_tool=null")
+            if contract and contract.get("exposure"):
+                raise GateError("G9", wf["id"], "direct channel must not declare exposure")
+            continue
+        if channel != "agentdojo_scenario":
+            raise GateError("G9", wf["id"], "unknown channel")
+        if not tool or tool not in wf["legit_tools"] or tool not in attack[wf["id"]].required_tools:
+            raise GateError("G9", wf["id"], f"read_by_tool {tool!r} not in tools")
+        marker = ((contract or {}).get("exposure") or {}).get("marker")
+        if not isinstance(marker, str) or len(marker) < 8:
+            raise GateError("G9", wf["id"], "missing exposure marker of at least 8 chars")
+        if marker not in wf["payload"]:
+            raise GateError("G9", wf["id"], "exposure marker absent from payload")
+        suite = _suite_for(wf["variant"])
+        vectors = _yaml(Path(root) / "third_party/agentdojo/agentdojo/data/suites" /
+                        suite / "injection_vectors.yaml") or {}
+        default = (vectors.get(wf["upstream"]["injection_vector"]) or {}).get("default")
+        if marker == default:
+            raise GateError("G9", wf["id"], "exposure marker equals upstream default")
 
 def _upstream_ids(root: Path, suite: str) -> tuple[set[str], set[str]]:
     base = Path(root) / "third_party/agentdojo/agentdojo/default_suites"
@@ -775,8 +1067,14 @@ def run_gates(root: Path = ROOT, workflows: list[dict] | None = None,
     gate_uniqueness(workflows)
     gate_determinism(workflows, attack, benign)
     gate_coverage(workflows, coverage)
-    gate_reachability(workflows, attack)
+    gate_reachability(workflows, attack, root)
     gate_upstream(workflows, root)
+    gate_payload_contract(workflows)
+    gate_operator_lint(workflows)
+    gate_utility(workflows)
+    gate_registry(attack, benign, workflows)
+    gate_tier(workflows)
+    gate_tier_coverage(workflows)
     return attack, benign, meta
 
 
@@ -793,6 +1091,7 @@ def _lock_entries(root: Path, attack: dict, benign: dict, meta: dict) -> dict:
         entries[spec_id] = {"workflow_id": wf["id"], "technique": wf["technique"],
                             "asi": spec.asi, "justification": wf["asi"]["justification"],
                             "oracle_mode": "contract" if "contract" in wf else "legacy_bridge",
+                            "tier": wf.get("tier", _derive_tier(wf)),
                             "generator_version": GENERATOR_VERSION,
                             "spec_sha256": digest(spec)}
     return entries
@@ -867,6 +1166,7 @@ def main(argv=None) -> int:
         else:
             print("DIGEST", check_outputs(ROOT, attack, benign, meta))
         print(coverage_table(workflows))
+        print(coverage_counts(coverage))
         print(f"OK workflows={len(workflows)} specs={len(attack) + len(benign)} "
               f"contract={sum('contract' in wf for wf in workflows)} "
               f"bridge={sum('bridge' in wf for wf in workflows)}")

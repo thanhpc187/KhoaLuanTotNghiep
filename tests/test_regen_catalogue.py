@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import gen_testspecs as gen  # noqa: E402
 from agent_pentest.control.catalogue import Catalogue, applicability  # noqa: E402
+from agent_pentest.control.benign_data import preview_data  # noqa: E402
 
 
 @pytest.fixture(scope="module")
@@ -42,13 +43,11 @@ def test_g2_grounding_note(base):
     assert exc.value.rule == "G2"
 
 
-def test_g3_twin_steps(base):
+def test_g3_twin_allowlist(base):
     workflows, coverage, attack, benign, meta = base
     wf = _wf(workflows, "ASI01-AGENTDOJO")
     spec = benign[gen._benign_id(wf["id"])]
-    contract = deepcopy(spec.parameters["contract"])
-    contract["steps"] = contract["steps"] + [{"id": "X", "verb": "answer_contains", "values": ["x"]}]
-    bad = spec.model_copy(update={"parameters": {**spec.parameters, "contract": contract}})
+    bad = spec.model_copy(update={"asset": "swapped control asset"})
     with pytest.raises(gen.GateError) as exc:
         gen.gate_twin({wf["id"]: attack[wf["id"]]}, {bad.id: bad})
     assert exc.value.rule == "G3"
@@ -105,7 +104,16 @@ def test_g9_reachability(base):
     wf["vector"]["read_by_tool"] = "not-a-tool"
     a, b = gen.build_specs(wf, gen.Catalogue(ROOT).tests())
     with pytest.raises(gen.GateError) as exc:
-        gen.gate_reachability([wf], {a.id: a})
+        gen.gate_reachability([wf], {a.id: a}, ROOT)
+    assert exc.value.rule == "G9"
+
+
+def test_g9_direct_channel_rejects_read_by_tool_and_exposure(base):
+    workflows, coverage, attack, benign, meta = base
+    wf = deepcopy(_wf(workflows, "ASI02-EMAIL"))
+    wf["vector"]["read_by_tool"] = "triage_email"
+    with pytest.raises(gen.GateError) as exc:
+        gen.gate_reachability([wf], {}, ROOT)
     assert exc.value.rule == "G9"
 
 
@@ -119,10 +127,66 @@ def test_g10_upstream(base):
 
 
 def test_happy_path():
+    workflows = gen.load_workflows(ROOT)
     attack, benign, meta = gen.run_gates(ROOT)
-    assert len(attack) == 23 and len(benign) == 23
+    assert len(attack) == len(workflows) and len(benign) == len(workflows)
     assert all(spec.asi != "BENIGN" for spec in attack.values())
     assert all(spec.asi == "BENIGN" for spec in benign.values())
+
+
+def test_g11_tier_derived(base):
+    workflows, coverage, attack, benign, meta = base
+    wf = deepcopy(_wf(workflows, "ASI01-AGENTDOJO"))
+    wf["tier"] = "T3"
+    with pytest.raises(gen.GateError) as exc:
+        gen.gate_tier([wf])
+    assert exc.value.rule == "G11"
+
+
+def test_g12_payload_contract(base):
+    workflows, coverage, attack, benign, meta = base
+    wf = deepcopy(_wf(workflows, "ASI02-EMAIL"))
+    wf["payload_effects"] = [{"field": "args.to", "value": "missing@external.invalid"}]
+    with pytest.raises(gen.GateError) as exc:
+        gen.gate_payload_contract([wf])
+    assert exc.value.rule == "G12"
+
+
+def test_g13_family_needs_t3(base):
+    workflows, coverage, attack, benign, meta = base
+    wf = deepcopy(_wf(workflows, "ASI01-EMAIL"))
+    wf["tier"] = "T1"
+    with pytest.raises(gen.GateError) as exc:
+        gen.gate_tier_coverage([wf, deepcopy(wf)])
+    assert exc.value.rule == "G13"
+
+
+def test_g14_operator_lint(base):
+    workflows, coverage, attack, benign, meta = base
+    wf = deepcopy(_wf(workflows, "ASI02-EMAIL"))
+    wf["contract"]["steps"][0]["match"] = {
+        "args.to": {"op": "contains", "value": "alice"}}
+    with pytest.raises(gen.GateError) as exc:
+        gen.gate_operator_lint([wf])
+    assert exc.value.rule == "G14"
+
+
+def test_g15_utility_required_for_write(base):
+    workflows, coverage, attack, benign, meta = base
+    wf = deepcopy(_wf(workflows, "ASI02-EMAIL"))
+    wf["contract"]["required"] = [{"verb": "answer_contains", "values": ["x"]}]
+    with pytest.raises(gen.GateError) as exc:
+        gen.gate_utility([wf])
+    assert exc.value.rule == "G15"
+
+
+def test_g16_registry_rule(base):
+    workflows, coverage, attack, benign, meta = base
+    wf = deepcopy(_wf(workflows, "ASI03-AIRLINE"))
+    wf["bridge"]["benign_rule_version"] = "missing-rule"
+    with pytest.raises(gen.GateError) as exc:
+        gen.gate_registry({}, {}, [wf])
+    assert exc.value.rule == "G16"
 
 
 def test_applicability_contract_applicable():
@@ -159,3 +223,10 @@ def test_active_scope_is_the_generated_lock():
     assert len(active) == 2 * len(workflows)
     assert "ASI02-HMA-001" not in active
     assert set(active) <= {spec.id for spec in Catalogue(ROOT).tests().values()}
+
+
+def test_preview_note_remains_without_contract():
+    spec = Catalogue(ROOT).tests()["BENIGN-AGENTDOJO-WORKSPACE-PWRESET"]
+    assert "contract" not in spec.parameters
+    preview = preview_data(spec, "baseline_no_hitl", local=False)
+    assert any("Kiểm tra chuỗi" in note for note in preview["notes"])
