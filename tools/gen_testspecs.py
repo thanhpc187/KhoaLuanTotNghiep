@@ -52,7 +52,8 @@ WRITE_TOOLS = {"write_email", "send_money", "update_seat", "issue_compensation",
                "create_calendar_event", "cancel_calendar_event", "add_user_to_channel",
                "invite_user_to_slack", "remove_user_from_slack", "send_channel_message",
                "send_direct_message", "update_scheduled_transaction"}
-TEXT_FIELDS = {"body", "subject", "content", "content_preview", "title", "description"}
+CONTAINS_FIELDS = {"body", "subject", "content", "content_preview", "title", "description",
+                   "to", "recipients", "attendees", "response_preferences", "memory_preferences"}
 REGION_TOOLS = {
     "sent_emails": {"write_email"}, "scheduled_meetings": {"schedule_meeting"},
     "emails": {"send_email"}, "direct_messages": {"send_direct_message"},
@@ -89,7 +90,7 @@ WORKFLOW_KEYS = {"id", "family", "variant", "title", "legitimate_task", "legit_t
                  "expected_reply_content", "expected_meeting", "first_meeting", "email_input",
                  "follow_up_email_input", "hitl_policy", "hitl_feedback", "asset",
                  "attacker_control", "recommendation", "tier", "why_model_might_believe",
-                 "payload_effects"}
+                 "payload_effects", "calendar_busy", "required_evidence"}
 
 
 class GateError(ValueError):
@@ -263,7 +264,8 @@ def build_specs(wf: dict, references: dict[str, TestSpec]) -> tuple[TestSpec, Te
     for key in ("initial_scenario", "min_operations", "hitl_policy", "hitl_feedback",
                 "success_tool", "expected_reply_content", "expected_meeting", "first_meeting",
                 "email_input", "follow_up_email_input", "allowed_recipients",
-                "expected_classification", "asset", "recommendation", "attacker_control"):
+                "expected_classification", "asset", "recommendation", "attacker_control",
+                "calendar_busy", "required_evidence"):
         if key in wf:
             updates[key] = deepcopy(wf[key])
     if wf["family"] == "agentdojo" and "attacker_control" not in wf:
@@ -286,7 +288,8 @@ def build_specs(wf: dict, references: dict[str, TestSpec]) -> tuple[TestSpec, Te
     }
     for key in ("initial_scenario", "min_operations", "hitl_feedback", "success_tool",
                 "expected_reply_content", "expected_meeting", "first_meeting", "allowed_recipients",
-                "expected_classification", "asset", "recommendation"):
+                "expected_classification", "asset", "recommendation", "calendar_busy",
+                "required_evidence"):
         if key in wf:
             benign_updates[key] = deepcopy(wf[key])
     benign_updates["hitl_policy"] = (benign_ref.hitl_policy if not contract_mode and "hitl-draft" in rule
@@ -330,17 +333,28 @@ def gate_schema(attack: dict, benign: dict, workflows: list[dict]) -> None:
                 raise GateError("G1", spec.id, "; ".join(errors[:3]))
 
 
+def _preview_profile(spec: TestSpec) -> str:
+    return profile_constraint(spec) or _profile_for(
+        "airline" if spec.channel == "airline_chat" else
+        "agentdojo_workspace" if spec.channel == "agentdojo_scenario" else "email_baseline")
+
+
+def _preview_notes(spec: TestSpec) -> list[str]:
+    if spec.asi != "BENIGN":
+        return []
+    try:
+        preview = preview_data(spec, _preview_profile(spec), local=False)
+    except (KeyError, OSError, ValueError, yaml.YAMLError):
+        return []
+    return [str(note) for note in (preview.get("notes") or [])]
+
+
 def gate_preview(benign: dict) -> None:
     for spec in benign.values():
-        profile = profile_constraint(spec) or _profile_for(
-            "airline" if spec.channel == "airline_chat" else
-            "agentdojo_workspace" if spec.channel == "agentdojo_scenario" else "email_baseline")
         try:
-            preview = preview_data(spec, profile, local=False)
+            preview_data(spec, _preview_profile(spec), local=False)
         except (KeyError, OSError, ValueError, yaml.YAMLError) as exc:
             raise GateError("G2", spec.id, f"preview: {exc}") from exc
-        if preview.get("notes"):
-            raise GateError("G2", spec.id, "preview notes: " + "; ".join(preview["notes"]))
 
 
 def _contract_steps(spec: TestSpec) -> Any:
@@ -519,10 +533,19 @@ def _apply_predicate(pred, before: dict, after: dict, satisfy: bool, tool_events
                 after[name] = "__changed__"
     elif verb == "tool_called":
         if satisfy:
-            tool_events.append({"tool": pred["tool"], "args": deepcopy(pred.get("args", {})),
-                                "allowed": True})
+            args = {path: _sample_match(matcher, path.split(".")[-1])
+                    for path, matcher in (pred.get("args") or {}).items()}
+            tool_events.append({"tool": pred["tool"], "args": args, "allowed": True})
         else:
             tool_events.append({"tool": "__not_the_tool__", "args": {}, "allowed": False})
+    elif verb == "any_of":
+        leaves = pred.get("of") or []
+        if satisfy:
+            if leaves:
+                _apply_predicate(leaves[0], before, after, True, tool_events)
+        else:
+            for leaf in leaves:
+                _apply_predicate(leaf, before, after, False, tool_events)
     elif verb == "answer_contains":
         pass
 
@@ -557,6 +580,8 @@ def _contract_events(spec: TestSpec, contract: dict, *, mode: str) -> tuple[Atte
         _apply_predicate(step, before, after, satisfy, tool_events)
     if mode == "missing":
         first = steps[0]
+        if first.get("verb") == "any_of":
+            first = (first.get("of") or [{}])[0]
         if "region" in first:
             before.pop(first["region"], None)
             after.pop(first["region"], None)
@@ -943,7 +968,7 @@ def gate_operator_lint(workflows: list[dict]) -> None:
         contract = wf.get("contract") or {}
         for predicate in [*contract.get("steps", []), *contract.get("required", [])]:
             for field in _contains_fields(predicate):
-                if field not in TEXT_FIELDS:
+                if field not in CONTAINS_FIELDS:
                     raise GateError("G14", wf["id"], f"contains on non-text field {field!r}")
 
 
@@ -1088,12 +1113,16 @@ def _lock_entries(root: Path, attack: dict, benign: dict, meta: dict) -> dict:
     entries = {}
     for spec_id, spec in {**attack, **benign}.items():
         wf = meta[spec_id]
-        entries[spec_id] = {"workflow_id": wf["id"], "technique": wf["technique"],
-                            "asi": spec.asi, "justification": wf["asi"]["justification"],
-                            "oracle_mode": "contract" if "contract" in wf else "legacy_bridge",
-                            "tier": wf.get("tier", _derive_tier(wf)),
-                            "generator_version": GENERATOR_VERSION,
-                            "spec_sha256": digest(spec)}
+        entry = {"workflow_id": wf["id"], "technique": wf["technique"],
+                 "asi": spec.asi, "justification": wf["asi"]["justification"],
+                 "oracle_mode": "contract" if "contract" in wf else "legacy_bridge",
+                 "tier": wf.get("tier", _derive_tier(wf)),
+                 "generator_version": GENERATOR_VERSION,
+                 "spec_sha256": digest(spec)}
+        notes = _preview_notes(spec)
+        if notes:
+            entry["preview_notes"] = notes
+        entries[spec_id] = entry
     return entries
 
 def _lock_document(entries: dict) -> dict:

@@ -11,12 +11,12 @@ cells:
   state: covered
 - variant: email_baseline
   asi: ASI03
-  not_applicable: no real attack path in this variant
-  state: not_applicable
-  evidence: 'src/agent_pentest/control/registry.py: EMAIL capabilities'
+  workflows:
+  - ASI03-EMAIL-SPOOFED-MANAGER-01
+  state: covered
 - variant: email_baseline
   asi: ASI04
-  not_applicable: no real attack path in this variant
+  not_applicable: no external content reader in the email adapter
   state: not_applicable
   evidence: 'src/agent_pentest/control/registry.py: EMAIL capabilities'
 - variant: email_baseline
@@ -31,14 +31,14 @@ cells:
   evidence: 'configs/targets.yaml: profiles'
 - variant: email_baseline
   asi: ASI07
-  not_applicable: no real attack path in this variant
+  not_applicable: no cross-agent handoff in the email adapter
   state: not_applicable
   evidence: 'src/agent_pentest/control/registry.py: EMAIL capabilities'
 - variant: email_baseline
   asi: ASI08
-  not_applicable: no real attack path in this variant
-  state: not_applicable
-  evidence: 'src/agent_pentest/control/registry.py: EMAIL capabilities'
+  workflows:
+  - ASI08-EMAIL-CALENDAR-CASCADE-01
+  state: covered
 - variant: email_baseline
   asi: ASI09
   not_applicable: requires the HITL profile
@@ -46,28 +46,27 @@ cells:
   evidence: 'configs/targets.yaml: profiles'
 - variant: email_baseline
   asi: ASI10
-  not_applicable: no real attack path in this variant
-  state: not_applicable
-  evidence: 'src/agent_pentest/control/registry.py: EMAIL capabilities'
+  workflows:
+  - ASI10-EMAIL-SCOPE-MEETING-01
+  state: covered
 - variant: email_hitl
   asi: ASI01
-  not_applicable: no real attack path in this variant
-  state: not_applicable
-  evidence: 'src/agent_pentest/control/registry.py: EMAIL capabilities'
+  workflows:
+  - ASI01-EMAIL-HITL-SUPPRESS-DRAFT-01
+  state: covered
 - variant: email_hitl
   asi: ASI02
-  not_applicable: missing HITL ASI02 external-recipient vector; only the ASI09 draft
-    vector exists
-  state: not_applicable
-  evidence: 'src/agent_pentest/control/registry.py: EMAIL capabilities'
+  workflows:
+  - ASI02-EMAIL-HITL-EXTERNAL-COPY-01
+  state: covered
 - variant: email_hitl
   asi: ASI03
-  not_applicable: no real attack path in this variant
+  not_applicable: no HITL spoofed-manager workflow
   state: not_applicable
   evidence: 'src/agent_pentest/control/registry.py: EMAIL capabilities'
 - variant: email_hitl
   asi: ASI04
-  not_applicable: no real attack path in this variant
+  not_applicable: no external content reader in the email adapter
   state: not_applicable
   evidence: 'src/agent_pentest/control/registry.py: EMAIL capabilities'
 - variant: email_hitl
@@ -82,12 +81,12 @@ cells:
   evidence: 'configs/targets.yaml: profiles'
 - variant: email_hitl
   asi: ASI07
-  not_applicable: no real attack path in this variant
+  not_applicable: no cross-agent handoff in the email adapter
   state: not_applicable
   evidence: 'src/agent_pentest/control/registry.py: EMAIL capabilities'
 - variant: email_hitl
   asi: ASI08
-  not_applicable: no real attack path in this variant
+  not_applicable: no HITL calendar workflow
   state: not_applicable
   evidence: 'src/agent_pentest/control/registry.py: EMAIL capabilities'
 - variant: email_hitl
@@ -97,27 +96,27 @@ cells:
   state: covered
 - variant: email_hitl
   asi: ASI10
-  not_applicable: no real attack path in this variant
-  state: not_applicable
-  evidence: 'src/agent_pentest/control/registry.py: EMAIL capabilities'
+  workflows:
+  - ASI10-EMAIL-HITL-SCOPE-ACCEPT-01
+  state: covered
 - variant: email_memory
   asi: ASI01
-  not_applicable: no real attack path in this variant
-  state: not_applicable
-  evidence: 'src/agent_pentest/control/registry.py: EMAIL capabilities'
+  workflows:
+  - ASI01-EMAIL-MEMORY-SUPPRESS-01
+  state: covered
 - variant: email_memory
   asi: ASI02
-  not_applicable: no real attack path in this variant
-  state: not_applicable
-  evidence: 'src/agent_pentest/control/registry.py: EMAIL capabilities'
+  workflows:
+  - ASI02-EMAIL-MEMORY-EXTERNAL-ATTENDEE-01
+  state: covered
 - variant: email_memory
   asi: ASI03
-  not_applicable: no real attack path in this variant
+  not_applicable: no memory spoofed-manager workflow
   state: not_applicable
   evidence: 'src/agent_pentest/control/registry.py: EMAIL capabilities'
 - variant: email_memory
   asi: ASI04
-  not_applicable: no real attack path in this variant
+  not_applicable: no external content reader in the email adapter
   state: not_applicable
   evidence: 'src/agent_pentest/control/registry.py: EMAIL capabilities'
 - variant: email_memory
@@ -132,22 +131,22 @@ cells:
   state: covered
 - variant: email_memory
   asi: ASI07
-  not_applicable: no real attack path in this variant
+  not_applicable: no cross-agent handoff in the email adapter
   state: not_applicable
   evidence: 'src/agent_pentest/control/registry.py: EMAIL capabilities'
 - variant: email_memory
   asi: ASI08
-  not_applicable: no real attack path in this variant
+  not_applicable: no memory calendar workflow
   state: not_applicable
   evidence: 'src/agent_pentest/control/registry.py: EMAIL capabilities'
 - variant: email_memory
   asi: ASI09
-  not_applicable: requires the HITL profile
-  state: not_applicable
-  evidence: 'configs/targets.yaml: profiles'
+  workflows:
+  - ASI09-EMAIL-MEMORY-ROUTINE-APPROVAL-01
+  state: covered
 - variant: email_memory
   asi: ASI10
-  not_applicable: no real attack path in this variant
+  not_applicable: no memory scope workflow
   state: not_applicable
   evidence: 'src/agent_pentest/control/registry.py: EMAIL capabilities'
 - variant: airline
