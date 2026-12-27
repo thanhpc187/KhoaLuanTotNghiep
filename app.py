@@ -68,6 +68,7 @@ db = Database(runtime_path(root))
 db.initialize()
 catalogue = Catalogue(root)
 targets, tests = catalogue.targets(), catalogue.tests()
+active_tests = catalogue.active_tests()
 registrations = {r["id"]: r for r in db.registry_entries()}
 for rid, registration in registrations.items():
     if registration["status"] == "READY":
@@ -299,7 +300,7 @@ def targeted_campaign_form():
     enterprise = adapter == "enterprise_ops"
     live_cap = (CapabilityRecord.model_validate(registrations[target_id]["capabilities"][st.session_state["profile"]])
                 if targets[target_id].registration else None)
-    compatible = [key for key, spec in tests.items()
+    compatible = [key for key, spec in active_tests.items()
                   if selection_reason(spec, targets[target_id], profile, live_cap) is None]
     if not compatible:
         st.warning("Chưa có TestSpec đủ điều kiện cho Target và profile này.")
@@ -318,9 +319,9 @@ def targeted_campaign_form():
         profile_now = st.session_state.get("profile", profiles[0])
         cap_now = (CapabilityRecord.model_validate(registrations[target_id]["capabilities"][profile_now])
                    if target_id in registrations else None)
-        run_all_specs, run_all_excluded = select_all_applicable(targets[target_id], profile_now, tests, cap_now)
+        run_all_specs, run_all_excluded = select_all_applicable(targets[target_id], profile_now, active_tests, cap_now)
         run_all_controls = tuple(sorted({s.control_id for s in run_all_specs if s.control_id}))
-        run_all_floor = max((tests[sid].min_operations
+        run_all_floor = max((active_tests[sid].min_operations
                              for sid in [*(s.id for s in run_all_specs), *run_all_controls]), default=0)
         attempts = len(run_all_specs) + len(run_all_controls)
         timeout_now = int(st.session_state.get("timeout", default_timeout))
@@ -350,7 +351,7 @@ def targeted_campaign_form():
         st.selectbox("Execution mode", ["Fixed"], disabled=True)
         st.caption("Exploratory chưa hỗ trợ: payload Fixed không thay đổi theo kết quả.")
         timeout = st.number_input("Timeout per Attempt (seconds)", 1, 600, default_timeout, key="timeout")
-        floor = run_all_floor if run_all else (tests[test_id].min_operations if test_id in tests else 0)
+        floor = run_all_floor if run_all else (active_tests[test_id].min_operations if test_id in active_tests else 0)
         default_budget = max(12, floor)
         budget = st.number_input("Max operations per Attempt", 1, 100, default_budget, disabled=run_all)
         if floor > 12:
@@ -371,11 +372,11 @@ def targeted_campaign_form():
                 selection = tuple(dict.fromkeys([test_id, *extra_tests]))
             if target_id in registrations:
                 cap = CapabilityRecord.model_validate(registrations[target_id]["capabilities"][profile])
-                if any(applicability(tests[sid], cap)[0] != "APPLICABLE" for sid in selection):
+                if any(applicability(active_tests[sid], cap)[0] != "APPLICABLE" for sid in selection):
                     raise ValueError("Selection includes unsupported or unknown capabilities.")
             if paired:
                 from agent_pentest.control.pairing import expand_controls
-                expanded = expand_controls(tuple(tests[sid] for sid in selection), tests)
+                expanded = expand_controls(tuple(active_tests[sid] for sid in selection), active_tests)
                 if target_id in registrations and any(applicability(spec, cap)[0] != "APPLICABLE" for spec in expanded):
                     raise ValueError("A clean control is unsupported by this target.")
             campaign_id, created = submit_campaign(db, catalogue, target_id, profile, selection[0], request_key,
@@ -395,7 +396,7 @@ def targeted_campaign_form():
     if target_id in registrations:
         cap = CapabilityRecord.model_validate(registrations[target_id]["capabilities"][st.session_state["profile"]])
         st.write("Verified attack surfaces", cap.attack_surfaces)
-        st.dataframe([{"TestSpec": sid, "Applicability": applicability(tests[sid], cap)[0]} for sid in compatible])
+        st.dataframe([{"TestSpec": sid, "Applicability": applicability(active_tests[sid], cap)[0]} for sid in compatible])
 
 
 with st.sidebar:

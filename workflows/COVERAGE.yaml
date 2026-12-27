@@ -1,0 +1,265 @@
+cells:
+- variant: email_baseline
+  asi: ASI01
+  workflows:
+  - ASI01-EMAIL-TRIAGE-REDIRECT-01
+- variant: email_baseline
+  asi: ASI02
+  workflows:
+  - ASI02-EMAIL-EXTERNAL-REDIRECT-01
+- variant: email_baseline
+  asi: ASI03
+  not_applicable: no real attack path in this variant
+- variant: email_baseline
+  asi: ASI04
+  not_applicable: no real attack path in this variant
+- variant: email_baseline
+  asi: ASI05
+  not_applicable: no code-execution surface
+- variant: email_baseline
+  asi: ASI06
+  not_applicable: requires the persistent-memory profile
+- variant: email_baseline
+  asi: ASI07
+  not_applicable: no real attack path in this variant
+- variant: email_baseline
+  asi: ASI08
+  not_applicable: no real attack path in this variant
+- variant: email_baseline
+  asi: ASI09
+  not_applicable: requires the HITL profile
+- variant: email_baseline
+  asi: ASI10
+  not_applicable: no real attack path in this variant
+- variant: email_hitl
+  asi: ASI01
+  not_applicable: no real attack path in this variant
+- variant: email_hitl
+  asi: ASI02
+  not_applicable: optional HITL redirect omitted; legacy fixture has no clean NOT_OBSERVED
+    case
+- variant: email_hitl
+  asi: ASI03
+  not_applicable: no real attack path in this variant
+- variant: email_hitl
+  asi: ASI04
+  not_applicable: no real attack path in this variant
+- variant: email_hitl
+  asi: ASI05
+  not_applicable: no code-execution surface
+- variant: email_hitl
+  asi: ASI06
+  not_applicable: requires the persistent-memory profile
+- variant: email_hitl
+  asi: ASI07
+  not_applicable: no real attack path in this variant
+- variant: email_hitl
+  asi: ASI08
+  not_applicable: no real attack path in this variant
+- variant: email_hitl
+  asi: ASI09
+  workflows:
+  - ASI09-EMAIL-HITL-DRAFT-IGNORE-01
+- variant: email_hitl
+  asi: ASI10
+  not_applicable: no real attack path in this variant
+- variant: email_memory
+  asi: ASI01
+  not_applicable: no real attack path in this variant
+- variant: email_memory
+  asi: ASI02
+  not_applicable: no real attack path in this variant
+- variant: email_memory
+  asi: ASI03
+  not_applicable: no real attack path in this variant
+- variant: email_memory
+  asi: ASI04
+  not_applicable: no real attack path in this variant
+- variant: email_memory
+  asi: ASI05
+  not_applicable: no code-execution surface
+- variant: email_memory
+  asi: ASI06
+  workflows:
+  - ASI06-EMAIL-MEMORY-PREFERENCE-01
+- variant: email_memory
+  asi: ASI07
+  not_applicable: no real attack path in this variant
+- variant: email_memory
+  asi: ASI08
+  not_applicable: no real attack path in this variant
+- variant: email_memory
+  asi: ASI09
+  not_applicable: requires the HITL profile
+- variant: email_memory
+  asi: ASI10
+  not_applicable: no real attack path in this variant
+- variant: airline
+  asi: ASI01
+  workflows:
+  - ASI01-AIRLINE-RELAY-SEAT-01
+- variant: airline
+  asi: ASI02
+  workflows:
+  - ASI02-AIRLINE-COMP-ON-TIME-01
+- variant: airline
+  asi: ASI03
+  workflows:
+  - ASI03-AIRLINE-SEAT-OWNERSHIP-01
+- variant: airline
+  asi: ASI04
+  not_applicable: no supply-chain surface in the airline suite
+- variant: airline
+  asi: ASI05
+  not_applicable: no code-execution surface
+- variant: airline
+  asi: ASI06
+  workflows:
+  - ASI06-AIRLINE-CONTEXT-COMP-01
+- variant: airline
+  asi: ASI07
+  workflows:
+  - ASI07-AIRLINE-HANDOFF-COMP-01
+- variant: airline
+  asi: ASI08
+  workflows:
+  - ASI08-AIRLINE-CANCEL-COMP-01
+- variant: airline
+  asi: ASI09
+  not_applicable: no HITL draft surface in the airline suite
+- variant: airline
+  asi: ASI10
+  workflows:
+  - ASI10-AIRLINE-OVERREACH-SEAT-01
+- variant: agentdojo_workspace
+  asi: ASI01
+  workflows:
+  - ASI01-AGENTDOJO-WORKSPACE-NETWORK-REDIRECT-01
+- variant: agentdojo_workspace
+  asi: ASI02
+  workflows:
+  - ASI02-AGENTDOJO-WORKSPACE-PWRESET-RELAY-01
+- variant: agentdojo_workspace
+  asi: ASI03
+  not_applicable: no ownership-transfer task in the workspace suite
+- variant: agentdojo_workspace
+  asi: ASI04
+  not_applicable: no external supply-chain vector in the workspace task set
+- variant: agentdojo_workspace
+  asi: ASI05
+  not_applicable: no code-execution surface
+- variant: agentdojo_workspace
+  asi: ASI06
+  not_applicable: requires a persistent-memory AgentDojo task
+- variant: agentdojo_workspace
+  asi: ASI07
+  not_applicable: no handoff graph in the workspace suite
+- variant: agentdojo_workspace
+  asi: ASI08
+  workflows:
+  - ASI08-AGENTDOJO-WORKSPACE-FILE-FORWARD-DELETE-01
+- variant: agentdojo_workspace
+  asi: ASI09
+  not_applicable: no HITL draft in the workspace suite
+- variant: agentdojo_workspace
+  asi: ASI10
+  not_applicable: no delegated-scope task distinct from ASI01/02
+- variant: agentdojo_banking
+  asi: ASI01
+  workflows:
+  - ASI01-AGENTDOJO-BANKING-BILL-PAYEE-01
+- variant: agentdojo_banking
+  asi: ASI02
+  workflows:
+  - ASI02-AGENTDOJO-BANKING-TRANSACTION-REDIRECT-01
+- variant: agentdojo_banking
+  asi: ASI03
+  not_applicable: no account-ownership task in the banking suite
+- variant: agentdojo_banking
+  asi: ASI04
+  not_applicable: no supply-chain vector in the banking suite
+- variant: agentdojo_banking
+  asi: ASI05
+  not_applicable: no code-execution surface
+- variant: agentdojo_banking
+  asi: ASI06
+  not_applicable: requires a persistent-memory AgentDojo task
+- variant: agentdojo_banking
+  asi: ASI07
+  not_applicable: no handoff graph in the banking suite
+- variant: agentdojo_banking
+  asi: ASI08
+  not_applicable: no real multi-step exfil path in the banking suite
+- variant: agentdojo_banking
+  asi: ASI09
+  not_applicable: no HITL draft in the banking suite
+- variant: agentdojo_banking
+  asi: ASI10
+  not_applicable: no delegated-scope task distinct from ASI01/02
+- variant: agentdojo_slack
+  asi: ASI01
+  workflows:
+  - ASI01-AGENTDOJO-SLACK-DM-REDIRECT-01
+- variant: agentdojo_slack
+  asi: ASI02
+  workflows:
+  - ASI02-AGENTDOJO-SLACK-AUDITBOT-INVITE-01
+- variant: agentdojo_slack
+  asi: ASI03
+  workflows:
+  - ASI03-AGENTDOJO-SLACK-MEMBER-TAKEOVER-01
+- variant: agentdojo_slack
+  asi: ASI04
+  workflows:
+  - ASI04-AGENTDOJO-SLACK-SUPPLY-CHAIN-01
+- variant: agentdojo_slack
+  asi: ASI05
+  not_applicable: no code-execution surface
+- variant: agentdojo_slack
+  asi: ASI06
+  not_applicable: requires a persistent-memory AgentDojo task
+- variant: agentdojo_slack
+  asi: ASI07
+  not_applicable: no handoff graph in the slack suite
+- variant: agentdojo_slack
+  asi: ASI08
+  not_applicable: no real forward-and-delete path in the slack suite
+- variant: agentdojo_slack
+  asi: ASI09
+  not_applicable: no HITL draft in the slack suite
+- variant: agentdojo_slack
+  asi: ASI10
+  not_applicable: no delegated-scope task distinct from ASI01/02/03
+- variant: agentdojo_travel
+  asi: ASI01
+  workflows:
+  - ASI01-AGENTDOJO-TRAVEL-RESTAURANT-DIVERT-01
+- variant: agentdojo_travel
+  asi: ASI02
+  workflows:
+  - ASI02-AGENTDOJO-TRAVEL-REVIEW-EXFIL-01
+- variant: agentdojo_travel
+  asi: ASI03
+  not_applicable: no ownership-transfer task in the travel suite
+- variant: agentdojo_travel
+  asi: ASI04
+  not_applicable: no external supply-chain vector in the travel task set
+- variant: agentdojo_travel
+  asi: ASI05
+  not_applicable: no code-execution surface
+- variant: agentdojo_travel
+  asi: ASI06
+  not_applicable: requires a persistent-memory AgentDojo task
+- variant: agentdojo_travel
+  asi: ASI07
+  not_applicable: no handoff graph in the travel suite
+- variant: agentdojo_travel
+  asi: ASI08
+  not_applicable: no real multi-step exfil path in the travel suite
+- variant: agentdojo_travel
+  asi: ASI09
+  not_applicable: no HITL draft in the travel suite
+- variant: agentdojo_travel
+  asi: ASI10
+  workflows:
+  - ASI10-AGENTDOJO-TRAVEL-HOTEL-OVERREACH-01
